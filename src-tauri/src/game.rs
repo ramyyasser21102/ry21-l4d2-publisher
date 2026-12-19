@@ -156,7 +156,7 @@ pub static LEFT_4_DEAD_2: Game = Game {
 		),
 		TagGroup::unlimited("items", &["Adrenaline", "Defibrillator", "Medkit", "Pills", "Other"]),
 	],
-	default_icon: include_bytes!("../../public/img/default_icon.png"),
+	default_icon: include_bytes!("../../public/img/left4dead2/default_icon.png"),
 };
 
 pub static GARRYS_MOD: Game = Game {
@@ -191,7 +191,7 @@ pub static GARRYS_MOD: Game = Game {
 			limit: Some(2),
 		},
 	],
-	default_icon: include_bytes!("../../public/img/default_icon.png"),
+	default_icon: include_bytes!("../../public/img/garrysmod/default_icon.png"),
 };
 
 pub static GAMES: [&Game; 2] = [&LEFT_4_DEAD_2, &GARRYS_MOD];
@@ -289,6 +289,14 @@ mod tests {
 		for arguments in [&["--game", "tf2"][..], &["--game=tf2"], &["--game"], &["--games", "garrysmod"]] {
 			let (game, others) = take_game(texts(arguments));
 			assert_eq!((game.id, others), ("left4dead2", texts(arguments)));
+		}
+	}
+
+	#[test]
+	fn every_game_has_its_own_small_default_icon() {
+		assert_ne!(LEFT_4_DEAD_2.default_icon, GARRYS_MOD.default_icon);
+		for game in GAMES {
+			assert!(game.default_icon.len() < 1_000_000, "{}", game.id);
 		}
 	}
 }

@@ -28,7 +28,8 @@
 	export let addon;
 
 	const VISIBILITIES = ['private', 'unlisted', 'friends-only', 'public'];
-	const { format, tags: TAG_GROUPS } = AppData.game;
+	const { id: gameId, format, tags: TAG_GROUPS } = AppData.game;
+	const DEFAULT_ICON = `/img/${gameId}/default_icon.png`;
 	const SECTIONS = ['details', 'images', 'files', 'release'];
 	const SECTION_OF_FIELD = { path: 'files', changes: 'release', images: 'images' };
 
@@ -351,14 +352,14 @@
 					{#if canUpscale && upscale}
 						<div id="addon-icon" class="upscale">
 							<img src={vpkIconBase64} alt=""/>
-							<img src="/img/default_icon.png" alt=""/>
+							<img src={DEFAULT_ICON} alt=""/>
 						</div>
 					{:else if vpkIconPath}
 						<div id="addon-icon"><img src={vpkIconBase64} alt=""/></div>
 					{:else if published}
 						<div id="addon-icon"><AddonThumbnail src={vpkIconBase64}/></div>
 					{:else}
-						<div id="addon-icon"><img src="/img/default_icon.png" alt=""/></div>
+						<div id="addon-icon"><img src={DEFAULT_ICON} alt=""/></div>
 					{/if}
 				</button>
 				<div id="icon-buttons">

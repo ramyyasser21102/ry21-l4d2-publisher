@@ -92,7 +92,7 @@
 
 	const placeholder = new Image();
 	placeholder.onload = updateCanvas;
-	placeholder.src = '/img/addon-placeholder.png';
+	placeholder.src = `/img/${AppData.game.id}/addon-placeholder.png`;
 
 	function analyze() {
 		transaction?.cancel();
