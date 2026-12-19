@@ -1,7 +1,7 @@
 mod read;
 
 mod write;
-pub use write::pack;
+pub use write::{check_allowed, files_to_pack, pack};
 
 mod whitelist;
 

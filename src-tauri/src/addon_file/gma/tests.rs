@@ -5,7 +5,7 @@ use super::{
 		tests::{unpack, TestFolder},
 		AddonError, AddonFile,
 	},
-	pack, whitelist, Description,
+	files_to_pack, pack, whitelist, Description,
 };
 
 const DESCRIPTION: Description = Description {
@@ -180,4 +180,17 @@ fn allows_only_what_the_game_allows() {
 	] {
 		assert!(!whitelist::is_allowed(refused), "{refused}");
 	}
+}
+
+#[test]
+fn the_ignore_list_of_addon_json_is_followed() {
+	let json = br#"{ "title": "x", "type": "tool", "tags": [], "ignore": ["lua/Tests/*", "*.txt"] }"#;
+	let source = TestFolder::with_files(&[("addon.json", json), ("lua/a.lua", b"a"), ("lua/Tests/b.lua", b"x"), ("todo.txt", b"x")]);
+	assert_eq!(files_to_pack(&source, &[]).unwrap().into_keys().collect::<Vec<_>>(), ["lua/a.lua"]);
+
+	fs::write(source.join("addon.json"), r#"{ "title": "x" }"#).unwrap();
+	assert!(matches!(files_to_pack(&source, &[]), Err(AddonError::NotAllowed(files)) if files == ["todo.txt"]));
+
+	fs::write(source.join("addon.json"), "{ ignore").unwrap();
+	assert!(matches!(files_to_pack(&source, &[]), Err(AddonError::InvalidAddonJson(_))));
 }
