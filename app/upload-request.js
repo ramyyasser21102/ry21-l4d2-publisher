@@ -1,3 +1,5 @@
+import { hasNeededTags } from './tags.js';
+
 const sameText = (a, b) => a.replaceAll('\r\n', '\n') === (b ?? '').replaceAll('\r\n', '\n');
 const sameTags = (a, b) => a.length === b.length && a.every(tag => b.includes(tag));
 
@@ -25,18 +27,18 @@ export function changedFields(request) {
 	return ['path', 'preview', 'title', 'description', 'visibility', 'tags', 'images'].filter(field => field in request);
 }
 
-export function missingFields(request) {
+export function missingFields(request, tagGroups) {
 	const missing = {
 		path: !request.id && !request.path,
 		title: request.title === '',
 		description: !request.id && !request.description?.trim(),
-		tags: request.tags?.length === 0,
+		tags: !!request.tags && !hasNeededTags(request.tags, tagGroups),
 	};
 	return Object.keys(missing).filter(field => missing[field]);
 }
 
-export function isComplete(request) {
-	return missingFields(request).length === 0 && changedFields(request).length > 0;
+export function isComplete(request, tagGroups) {
+	return missingFields(request, tagGroups).length === 0 && changedFields(request).length > 0;
 }
 
 export function editedFields(form, start) {

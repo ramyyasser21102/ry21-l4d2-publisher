@@ -20,6 +20,7 @@ pub mod downloads;
 pub mod publishing;
 pub mod remote_storage;
 pub mod showcase_images;
+pub mod ugc;
 pub mod upload_request;
 pub mod users;
 pub mod workshop;

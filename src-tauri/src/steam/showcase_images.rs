@@ -1,5 +1,5 @@
 use std::{
-	ffi::{c_char, CStr, CString},
+	ffi::{c_char, CString},
 	fs,
 	path::{Path, PathBuf},
 	ptr,
@@ -7,11 +7,11 @@ use std::{
 
 use image::ImageFormat;
 use serde::{Deserialize, Serialize};
-use steamworks::sys::{self, EHTTPMethod, EHTTPStatusCode, EItemPreviewType, ISteamHTTP, ISteamUGC};
+use steamworks::sys::{self, EHTTPMethod, EHTTPStatusCode, EItemPreviewType, ISteamHTTP};
 
 use super::{
 	publishing::{own_process, PublishError, WorkshopIcon},
-	remote_storage::{accept, check, SteamSession, UploadError},
+	remote_storage::{accept, check, read_text, steam_path, SteamSession, UploadError},
 };
 
 pub const IMAGES_PROCESS_ARGUMENT: &str = "showcase-images-process";
@@ -125,24 +125,6 @@ fn safe_file_name(name: &str, format: ImageFormat) -> String {
 	format!("{}.{extension}", if stem.is_empty() { "image" } else { &stem })
 }
 
-fn steam_path(path: &Path) -> Result<CString, UploadError> {
-	Ok(CString::new(path.to_string_lossy().as_bytes())?)
-}
-
-fn read_text(buffer: &[c_char]) -> String {
-	unsafe { CStr::from_ptr(buffer.as_ptr()) }.to_string_lossy().into_owned()
-}
-
-struct ItemsQuery {
-	ugc: *mut ISteamUGC,
-	handle: sys::UGCQueryHandle_t,
-}
-impl Drop for ItemsQuery {
-	fn drop(&mut self) {
-		unsafe { sys::SteamAPI_ISteamUGC_ReleaseQueryUGCRequest(self.ugc, self.handle) };
-	}
-}
-
 struct Download {
 	http: *mut ISteamHTTP,
 	handle: sys::HTTPRequestHandle,
@@ -159,28 +141,16 @@ enum Content {
 }
 
 impl SteamSession {
-	fn showcase_items(&self, mut id: u64) -> Result<Vec<ShowcaseItem>, UploadError> {
-		let ugc = self.ugc()?;
-		let query = ItemsQuery {
-			ugc,
-			handle: unsafe { sys::SteamAPI_ISteamUGC_CreateQueryUGCDetailsRequest(ugc, &mut id, 1) },
-		};
-		let call = unsafe {
-			sys::SteamAPI_ISteamUGC_SetReturnAdditionalPreviews(ugc, query.handle, true);
-			sys::SteamAPI_ISteamUGC_SetAllowCachedResponse(ugc, query.handle, 0);
-			sys::SteamAPI_ISteamUGC_SendQueryUGCRequest(ugc, query.handle)
-		};
-		let completed: sys::SteamUGCQueryCompleted_t = self.wait_for(call, sys::SteamUGCQueryCompleted_t_k_iCallback as i32)?;
-		check(completed.m_eResult)?;
-
-		let count = unsafe { sys::SteamAPI_ISteamUGC_GetQueryUGCNumAdditionalPreviews(ugc, query.handle, 0) };
+	fn showcase_items(&self, id: u64) -> Result<Vec<ShowcaseItem>, UploadError> {
+		let query = self.query_item(id)?;
+		let count = unsafe { sys::SteamAPI_ISteamUGC_GetQueryUGCNumAdditionalPreviews(query.ugc, query.handle, 0) };
 		(0..count)
 			.map(|index| {
 				let (mut url, mut name): ([c_char; 1024], [c_char; 260]) = ([0; 1024], [0; 260]);
 				let mut kind = EItemPreviewType::k_EItemPreviewType_Image;
 				let found = unsafe {
 					sys::SteamAPI_ISteamUGC_GetQueryUGCAdditionalPreview(
-						ugc,
+						query.ugc,
 						query.handle,
 						0,
 						index,

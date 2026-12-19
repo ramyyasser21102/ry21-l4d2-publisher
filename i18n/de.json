@@ -152,6 +152,8 @@
 		"public": "Öffentlich"
 	},
 	"tag_groups": {
+		"type": "Typ",
+		"tags": "Tags",
 		"survivors": "Überlebende",
 		"infected": "Infizierte",
 		"content": "Inhalt",

@@ -222,6 +222,8 @@
 		"public": "Público"
 	},
 	"tag_groups": {
+		"type": "Tipo",
+		"tags": "Etiquetas",
 		"survivors": "Supervivientes",
 		"infected": "Infectados",
 		"content": "Contenido",

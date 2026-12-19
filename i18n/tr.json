@@ -223,6 +223,8 @@
 		"public": "Herkese açık"
 	},
 	"tag_groups": {
+		"type": "Tür",
+		"tags": "Etiketler",
 		"survivors": "Hayatta kalanlar",
 		"infected": "Enfekteler",
 		"content": "İçerik",

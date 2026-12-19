@@ -172,6 +172,8 @@
 	"ERR_MISSING_FIELD": "Required field is empty: {data}",
 	"ERR_FIELD_TOO_LONG": "Text is too long for Steam: {data}",
 	"ERR_UNKNOWN_TAG": "Not a {game} Workshop tag: {data}",
+	"ERR_TOO_MANY_TAGS": "Too many tags, remove some of these: {data}",
+	"ERR_ADDON_JSON": "Could not read addon.json: {data}",
 	"ERR_NO_CHANGES": "There is nothing to update",
 	"ERR_INVALID_FIELD": "Steam rejected this field: {data}",
 	"ERR_INVALID_TEXT": "The text contains a character Steam cannot store",
@@ -214,6 +216,8 @@
 	},
 
 	"tag_groups": {
+		"type": "Type",
+		"tags": "Tags",
 		"survivors": "Survivors",
 		"infected": "Infected",
 		"content": "Content",

@@ -36,11 +36,8 @@ impl UploadRequest {
 		if is_new && is_blank(&self.description) {
 			return Err(PublishError::MissingField("description"));
 		}
-		if self.tags.as_ref().map_or(is_new, Vec::is_empty) {
-			return Err(PublishError::MissingField("tags"));
-		}
-		if let Some(tag) = self.tags.iter().flatten().find(|tag| !crate::game().has_tag(tag)) {
-			return Err(PublishError::UnknownTag(tag.to_owned()));
+		if is_new || self.tags.is_some() {
+			crate::game().check_tags(self.tags.as_deref().unwrap_or_default())?;
 		}
 
 		for (field, text, limit) in [

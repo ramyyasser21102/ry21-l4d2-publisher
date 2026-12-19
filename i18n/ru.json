@@ -222,6 +222,8 @@
 		"public": "Для всех"
 	},
 	"tag_groups": {
+		"type": "Тип",
+		"tags": "Метки",
 		"survivors": "Выжившие",
 		"infected": "Заражённые",
 		"content": "Содержимое",

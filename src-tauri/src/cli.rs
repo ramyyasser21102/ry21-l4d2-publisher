@@ -4,6 +4,7 @@ use clap::{builder::PossibleValuesParser, value_parser, Arg, ArgGroup, ArgMatche
 
 use crate::{
 	decode_text,
+	game::{has_other_arguments, GAMES},
 	steam::{
 		publishing::{upload, PublishError, UploadEvent},
 		upload_request::UploadRequest,
@@ -13,7 +14,7 @@ use crate::{
 };
 
 lazy_static! {
-	pub static ref CLI_MODE: bool = std::env::args_os().len() > 1;
+	pub static ref CLI_MODE: bool = has_other_arguments();
 }
 
 fn path_argument(name: &'static str) -> Arg {
@@ -23,7 +24,7 @@ fn path_argument(name: &'static str) -> Arg {
 fn item_arguments(command: Command) -> Command {
 	command
 		.args([
-			path_argument("path").help("Addon folder, or a finished .vpk file"),
+			path_argument("path").help("Addon folder, or a finished .vpk or .gma file"),
 			Arg::new("title").long("title").value_name("TEXT"),
 			Arg::new("description").long("description").value_name("TEXT"),
 			path_argument("description-file").help("Text file that holds the description"),
@@ -31,7 +32,7 @@ fn item_arguments(command: Command) -> Command {
 				.long("tags")
 				.value_name("TAGS")
 				.value_delimiter(',')
-				.help("Workshop tags separated by commas, such as \"Scripts,Weapons\""),
+				.help("Workshop tags separated by commas, such as \"Scripts,Weapons\" for Left 4 Dead 2 or \"tool,fun\" for Garry's Mod"),
 			path_argument("preview").help("Preview image: JPG, PNG or GIF, up to 1 MB"),
 			Arg::new("visibility")
 				.long("visibility")
@@ -54,11 +55,19 @@ fn command() -> Command {
 
 	Command::new("l4d2-publisher")
 		.version(env!("CARGO_PKG_VERSION"))
-		.about("Publish, extract and work with Left 4 Dead 2 addons")
+		.about("Publish, extract and work with Steam Workshop addons")
 		.args_conflicts_with_subcommands(true)
 		.subcommands([publish, update])
+		.arg(
+			Arg::new("game")
+				.long("game")
+				.global(true)
+				.value_parser(PossibleValuesParser::new(GAMES.map(|game| game.id)))
+				.default_value(GAMES[0].id)
+				.help("Game the addon is for"),
+		)
 		.args([
-			path_argument("extract").short('e').value_name("FILE").help("Extracts a .vpk file"),
+			path_argument("extract").short('e').value_name("FILE").help("Extracts a .vpk or .gma file"),
 			path_argument("out")
 				.short('o')
 				.help("Folder to extract to. Defaults to the temp directory")
@@ -217,6 +226,9 @@ mod tests {
 		assert!(is_rejected("update|--id|1|--visibility|secret"));
 		assert!(is_rejected("update|--id|1|--description|a|--description-file|b"));
 		assert!(is_rejected("--out|folder"));
+		assert!(is_rejected("update|--id|1|--path|addon|--game|tf2"));
+		assert!(is_rejected("update|--id|1|--path|addon|--game|garrysmod|--game|left4dead2"));
+		assert!(!is_rejected("update|--id|1|--path|addon|--game|garrysmod"));
 	}
 
 	#[test]
