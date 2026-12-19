@@ -31,6 +31,9 @@ pub use appdata::AppData;
 
 pub mod change_notes;
 
+pub mod game;
+pub use game::game;
+
 pub mod game_addons;
 pub use game_addons::GameAddons;
 

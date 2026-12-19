@@ -7,11 +7,12 @@ use std::{
 };
 
 use crate::{
+	game,
+	game::Game,
 	vpk::{ExtractDestination, ExtractionOverwriteMode},
 	RwLockCow,
 };
 
-use crate::L4D2_APP_ID;
 use lazy_static::lazy_static;
 use parking_lot::{Mutex, RwLock, RwLockReadGuard};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -156,6 +157,7 @@ impl Settings {
 pub struct AppData {
 	pub settings: RwLock<Settings>,
 	pub version: &'static str,
+	game: &'static Game,
 
 	#[serde(serialize_with = "serde_temp_dir")]
 	temp_dir: PathBuf,
@@ -172,6 +174,7 @@ impl AppData {
 		Self {
 			settings: RwLock::new(settings),
 			version: env!("CARGO_PKG_VERSION"),
+			game: game(),
 
 			// Placeholders
 			temp_dir: PathBuf::new(),
@@ -186,7 +189,7 @@ impl AppData {
 	}
 
 	pub fn game_dir(&self) -> Option<PathBuf> {
-		println!("Locating Left 4 Dead 2...");
+		println!("Locating {}...", game().name);
 
 		if let Some(ref game) = self.settings.read().game {
 			if game.is_dir() {
@@ -197,7 +200,7 @@ impl AppData {
 
 		if !steam!().connected() {
 			println!("Steam is not connected, parsing Steam library folders...");
-			match steamlocate::SteamDir::locate().and_then(|mut steam_dir| steam_dir.app(&L4D2_APP_ID.0).map(|steam_app| steam_app.path.to_owned())) {
+			match steamlocate::SteamDir::locate().and_then(|mut steam_dir| steam_dir.app(&game().app_id.0).map(|steam_app| steam_app.path.to_owned())) {
 				Some(path) => {
 					println!("Located!");
 					return Some(path);
@@ -218,11 +221,11 @@ impl AppData {
 			}
 		}
 
-		println!("Getting Left 4 Dead 2 location from Steamworks...");
-		let game: PathBuf = steam!().client().apps().app_install_dir(L4D2_APP_ID).into();
-		if game.is_dir() {
+		println!("Getting {} location from Steamworks...", game().name);
+		let game_dir: PathBuf = steam!().client().apps().app_install_dir(game().app_id).into();
+		if game_dir.is_dir() {
 			println!("Located!");
-			Some(game)
+			Some(game_dir)
 		} else {
 			println!("Failed.");
 			None
@@ -331,10 +334,8 @@ pub fn update_settings(mut settings: Settings) -> bool {
 }
 
 #[tauri::command]
-pub fn validate_game_dir(mut path: PathBuf) -> bool {
-	path.push("left4dead2");
-	path.push("addons");
-	path.is_absolute() && path.is_dir()
+pub fn validate_game_dir(path: PathBuf) -> bool {
+	path.is_absolute() && game().addons_dir(&path).is_dir()
 }
 
 #[tauri::command]

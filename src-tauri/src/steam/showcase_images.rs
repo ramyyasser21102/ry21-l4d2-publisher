@@ -11,7 +11,7 @@ use steamworks::sys::{self, EHTTPMethod, EHTTPStatusCode, EItemPreviewType, ISte
 
 use super::{
 	publishing::{own_process, PublishError, WorkshopIcon},
-	remote_storage::{accept, check, SteamSession, UploadError, CONSUMER_APP_ID},
+	remote_storage::{accept, check, SteamSession, UploadError},
 };
 
 pub const IMAGES_PROCESS_ARGUMENT: &str = "showcase-images-process";
@@ -271,7 +271,7 @@ impl SteamSession {
 		let change_note = change_note.map(CString::new).transpose().map_err(UploadError::from)?;
 		let ugc = self.ugc()?;
 		let call = unsafe {
-			let update = sys::SteamAPI_ISteamUGC_StartItemUpdate(ugc, CONSUMER_APP_ID, id);
+			let update = sys::SteamAPI_ISteamUGC_StartItemUpdate(ugc, crate::game().app_id.0, id);
 			for (index, content) in &updates {
 				let accepted = match content {
 					Content::File(path) => sys::SteamAPI_ISteamUGC_UpdateItemPreviewFile(ugc, update, *index, path.as_ptr()),
@@ -301,7 +301,7 @@ impl SteamSession {
 pub fn run_images_process(id: Option<u64>) {
 	let items = id
 		.ok_or(UploadError::InvalidField("id"))
-		.and_then(|id| SteamSession::connect(CONSUMER_APP_ID)?.showcase_items(id))
+		.and_then(|id| SteamSession::connect(crate::game().app_id.0)?.showcase_items(id))
 		.map_err(|error| error.to_string());
 	std::println!("{}", json!(items));
 }

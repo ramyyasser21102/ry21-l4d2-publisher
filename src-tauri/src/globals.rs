@@ -1,5 +1,3 @@
-pub const L4D2_APP_ID: steamworks::AppId = steamworks::AppId(550);
-
 lazy_static! {
 	pub static ref STEAMWORKS: crate::steam::Steam = crate::steam::Steam::init();
 	pub static ref GAME_ADDONS: crate::game_addons::GameAddons = crate::game_addons::GameAddons::init();

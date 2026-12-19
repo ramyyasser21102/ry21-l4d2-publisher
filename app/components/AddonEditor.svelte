@@ -19,7 +19,6 @@
 	import { translateError } from '../i18n';
 	import { Steam } from '../steam';
 	import { onDestroy, onMount } from 'svelte';
-	import WORKSHOP_TAGS from '../workshop-tags.json';
 	import { addText } from '../addon-text';
 	import { changeCounts, imagesRequest, mergeLoaded, showcaseItems } from '../showcase-images';
 	import { closeEditor, editedAddon, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
@@ -28,7 +27,7 @@
 	export let addon;
 
 	const VISIBILITIES = ['private', 'unlisted', 'friends-only', 'public'];
-	const ALL_TAGS = Object.values(WORKSHOP_TAGS).flat();
+	const ALL_TAGS = AppData.game.tags.flatMap(([, groupTags]) => groupTags);
 	const SECTIONS = ['details', 'images', 'files', 'release'];
 	const SECTION_OF_FIELD = { path: 'files', changes: 'release', images: 'images' };
 
@@ -400,7 +399,7 @@
 			<div id="tags">
 				<div class="label">{$_('fields.tags')}</div>
 				<div class="panel">
-					{#each Object.entries(WORKSHOP_TAGS) as [group, groupTags]}
+					{#each AppData.game.tags as [group, groupTags]}
 						<fieldset>
 							<legend>{$_('tag_groups.' + group)}</legend>
 							{#each groupTags as tag}

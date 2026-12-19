@@ -14,8 +14,8 @@ use steamworks::{
 	PublishedFileVisibility, SteamError,
 };
 
-pub const CONSUMER_APP_ID: u32 = crate::L4D2_APP_ID.0;
-const AUTHORING_TOOLS_APP_ID: u32 = 563;
+use crate::game;
+
 const CLOUD_FOLDER: &str = "l4d2publisher";
 const CHUNK_SIZE: usize = 8 * 1024 * 1024;
 const STALE_AFTER_MILLISECONDS: u128 = 24 * 60 * 60 * 1000;
@@ -173,9 +173,9 @@ impl SteamSession {
 	}
 
 	pub fn connect_as_creator(id: u64) -> Result<Self, UploadError> {
-		let session = Self::connect(AUTHORING_TOOLS_APP_ID)?;
+		let session = Self::connect(game().authoring_tools_app_id)?;
 		let creator_app_id = session.creator_app_id(id)?;
-		if creator_app_id == AUTHORING_TOOLS_APP_ID {
+		if creator_app_id == game().authoring_tools_app_id {
 			return Ok(session);
 		}
 		drop(session);
@@ -187,7 +187,7 @@ impl SteamSession {
 		let details: sys::RemoteStorageGetPublishedFileDetailsResult_t =
 			self.wait_for(call, sys::RemoteStorageGetPublishedFileDetailsResult_t_k_iCallback as i32)?;
 		check(details.m_eResult)?;
-		if details.m_nConsumerAppID != CONSUMER_APP_ID {
+		if details.m_nConsumerAppID != game().app_id.0 {
 			return Err(UploadError::InvalidField("id"));
 		}
 		Ok(details.m_nCreatorAppID)
@@ -236,7 +236,7 @@ impl SteamSession {
 				self.storage,
 				vpk.name.as_ptr(),
 				preview.name.as_ptr(),
-				CONSUMER_APP_ID,
+				game().app_id.0,
 				title.as_ptr(),
 				description.as_ptr(),
 				item.visibility.into(),

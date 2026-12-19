@@ -7,7 +7,7 @@ use std::{
 
 use steamworks::{ClientManager, FileType, ItemState, PublishedFileId, QueryResults, UGC};
 
-use crate::{transactions::Transaction, L4D2_APP_ID};
+use crate::{game, transactions::Transaction};
 
 lazy_static! {
 	pub static ref DOWNLOADS: Downloads = Downloads::init();
@@ -208,7 +208,7 @@ impl Downloads {
 		let in_progress: Arc<Mutex<Vec<Arc<DownloadInner>>>> = Arc::new(Mutex::new(vec![]));
 		let in_progress_ref = in_progress.clone();
 		let _cb = steam!().register_callback(move |result: steamworks::DownloadItemResult| {
-			if result.app_id == L4D2_APP_ID {
+			if result.app_id == game().app_id {
 				let mut in_progress = in_progress_ref.lock();
 				if let Ok(pos) = in_progress.binary_search_by_key(&result.published_file_id.0, |download| download.0) {
 					let download = in_progress.remove(pos);

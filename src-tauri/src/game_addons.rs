@@ -18,7 +18,7 @@ use rayon::{
 use serde::{ser::SerializeTuple, Deserialize};
 use steamworks::PublishedFileId;
 
-use crate::{webview::Addon, VPKFile};
+use crate::{game, webview::Addon, VPKFile};
 
 lazy_static! {
 	static ref DISCOVERY_POOL: ThreadPool = thread_pool!(4);
@@ -76,7 +76,7 @@ impl GameAddons {
 	pub fn refresh(&self) {
 		self.discovered.store(Discovered::Discovering.into(), Ordering::Release);
 
-		let Some(game) = app_data!().game_dir() else {
+		let Some(game_dir) = app_data!().game_dir() else {
 			*self.paths.write() = HashMap::new();
 			*self.pages.write() = Vec::new();
 			search!().replace_installed::<Arc<Addon>>(&[]);
@@ -85,7 +85,7 @@ impl GameAddons {
 			return;
 		};
 
-		let addons_dir = game.join("left4dead2/addons");
+		let addons_dir = game().addons_dir(&game_dir);
 		let mut vpk_paths = GameAddons::vpk_paths(&addons_dir);
 		vpk_paths.extend(GameAddons::vpk_paths(&addons_dir.join("workshop")));
 

@@ -1,4 +1,4 @@
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
@@ -6,15 +6,6 @@ use super::{publishing::PublishError, remote_storage::Visibility, showcase_image
 
 const MAX_TITLE_BYTES: usize = 128;
 const MAX_TEXT_BYTES: usize = 7999;
-
-lazy_static! {
-	pub static ref WORKSHOP_TAGS: Vec<String> =
-		serde_json::from_str::<HashMap<String, Vec<String>>>(include_str!("../../../app/workshop-tags.json"))
-			.unwrap()
-			.into_values()
-			.flatten()
-			.collect();
-}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -48,7 +39,7 @@ impl UploadRequest {
 		if self.tags.as_ref().map_or(is_new, Vec::is_empty) {
 			return Err(PublishError::MissingField("tags"));
 		}
-		if let Some(tag) = self.tags.iter().flatten().find(|tag| !WORKSHOP_TAGS.contains(tag)) {
+		if let Some(tag) = self.tags.iter().flatten().find(|tag| !crate::game().has_tag(tag)) {
 			return Err(PublishError::UnknownTag(tag.to_owned()));
 		}
 
@@ -92,11 +83,6 @@ mod tests {
 
 	fn error(request: UploadRequest) -> String {
 		request.validate().unwrap_err().to_string()
-	}
-
-	#[test]
-	fn knows_every_workshop_tag() {
-		assert_eq!(WORKSHOP_TAGS.len(), 50);
 	}
 
 	#[test]
