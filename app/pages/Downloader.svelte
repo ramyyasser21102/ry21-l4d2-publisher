@@ -226,7 +226,7 @@
 			multiple: true,
 			filters: [{
 				name: $_('vpk_type_name', { values: { game: AppData.game.name } }),
-				extensions: ['vpk']
+				extensions: [AppData.game.format]
 			}]
 		}).then(files => {
 			if (files && files.length > 0) {

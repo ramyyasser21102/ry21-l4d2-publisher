@@ -11,7 +11,7 @@ use super::{
 	ExtractionOverwriteMode, AddonError, AddonFile,
 };
 
-pub(super) struct TestFolder(PathBuf);
+pub(crate) struct TestFolder(PathBuf);
 impl TestFolder {
 	pub fn new() -> Self {
 		static NEXT: AtomicU32 = AtomicU32::new(0);

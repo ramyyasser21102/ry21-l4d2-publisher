@@ -7,7 +7,7 @@ use std::{
 
 use steamworks::{ClientManager, FileType, ItemState, PublishedFileId, QueryResults, UGC};
 
-use crate::{game, transactions::Transaction};
+use crate::{game, game_addons::addon_files, transactions::Transaction};
 
 lazy_static! {
 	pub static ref DOWNLOADS: Downloads = Downloads::init();
@@ -50,7 +50,11 @@ pub struct FoundAddon {
 }
 
 fn downloaded_file(ugc: &UGC<ClientManager>, item: PublishedFileId) -> Option<PathBuf> {
-	ugc.item_install_info(item).map(|info| PathBuf::from(info.folder)).filter(|path| path.is_file())
+	let path = PathBuf::from(ugc.item_install_info(item)?.folder);
+	if path.is_file() {
+		return Some(path);
+	}
+	addon_files(game(), &path).next()
 }
 
 fn ready_to_start(waiting: &mut Vec<Download>, in_progress: &[Download]) -> Vec<Download> {

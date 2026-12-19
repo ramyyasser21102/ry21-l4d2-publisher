@@ -27,7 +27,7 @@ pub mod preview;
 pub mod vpk;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 #[derive(Debug, Clone, Serialize, Error)]
 pub enum AddonError {
@@ -145,7 +145,7 @@ impl AddonFile {
 			format: Format::of(&mut file)?,
 			path: path.to_owned(),
 			size: file.metadata()?.len(),
-			id: GameAddons::get_ws_id(file_stem(path)),
+			id: GameAddons::workshop_id(path),
 			metadata: None,
 			entries: None,
 			extracted_name: String::new(),
