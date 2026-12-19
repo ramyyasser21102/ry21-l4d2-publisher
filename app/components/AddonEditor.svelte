@@ -16,7 +16,7 @@
 	import CopyButton from './CopyButton.svelte';
 	import Timestamp from './Timestamp.svelte';
 	import AddonThumbnail from './AddonThumbnail.svelte';
-	import { translateError } from '../i18n';
+	import { gameValues, translateError } from '../i18n';
 	import { Steam } from '../steam';
 	import { onDestroy, onMount } from 'svelte';
 	import { isFull, knownTags, toggleTag } from '../tags';
@@ -419,11 +419,11 @@
 
 		<div id="files" hidden={section !== 'files'}>
 			<div id="content">
-				<label class="label" for="addon-path">{$_('editor.content')}</label>
+				<label class="label" for="addon-path">{$_('editor.content', { values: gameValues() })}</label>
 				<div id="path-container">
 					<input type="text" id="addon-path" dir="ltr" class:error={pathFailMessage} aria-invalid={pathFailMessage !== null} aria-describedby="path-error" on:change={e => changePath(e.target.value.trim())} value={pathValue}/>
 					<button type="button" class="btn icon-only" aria-label={$_('browse_folder')} on:click={() => browseAddon({ directory: true })} use:tippy={$_('browse_folder')}><Folder size="1rem"/></button>
-					<button type="button" class="btn icon-only" aria-label={$_('browse_vpk')} on:click={() => browseAddon({ filters: [{ extensions: [format], name: format.toUpperCase() }] })} use:tippy={$_('browse_vpk')}><File size="1rem"/></button>
+					<button type="button" class="btn icon-only" aria-label={$_('browse_vpk', { values: gameValues() })} on:click={() => browseAddon({ filters: [{ extensions: [format], name: format.toUpperCase() }] })} use:tippy={$_('browse_vpk', { values: gameValues() })}><File size="1rem"/></button>
 				</div>
 				<div id="path-error" role="alert">
 					{#if pathFailMessage}<CircleAlert size="1rem"/> {pathFailMessage}{/if}

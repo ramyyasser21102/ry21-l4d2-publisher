@@ -17,7 +17,7 @@
 	"showing_num_addons": "Показати {num} кількість {total} аддонів",
 	"extract_where_to": "Куди розпакувати?",
 	"extract_overwrite_warning": "Існуючі файли буде перезаписано.",
-	"extract_open_tip": "VPK буде розпаковано в ТИМЧАСОВИЙ каталог і відкрито.",
+	"extract_open_tip": "{format} буде розпаковано в ТИМЧАСОВИЙ каталог і відкрито.",
 	"browse": "Огляд...",
 	"addons_folder": "Аддони",
 	"downloads_folder": "Завантажені",
@@ -76,7 +76,7 @@
 	"downloading_empty": "Завантажень ще немає",
 	"downloading_empty_hint": "Вставте вище посилання з майстерні, щоб завантажити аддон або колекцію.",
 	"extracting_empty": "Немає що розпаковувати",
-	"extracting_empty_hint": "Завантажені аддони чекають тут, доки ви їх не розпакуєте. Можна також вибрати файли VPK кнопкою з текою.",
+	"extracting_empty_hint": "Завантажені аддони чекають тут, доки ви їх не розпакуєте. Можна також вибрати файли {format} кнопкою з текою.",
 	"set_destination": "Встановіть місце призначення(можливо помилка перекладу)",
 
 	"addon": "Аддон",
@@ -138,9 +138,9 @@
 		}
 	},
 
-	"vpk_type_name": "VPK архів",
+	"vpk_type_name": "Запакований аддон {game}",
 	"open_workshop": "Відкрити майстерню",
-	"bulk_extract_vpks": "Розпакувати багато VPK архівів",
+	"bulk_extract_vpks": "Розпакувати багато {format} архівів",
 	"error": "Помилка",
 	"queued": "У Черзі",
 	"remove_all": "Видалити Усі",
@@ -156,8 +156,8 @@
 	"ERR_STEAM_ERROR": "Помилка Steam: {data}",
 	"ERR_IO_ERROR": "I/O Помилка",
 	"ERR_PATH_IO_ERROR": "I/O Помилка ({data})",
-	"ERR_VPK_FORMAT_ERROR": "Пошкоджений VPK файл",
-	"ERR_VPK_INVALID_HEADER": "Неправильний VPK файл",
+	"ERR_VPK_FORMAT_ERROR": "Пошкоджений файл аддона",
+	"ERR_VPK_INVALID_HEADER": "Неправильний файл аддона",
 	"ERR_VPK_ENTRY_NOT_FOUND": "Запис не знайдено",
 	"ERR_DOWNLOAD_MISSING": "Завантажено, але файли відсутні",
 	"ERR_ICON_TOO_LARGE": "Іконка надто велика (> 1 МБ)",
@@ -232,7 +232,7 @@
 		"items": "Предмети"
 	},
 	"browse_folder": "Вибрати папку аддона",
-	"browse_vpk": "Вибрати файл .vpk",
+	"browse_vpk": "Вибрати файл {format}",
 	"PUBLISH_UPLOADING_IMAGES": "Надсилання галереї",
 	"ERR_IMAGES_CHANGED": "Галерея в Steam змінилася",
 	"editor": {
@@ -240,7 +240,7 @@
 		"new_addon": "Новий аддон",
 		"details": "Відомості",
 		"release": "Випуск",
-		"content": "Папка аддона або файл VPK",
+		"content": "Папка аддона або файл {format}",
 		"change_notes": "Список змін",
 		"what_changes": "Що зміниться в майстерні",
 		"will_change": "Зміниться: {fields}",

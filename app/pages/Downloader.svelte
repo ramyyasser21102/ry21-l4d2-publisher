@@ -8,6 +8,7 @@
 <script>
 	import { CircleAlert, CloudDownload, Cross, Folder, FolderAdd, LinkChain } from 'akar-icons-svelte';
 	import { _ } from 'svelte-i18n';
+	import { gameValues } from '../i18n';
 	import { invoke } from '@tauri-apps/api/core';
 	import { listen } from '@tauri-apps/api/event';
 	import DestinationSelect from '../components/DestinationSelect.svelte';
@@ -225,7 +226,7 @@
 		dialog.open({
 			multiple: true,
 			filters: [{
-				name: $_('vpk_type_name', { values: { game: AppData.game.name } }),
+				name: $_('vpk_type_name', { values: gameValues() }),
 				extensions: [AppData.game.format]
 			}]
 		}).then(files => {
@@ -309,7 +310,7 @@
 
 <main class="hide-scroll">
 	<div id="top-controls">
-		<button type="button" class="btn icon-only" aria-label={$_('bulk_extract_vpks')} on:click={browseVPK} use:tippyFollow={$_('bulk_extract_vpks')}>
+		<button type="button" class="btn icon-only" aria-label={$_('bulk_extract_vpks', { values: gameValues() })} on:click={browseVPK} use:tippyFollow={$_('bulk_extract_vpks', { values: gameValues() })}>
 			<Folder size="1.2rem"/>
 		</button>
 		<div id="download-input-container">
@@ -386,7 +387,7 @@
 					</tbody>
 				</table>
 				{#if extractingJobs.length === 0}
-					<DownloaderEmpty title={$_('extracting_empty')} hint={$_('extracting_empty_hint')} unpacking>
+					<DownloaderEmpty title={$_('extracting_empty')} hint={$_('extracting_empty_hint', { values: gameValues() })} unpacking>
 						<button type="button" class="btn" on:click={openDestination}>{$_('set_destination')}</button>
 					</DownloaderEmpty>
 				{/if}

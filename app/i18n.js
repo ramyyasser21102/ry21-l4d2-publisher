@@ -31,18 +31,22 @@ export function formatNumber(number) {
 	return number.toLocaleString(formattingLocale(get(locale)));
 }
 
+export function gameValues() {
+	return { game: AppData.game.name, format: AppData.game.format.toUpperCase() };
+}
+
 const RE_SPLIT_ERROR = /^(.*?)(?::([\s\S]*))?$/;
 export function translateError(error, data) {
 	if (data != null) {
-		return get(_)(error, { values: { data: data.toString(), game: AppData.game.name } });
+		return get(_)(error, { values: { ...gameValues(), data: data.toString() } });
 	} else {
 		const match = error.match(RE_SPLIT_ERROR);
 		if (!match) {
 			return get(_)(error);
 		} else if (match[2]) {
-			return get(_)(match[1], { values: { data: match[2], game: AppData.game.name } });
+			return get(_)(match[1], { values: { ...gameValues(), data: match[2] } });
 		} else {
-			return get(_)(match[1]);
+			return get(_)(match[1], { values: gameValues() });
 		}
 	}
 }

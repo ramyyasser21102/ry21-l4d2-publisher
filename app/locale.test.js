@@ -97,3 +97,15 @@ test('no language names one game in its texts', () => {
 		assert.deepEqual(named, [], file);
 	}
 });
+
+test('texts name a file format only when the error belongs to it', () => {
+	const vpkOnly = ['ERR_VPK_MULTI_PART', 'ERR_VPK_UNSUPPORTED_NAME', 'ERR_VPK_TOO_LARGE'];
+	const english = new Map(flatten(readStrings('en')));
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const texts = flatten(readStrings(file.replace('.json', '')));
+		assert.deepEqual(texts.filter(([key, text]) => !vpkOnly.includes(key) && /vpk|gma/i.test(text)), [], file);
+		for (const [key, text] of texts.filter(([key]) => english.get(key)?.includes('{format}'))) {
+			assert.ok(text.includes('{format}'), `${file} ${key}`);
+		}
+	}
+});
