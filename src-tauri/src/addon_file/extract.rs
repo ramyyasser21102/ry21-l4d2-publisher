@@ -7,7 +7,7 @@ use std::{
 
 use crate::transactions::Transaction;
 
-use super::{VPKEntry, VPKError, VPKFile};
+use super::{AddonEntry, AddonError, AddonFile};
 
 use lazy_static::lazy_static;
 use rayon::{
@@ -73,7 +73,7 @@ fn numbered_neighbours(path: &Path) -> impl Iterator<Item = PathBuf> + '_ {
 	(1u32..).map(move |number| path.with_file_name(format!("{name} ({number})")))
 }
 
-fn create_neighbour(path: &Path) -> Result<PathBuf, VPKError> {
+fn create_neighbour(path: &Path) -> Result<PathBuf, AddonError> {
 	if let Some(folder) = path.parent() {
 		fs::create_dir_all(folder)?;
 	}
@@ -84,7 +84,7 @@ fn create_neighbour(path: &Path) -> Result<PathBuf, VPKError> {
 			Err(error) => return Err(error.into()),
 		}
 	}
-	Err(VPKError::IOError)
+	Err(AddonError::IOError)
 }
 
 pub(super) fn clear_existing(path: PathBuf, mode: &ExtractionOverwriteMode) -> PathBuf {
@@ -101,11 +101,11 @@ pub(super) fn clear_existing(path: PathBuf, mode: &ExtractionOverwriteMode) -> P
 	path
 }
 
-impl VPKFile {
-	fn unpack_entry(&self, entry: &VPKEntry, destination: &Path) -> Result<PathBuf, VPKError> {
+impl AddonFile {
+	fn unpack_entry(&self, entry: &AddonEntry, destination: &Path) -> Result<PathBuf, AddonError> {
 		let path = destination.join(&entry.path);
 		if !path.starts_with(destination) {
-			return Err(VPKError::FormatError);
+			return Err(AddonError::FormatError);
 		}
 		if let Some(folder) = path.parent() {
 			fs::create_dir_all(folder)?;
@@ -117,7 +117,7 @@ impl VPKFile {
 		Ok(path)
 	}
 
-	pub fn unpack(&self, destination: &Path, on_progress: &(dyn Fn(f64) -> bool + Sync)) -> Result<(), VPKError> {
+	pub fn unpack(&self, destination: &Path, on_progress: &(dyn Fn(f64) -> bool + Sync)) -> Result<(), AddonError> {
 		let entries = self.entries.as_ref().expect("Expected entries to be read by this point");
 		let total = entries.len() as f64;
 		let done = AtomicUsize::new(0);
@@ -127,7 +127,7 @@ impl VPKFile {
 			entries.par_iter().try_for_each(|(_, entry)| {
 				self.unpack_entry(entry, destination)?;
 				let done = done.fetch_add(1, Ordering::AcqRel) + 1;
-				on_progress(done as f64 / total).then_some(()).ok_or(VPKError::Cancelled)
+				on_progress(done as f64 / total).then_some(()).ok_or(AddonError::Cancelled)
 			})
 		})
 	}
@@ -137,7 +137,7 @@ impl VPKFile {
 		path: PathBuf,
 		mode: &ExtractionOverwriteMode,
 		on_progress: &(dyn Fn(f64) -> bool + Sync),
-	) -> Result<PathBuf, VPKError> {
+	) -> Result<PathBuf, AddonError> {
 		if path.exists() && matches!(mode, ExtractionOverwriteMode::Overwrite) {
 			return self.unpack(&path, on_progress).map(|_| path);
 		}
@@ -151,7 +151,7 @@ impl VPKFile {
 		Ok(if fs::rename(&unpacked, &destination).is_ok() { destination } else { unpacked })
 	}
 
-	pub fn extract(&mut self, destination: ExtractDestination, transaction: &Transaction, open_after_extract: bool) -> Result<PathBuf, VPKError> {
+	pub fn extract(&mut self, destination: ExtractDestination, transaction: &Transaction, open_after_extract: bool) -> Result<PathBuf, AddonError> {
 		let result = self.entries().map(|_| ()).and_then(|_| {
 			let on_progress = |progress| {
 				let active = !transaction.aborted();
@@ -173,14 +173,14 @@ impl VPKFile {
 		result
 	}
 
-	pub fn extract_entry(&self, entry_path: &str, transaction: &Transaction) -> Result<PathBuf, VPKError> {
+	pub fn extract_entry(&self, entry_path: &str, transaction: &Transaction) -> Result<PathBuf, AddonError> {
 		let destination = app_data!().temp_dir().join(&self.extracted_name);
 		let result = self
 			.entries
 			.as_ref()
 			.expect("Expected entries to be read by this point")
 			.get(entry_path)
-			.ok_or(VPKError::EntryNotFound)
+			.ok_or(AddonError::EntryNotFound)
 			.and_then(|entry| self.unpack_entry(entry, &destination));
 		finish(&result, transaction);
 		if let Ok(path) = &result {
@@ -194,7 +194,7 @@ impl VPKFile {
 	}
 }
 
-fn finish(result: &Result<PathBuf, VPKError>, transaction: &Transaction) {
+fn finish(result: &Result<PathBuf, AddonError>, transaction: &Transaction) {
 	if transaction.aborted() {
 		return;
 	}
@@ -206,7 +206,7 @@ fn finish(result: &Result<PathBuf, VPKError>, transaction: &Transaction) {
 
 #[tauri::command]
 pub fn extract_vpk(vpk_path: PathBuf, dest: ExtractDestination) -> Option<u32> {
-	let mut vpk = VPKFile::open(vpk_path).ok()?;
+	let mut vpk = AddonFile::open(vpk_path).ok()?;
 
 	let transaction = transaction!();
 	let id = transaction.id;

@@ -17,7 +17,11 @@ use super::{
 };
 use crate::{
 	game,
-	vpk::{files_to_pack, pack, VPKEntry, VPKError, VPKFile, ADDON_INFO},
+	addon_file::{
+		files_to_pack,
+		vpk::{pack, ADDON_INFO},
+		AddonEntry, AddonError, AddonFile,
+	},
 	Transaction,
 };
 
@@ -38,7 +42,7 @@ pub enum PublishError {
 	Cancelled,
 	IOError(std::io::Error),
 	ImageError(ImageError),
-	VPK(VPKError),
+	AddonFile(AddonError),
 	Upload(UploadError),
 }
 impl std::fmt::Display for PublishError {
@@ -57,7 +61,7 @@ impl std::fmt::Display for PublishError {
 			PublishError::Cancelled => write!(f, "ERR_CANCELLED"),
 			PublishError::IOError(error) => write!(f, "ERR_PATH_IO_ERROR:{error}"),
 			PublishError::ImageError(error) => write!(f, "ERR_IMAGE_ERROR:{error}"),
-			PublishError::VPK(error) => error.fmt(f),
+			PublishError::AddonFile(error) => error.fmt(f),
 			PublishError::Upload(error) => error.fmt(f),
 		}
 	}
@@ -80,9 +84,9 @@ impl From<std::io::Error> for PublishError {
 		PublishError::IOError(error)
 	}
 }
-impl From<VPKError> for PublishError {
-	fn from(error: VPKError) -> PublishError {
-		PublishError::VPK(error)
+impl From<AddonError> for PublishError {
+	fn from(error: AddonError) -> PublishError {
+		PublishError::AddonFile(error)
 	}
 }
 impl From<UploadError> for PublishError {
@@ -173,12 +177,12 @@ pub enum UploadEvent {
 	Failed(String),
 }
 
-fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<VPKEntry>, PublishError> {
+fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<AddonEntry>, PublishError> {
 	let mut files = if path.is_dir() {
 		files_to_pack(path, ignore)?
 			.into_iter()
 			.map(|(entry_path, source)| {
-				Ok(VPKEntry {
+				Ok(AddonEntry {
 					path: entry_path,
 					size: source.metadata()?.len(),
 					crc: 0,
@@ -188,7 +192,7 @@ fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<VPKEntry>, PublishE
 			})
 			.collect::<std::io::Result<Vec<_>>>()?
 	} else if path.is_file() && crate::path::has_extension(path, "vpk") {
-		VPKFile::open(path)?.entries()?.values().cloned().collect()
+		AddonFile::open(path)?.entries()?.values().cloned().collect()
 	} else {
 		return Err(PublishError::InvalidContentPath);
 	};
@@ -383,7 +387,7 @@ fn upload_in_own_process(request: &UploadRequest, transaction: &Transaction) -> 
 }
 
 #[tauri::command]
-pub fn check_addon(path: PathBuf) -> Result<(Vec<VPKEntry>, u64), PublishError> {
+pub fn check_addon(path: PathBuf) -> Result<(Vec<AddonEntry>, u64), PublishError> {
 	if !path.is_absolute() {
 		return Err(PublishError::InvalidContentPath);
 	}

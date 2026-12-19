@@ -3,7 +3,7 @@ use std::sync::{atomic::AtomicBool, OnceLock};
 use serde::Serialize;
 use tauri::{Emitter, WebviewWindow, Wry};
 
-use crate::{VPKFile, WorkshopItem};
+use crate::{AddonFile, WorkshopItem};
 
 pub struct WrappedWebview {
 	window: OnceLock<WebviewWindow<Wry>>,
@@ -29,20 +29,20 @@ impl WrappedWebview {
 #[derive(Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub enum Addon {
-	Installed(VPKFile),
+	Installed(AddonFile),
 	Workshop(WorkshopItem),
 }
 impl Addon {
 	#[inline(always)]
-	pub fn installed(&self) -> &VPKFile {
+	pub fn installed(&self) -> &AddonFile {
 		match self {
 			Addon::Installed(addon) => addon,
 			Addon::Workshop(_) => unreachable!(),
 		}
 	}
 }
-impl From<VPKFile> for Addon {
-	fn from(installed: VPKFile) -> Self {
+impl From<AddonFile> for Addon {
+	fn from(installed: AddonFile) -> Self {
 		Addon::Installed(installed)
 	}
 }

@@ -6,7 +6,7 @@ use steamworks::PublishedFileId;
 
 use fuzzy_matcher::{skim::SkimMatcherV2, FuzzyMatcher};
 
-use crate::{VPKFile, Transaction, WorkshopItem};
+use crate::{AddonFile, Transaction, WorkshopItem};
 
 const MAX_QUICK_RESULTS: usize = 10;
 
@@ -69,7 +69,7 @@ impl Searchable for WorkshopItem {
 		))
 	}
 }
-impl Searchable for VPKFile {
+impl Searchable for AddonFile {
 	fn search_item(&self) -> Option<SearchItem> {
 		let (label, mut terms): (_, Vec<String>) = match &self.metadata {
 			Some(metadata) => (metadata.title.to_owned(), metadata.addon_type.iter().cloned().collect()),

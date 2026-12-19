@@ -5,11 +5,15 @@ use std::{
 	sync::atomic::{AtomicU32, Ordering},
 };
 
-use super::{addon_info, clear_existing, pack, ExtractionOverwriteMode, VPKError, VPKFile};
+use super::{
+	clear_existing,
+	vpk::{addon_info, pack},
+	ExtractionOverwriteMode, AddonError, AddonFile,
+};
 
-struct TestFolder(PathBuf);
+pub(super) struct TestFolder(PathBuf);
 impl TestFolder {
-	fn new() -> Self {
+	pub fn new() -> Self {
 		static NEXT: AtomicU32 = AtomicU32::new(0);
 		let name = format!("l4d2publisher_test_{}_{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
 		let path = std::env::temp_dir().join(name);
@@ -17,7 +21,7 @@ impl TestFolder {
 		Self(path)
 	}
 
-	fn with_files(files: &[(&str, &[u8])]) -> Self {
+	pub fn with_files(files: &[(&str, &[u8])]) -> Self {
 		let folder = Self::new();
 		for (path, content) in files {
 			let path = folder.join(path);
@@ -98,8 +102,8 @@ fn raw_vpk(version: u32, entries: &[RawEntry], data: &[u8]) -> Vec<u8> {
 	vpk
 }
 
-fn unpack(path: &Path) -> Result<BTreeMap<String, Vec<u8>>, VPKError> {
-	let mut vpk = VPKFile::open(path)?;
+pub(super) fn unpack(path: &Path) -> Result<BTreeMap<String, Vec<u8>>, AddonError> {
+	let mut vpk = AddonFile::open(path)?;
 	vpk.entries()?;
 	let destination = TestFolder::new();
 	vpk.unpack(&destination, &|_| true)?;
@@ -159,14 +163,14 @@ fn packing_refuses_names_the_format_cannot_hold() {
 	let source = TestFolder::with_files(&[("addoninfo.txt", b"info"), ("scripts/.hidden", b"x")]);
 	let output = TestFolder::new();
 	let result = pack(&source, &output.join("addon.vpk"), &[], &|_| true);
-	assert!(matches!(result, Err(VPKError::UnsupportedName(path)) if path == "scripts/.hidden"));
+	assert!(matches!(result, Err(AddonError::UnsupportedName(path)) if path == "scripts/.hidden"));
 }
 
 #[test]
 fn packing_stops_when_cancelled() {
 	let source = TestFolder::with_files(&[("addoninfo.txt", b"info")]);
 	let output = TestFolder::new();
-	assert!(matches!(pack(&source, &output.join("addon.vpk"), &[], &|_| false), Err(VPKError::Cancelled)));
+	assert!(matches!(pack(&source, &output.join("addon.vpk"), &[], &|_| false), Err(AddonError::Cancelled)));
 }
 
 #[test]
@@ -196,19 +200,19 @@ fn rejects_files_that_are_not_usable_vpks() {
 	let (_e, huge_tree) = TestFolder::vpk(&huge_tree);
 	let (_f, empty) = TestFolder::vpk(b"");
 
-	assert!(matches!(unpack(&not_a_vpk), Err(VPKError::InvalidHeader)));
-	assert!(matches!(unpack(&empty), Err(VPKError::InvalidHeader)));
-	assert!(matches!(unpack(&unknown_version), Err(VPKError::FormatError)));
-	assert!(matches!(unpack(&cut_off_tree), Err(VPKError::FormatError)));
-	assert!(matches!(unpack(&cut_off_data), Err(VPKError::FormatError)));
-	assert!(matches!(unpack(&huge_tree), Err(VPKError::FormatError)));
+	assert!(matches!(unpack(&not_a_vpk), Err(AddonError::InvalidHeader)));
+	assert!(matches!(unpack(&empty), Err(AddonError::InvalidHeader)));
+	assert!(matches!(unpack(&unknown_version), Err(AddonError::FormatError)));
+	assert!(matches!(unpack(&cut_off_tree), Err(AddonError::FormatError)));
+	assert!(matches!(unpack(&cut_off_data), Err(AddonError::FormatError)));
+	assert!(matches!(unpack(&huge_tree), Err(AddonError::FormatError)));
 }
 
 #[test]
 fn rejects_multi_part_packages() {
 	let entries = [RawEntry { archive: 0, length: 4, ..Default::default() }];
 	let (_folder, path) = TestFolder::vpk(&raw_vpk(1, &entries, b""));
-	assert!(matches!(unpack(&path), Err(VPKError::MultiPart)));
+	assert!(matches!(unpack(&path), Err(AddonError::MultiPart)));
 }
 
 #[test]
@@ -233,7 +237,7 @@ fn metadata_comes_from_addoninfo() {
 	let package = output.join("addon.vpk");
 	pack(&source, &package, &[], &|_| true).unwrap();
 
-	let mut vpk = VPKFile::open(&package).unwrap();
+	let mut vpk = AddonFile::open(&package).unwrap();
 	let metadata = vpk.metadata().unwrap();
 	assert_eq!(metadata.title, "My Mod");
 	assert_eq!(metadata.addon_type.as_deref(), Some("Script"));
@@ -243,7 +247,7 @@ fn metadata_comes_from_addoninfo() {
 #[test]
 fn metadata_falls_back_to_the_file_name() {
 	let (_folder, path) = TestFolder::vpk(&raw_vpk(1, &[], b""));
-	assert_eq!(VPKFile::open(&path).unwrap().metadata().unwrap().title, "addon");
+	assert_eq!(AddonFile::open(&path).unwrap().metadata().unwrap().title, "addon");
 }
 
 #[test]
@@ -274,7 +278,7 @@ fn addon_info_survives_broken_files() {
 #[test]
 fn untitled_workshop_downloads_are_named_after_their_id() {
 	let folder = TestFolder::with_files(&[("144042_legacy.bin", &raw_vpk(1, &[], b""))]);
-	let mut vpk = VPKFile::open(folder.join("144042_legacy.bin")).unwrap();
+	let mut vpk = AddonFile::open(folder.join("144042_legacy.bin")).unwrap();
 	vpk.set_ws_id(steamworks::PublishedFileId(3727440139));
 	assert_eq!(vpk.metadata().unwrap().title, "3727440139");
 	assert_eq!(vpk.extracted_name, "3727440139");
@@ -307,8 +311,8 @@ fn a_folder_that_cannot_be_cleared_gets_a_numbered_neighbour() {
 	assert!(folder.join("addon").exists());
 }
 
-fn opened(path: &Path) -> VPKFile {
-	let mut vpk = VPKFile::open(path).unwrap();
+fn opened(path: &Path) -> AddonFile {
+	let mut vpk = AddonFile::open(path).unwrap();
 	vpk.entries().unwrap();
 	vpk
 }

@@ -1,19 +1,19 @@
 use std::{path::PathBuf, sync::Arc};
 
-use super::{ExtractDestination, VPKEntry, VPKError, VPKFile};
+use super::{ExtractDestination, AddonEntry, AddonError, AddonFile};
 use parking_lot::Mutex;
 
 lazy_static! {
-	static ref PREVIEW_VPK: Mutex<Option<Arc<VPKFile>>> = Mutex::new(None);
+	static ref PREVIEW_VPK: Mutex<Option<Arc<AddonFile>>> = Mutex::new(None);
 }
 
-fn previewed(vpk_path: PathBuf) -> Result<Arc<VPKFile>, VPKError> {
+fn previewed(vpk_path: PathBuf) -> Result<Arc<AddonFile>, AddonError> {
 	let mut lock = PREVIEW_VPK.lock();
 	if let Some(vpk) = lock.as_ref().filter(|vpk| vpk.path == vpk_path) {
 		return Ok(vpk.clone());
 	}
 
-	let mut vpk = VPKFile::open(vpk_path)?;
+	let mut vpk = AddonFile::open(vpk_path)?;
 	vpk.entries()?;
 	let vpk = Arc::new(vpk);
 	*lock = Some(vpk.clone());
@@ -21,12 +21,12 @@ fn previewed(vpk_path: PathBuf) -> Result<Arc<VPKFile>, VPKError> {
 }
 
 #[tauri::command]
-pub fn preview_vpk(path: Option<PathBuf>) -> Result<Option<Vec<VPKEntry>>, VPKError> {
+pub fn preview_vpk(path: Option<PathBuf>) -> Result<Option<Vec<AddonEntry>>, AddonError> {
 	*PREVIEW_VPK.lock() = None;
 
 	path.map(|path| {
 		let vpk = previewed(path)?;
-		let mut entries: Vec<VPKEntry> = vpk.entries.as_ref().unwrap().values().cloned().collect();
+		let mut entries: Vec<AddonEntry> = vpk.entries.as_ref().unwrap().values().cloned().collect();
 		entries.sort_unstable_by(|a, b| a.path.cmp(&b.path));
 		Ok(entries)
 	})
