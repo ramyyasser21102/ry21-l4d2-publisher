@@ -19,11 +19,11 @@ test('known folders do not depend on the box', () => {
 });
 
 test('a saved destination is shown as a folder', () => {
-	const folders = { temp_dir: 'C:\\temp', game_dir: 'C:\\game', downloads_dir: 'C:\\downloads' };
+	const folders = { temp_dir: 'C:\\temp', game_dir: 'C:\\game', downloads_dir: 'C:\\downloads', game: { addons_folder: 'garrysmod/addons' } };
 	assert.equal(destinationFolder({ NamedDirectory: 'C:\\mods' }, folders, '\\'), 'C:\\mods');
 	assert.equal(destinationFolder({ Directory: 'C:\\mods' }, folders, '\\'), 'C:\\mods');
 	assert.equal(destinationFolder('Temp', folders, '\\'), 'C:\\temp');
 	assert.equal(destinationFolder('Downloads', folders, '\\'), 'C:\\downloads');
-	assert.equal(destinationFolder('Addons', folders, '\\'), 'C:\\game\\left4dead2\\addons');
+	assert.equal(destinationFolder('Addons', folders, '\\'), 'C:\\game\\garrysmod\\addons');
 	assert.equal(destinationFolder('Addons', { ...folders, game_dir: null }, '\\'), '');
 });

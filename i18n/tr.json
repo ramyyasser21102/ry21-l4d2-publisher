@@ -4,9 +4,6 @@
 
 	"my_workshop": "Atölyem",
 	"loading": "Yükleniyor...",
-	"game_dir": {
-		"name": "Left 4 Dead 2 Dizini"
-	},
 	"greetings": {
 		"morning": "Günaydın, {name}!",
 		"morning.anon": "Günaydın!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Klasörler",
-			"game": "Left 4 Dead 2 klasörü",
+			"game": "{game} klasörü",
 			"downloads": "İndirilenler klasörü",
 			"extract_destination": "Çıkarılan eklentiler klasörü",
 			"advanced": "Gelişmiş",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Paketlenmiş Left 4 Dead 2 Eklentisi",
+	"vpk_type_name": "Paketlenmiş {game} Eklentisi",
 	"open_workshop": "Atölyeyi Aç",
 	"bulk_extract_vpks": "Toplu VPK Çıkar",
 	"error": "Hata",

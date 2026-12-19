@@ -225,7 +225,7 @@
 		dialog.open({
 			multiple: true,
 			filters: [{
-				name: $_('vpk_type_name'),
+				name: $_('vpk_type_name', { values: { game: AppData.game.name } }),
 				extensions: ['vpk']
 			}]
 		}).then(files => {

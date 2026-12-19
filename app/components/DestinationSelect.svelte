@@ -6,7 +6,7 @@
 	import { invoke } from '@tauri-apps/api/core';
 	import Modal from './Modal.svelte';
 	import * as dialog from '@tauri-apps/plugin-dialog';
-	import { extractDestination } from '../extract-destination.js';
+	import { destinationFolder, extractDestination } from '../extract-destination.js';
 
 	export let active;
 	export let text;
@@ -31,7 +31,7 @@
 				break;
 
 			case 'addons':
-				extractPath = [dest, trimPath(AppData.game_dir) + PATH_SEPARATOR + 'left4dead2' + PATH_SEPARATOR + 'addons', AppSettings.create_folder_on_extract];
+				extractPath = [dest, destinationFolder('Addons', AppData, PATH_SEPARATOR), AppSettings.create_folder_on_extract];
 				break;
 
 			case 'downloads':

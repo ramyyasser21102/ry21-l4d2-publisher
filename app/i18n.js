@@ -34,13 +34,13 @@ export function formatNumber(number) {
 const RE_SPLIT_ERROR = /^(.*?)(?::([\s\S]*))?$/;
 export function translateError(error, data) {
 	if (data != null) {
-		return get(_)(error, { values: { data: data.toString() } });
+		return get(_)(error, { values: { data: data.toString(), game: AppData.game.name } });
 	} else {
 		const match = error.match(RE_SPLIT_ERROR);
 		if (!match) {
 			return get(_)(error);
 		} else if (match[2]) {
-			return get(_)(match[1], { values: { data: match[2] } });
+			return get(_)(match[1], { values: { data: match[2], game: AppData.game.name } });
 		} else {
 			return get(_)(match[1]);
 		}

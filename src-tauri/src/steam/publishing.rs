@@ -16,12 +16,12 @@ use super::{
 	upload_request::UploadRequest,
 };
 use crate::{
+	game,
 	vpk::{files_to_pack, pack, VPKEntry, VPKError, VPKFile, ADDON_INFO},
 	Transaction,
 };
 
 pub const UPLOAD_PROCESS_ARGUMENT: &str = "upload-process";
-const AUTHORING_TOOLS_APP_ID: u32 = 563;
 
 #[derive(Debug)]
 pub enum PublishError {
@@ -93,7 +93,6 @@ impl From<UploadError> for PublishError {
 
 const WORKSHOP_ICON_MAX_SIZE: u64 = 1048576;
 const WORKSHOP_ICON_MIN_SIZE: u64 = 16;
-const WORKSHOP_DEFAULT_ICON: &[u8] = include_bytes!("../../../public/img/default_icon.png");
 
 pub struct WorkshopIcon {
 	image: DynamicImage,
@@ -225,7 +224,7 @@ fn preview(request: &UploadRequest, workspace: &Workspace) -> Result<Option<Path
 		}
 		None if request.id.is_none() => {
 			let path = workspace.0.join("default_icon.png");
-			fs::write(&path, WORKSHOP_DEFAULT_ICON)?;
+			fs::write(&path, game().default_icon)?;
 			Ok(Some(path))
 		}
 		None => Ok(None),
@@ -258,7 +257,7 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 	status("PUBLISH_STARTING")?;
 	let session = match request.id {
 		Some(id) => SteamSession::connect_as_creator(id)?,
-		None => SteamSession::connect(AUTHORING_TOOLS_APP_ID)?,
+		None => SteamSession::connect(game().authoring_tools_app_id)?,
 	};
 	session.delete_stale_files();
 

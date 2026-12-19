@@ -5,9 +5,6 @@
 	"reset_settings": "Сбросить настройки",
 	"my_workshop": "Моя мастерская",
 	"loading": "Загрузка...",
-	"game_dir": {
-		"name": "Директория Left 4 Dead 2"
-	},
 	"greetings": {
 		"morning": "Доброе утро, {name}!",
 		"morning.anon": "Доброе утро!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Папки",
-			"game": "Папка Left 4 Dead 2",
+			"game": "Папка {game}",
 			"downloads": "Папка загрузок",
 			"extract_destination": "Папка извлечённых дополнений",
 			"advanced": "Дополнительно",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Упакованное дополнение Left 4 Dead 2",
+	"vpk_type_name": "Упакованное дополнение {game}",
 	"open_workshop": "Открыть мастерскую",
 	"bulk_extract_vpks": "Массовое извлечение VPK",
 	"error": "Ошибка",

@@ -11,8 +11,9 @@ use parking_lot::Mutex;
 use self::downloads::Downloads;
 
 use crate::{
+	game,
 	octopus::{AtomicRefSome, RelaxedRwLock},
-	Transaction, L4D2_APP_ID,
+	Transaction,
 };
 
 pub mod downloads;
@@ -123,11 +124,11 @@ impl Steam {
 
 	pub fn connect() {
 		loop {
-			let connection = Client::init_app(L4D2_APP_ID);
+			let connection = Client::init_app(game().app_id);
 
 			#[cfg(target_os = "windows")]
 			{
-				// init_app sets these for the whole process, so Steam counts anything we launch as Left 4 Dead 2.
+				// init_app sets these for the whole process, so Steam counts anything we launch as the game.
 				// Windows only: changing the environment is not thread-safe elsewhere.
 				std::env::remove_var("SteamAppId");
 				std::env::remove_var("SteamGameId");

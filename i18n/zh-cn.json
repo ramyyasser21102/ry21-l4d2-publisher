@@ -4,9 +4,6 @@
 
 	"my_workshop": "我的创意工坊物品",
 	"loading": "载入中...",
-	"game_dir": {
-		"name": "Left 4 Dead 2 目录"
-	},
 	"greetings": {
 		"morning": "早安，{name}！",
 		"morning.anon": "早安！",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "文件夹",
-			"game": "Left 4 Dead 2 文件夹",
+			"game": "{game} 文件夹",
 			"downloads": "下载文件夹",
 			"extract_destination": "已解压模组的文件夹",
 			"advanced": "高级",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "已打包的 Left 4 Dead 2 模组文件",
+	"vpk_type_name": "已打包的 {game} 模组文件",
 	"open_workshop": "打开创意工坊",
 	"bulk_extract_vpks": "手动选择 VPK 文件",
 	"error": "错误",

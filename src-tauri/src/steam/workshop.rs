@@ -15,7 +15,7 @@ use parking_lot::Mutex;
 
 use super::{remote_storage::Visibility, users::SteamUser, Steam};
 
-use crate::{webview::Addon, L4D2_APP_ID};
+use crate::{game, webview::Addon};
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -182,7 +182,7 @@ impl Steam {
 				steamworks::UserList::Published,
 				steamworks::UGCType::ItemsReadyToUse,
 				steamworks::UserListOrder::LastUpdatedDesc,
-				steamworks::AppIDs::ConsumerAppId(L4D2_APP_ID),
+				steamworks::AppIDs::ConsumerAppId(game().app_id),
 				page,
 			)
 			.ok()?

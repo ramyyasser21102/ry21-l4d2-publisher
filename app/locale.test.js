@@ -90,3 +90,10 @@ test('every language has all of the addon page text', () => {
 		for (const unused of ['update_warning', 'addon_title', 'addon_path', 'addon_description', 'changelog']) assert.ok(!(unused in strings), `${language} still has ${unused}`);
 	}
 });
+
+test('no language names one game in its texts', () => {
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const named = flatten(readStrings(file.replace('.json', ''))).filter(([, text]) => /left ?4 ?dead/i.test(text));
+		assert.deepEqual(named, [], file);
+	}
+});

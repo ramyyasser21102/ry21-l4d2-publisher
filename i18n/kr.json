@@ -4,9 +4,6 @@
 
 	"my_workshop": "내 창작마당",
 	"loading": "로딩...",
-	"game_dir": {
-		"name": "Left 4 Dead 2 경로"
-	},
 	"greetings": {
 		"morning": "좋은 아침입니다, {name}!",
 		"morning.anon": "좋은 아침입니다!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "폴더",
-			"game": "Left 4 Dead 2 폴더",
+			"game": "{game} 폴더",
 			"downloads": "다운로드 폴더",
 			"extract_destination": "추출한 애드온 폴더",
 			"advanced": "고급",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Packed Left 4 Dead 2 Addon",
+	"vpk_type_name": "Packed {game} Addon",
 	"open_workshop": "창작마당 열기",
 	"bulk_extract_vpks": "VPK 대량 추출",
 	"error": "에러",

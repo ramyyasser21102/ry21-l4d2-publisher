@@ -4,9 +4,6 @@
 
 	"my_workshop": "Mijn Workshop",
 	"loading": "Laden...",
-	"game_dir": {
-		"name": "Left 4 Dead 2 Map"
-	},
 	"greetings": {
 		"morning": "Goede morgen, {name}!",
 		"morning.anon": "Goede morgen!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Mappen",
-			"game": "Left 4 Dead 2-map",
+			"game": "{game}-map",
 			"downloads": "Downloadmap",
 			"extract_destination": "Map voor uitgepakte addons",
 			"advanced": "Geavanceerd",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Ingepakte Left 4 Dead 2 Addon",
+	"vpk_type_name": "Ingepakte {game} Addon",
 	"open_workshop": "Workshop Openen",
 	"bulk_extract_vpks": "Pak massaal VPK's uit",
 	"error": "Error",

@@ -12,7 +12,7 @@
 		},
 		"paths": {
 			"paths": "Ordner",
-			"game": "Left 4 Dead 2-Ordner",
+			"game": "{game}-Ordner",
 			"downloads": "Download-Ordner",
 			"extract_destination": "Ordner für extrahierte Addons",
 			"advanced": "Erweitert",
@@ -42,9 +42,6 @@
 	"reset_settings": "Einstellungen zurücksetzen",
 	"my_workshop": "Mein Workshop",
 	"loading": "Lädt...",
-	"game_dir": {
-		"name": "Left 4 Dead 2 Ordner"
-	},
 	"greetings": {
 		"morning": "Guten Morgen, {name}!",
 		"morning.anon": "Guten Morgen!",

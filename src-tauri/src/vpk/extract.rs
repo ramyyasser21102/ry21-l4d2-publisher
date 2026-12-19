@@ -58,12 +58,7 @@ impl ExtractDestination {
 
 			Directory(path) => Some(path),
 
-			Addons => app_data!().game_dir().map(|mut path| {
-				path.push("left4dead2");
-				path.push("addons");
-				path.push(extracted_name.as_ref());
-				path
-			}),
+			Addons => app_data!().game_dir().map(|game_dir| crate::game().addons_dir(&game_dir).join(extracted_name.as_ref())),
 
 			Downloads => app_data!().downloads_dir().to_owned().and_then(push_extracted_name),
 

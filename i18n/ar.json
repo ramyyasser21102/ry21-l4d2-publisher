@@ -4,10 +4,6 @@
 	"based_on": "مبني على gmpublisher من William Venner",
 	"my_workshop": "ورشتي",
 	"loading": "جارٍ التحميل...",
-	"game_dir": {
-		"name": "مجلد Left 4 Dead 2",
-		"fail": "تعذّر العثور على مجلد Left 4 Dead 2 صالح في المكان الذي حددته.\nتأكد من أنه يحتوي على المجلد \u2068left4dead2/addons\u2069."
-	},
 	"greetings": {
 		"morning": "صباح الخير يا \u2068{name}\u2069!",
 		"morning.anon": "صباح الخير!",
@@ -115,7 +111,7 @@
 		},
 		"paths": {
 			"paths": "المجلدات",
-			"game": "مجلد Left 4 Dead 2",
+			"game": "مجلد \u2068{game}\u2069",
 			"downloads": "مجلد التنزيلات",
 			"extract_destination": "مجلد الإضافات المستخرجة",
 			"advanced": "متقدم",
@@ -143,7 +139,7 @@
 		}
 	},
 
-	"vpk_type_name": "إضافة Left 4 Dead 2 محزّمة",
+	"vpk_type_name": "إضافة \u2068{game}\u2069 محزّمة",
 	"open_workshop": "فتح الورشة",
 	"bulk_extract_vpks": "استخراج عدة ملفات VPK",
 	"error": "خطأ",
@@ -174,7 +170,7 @@
 	"ERR_NO_ADDON_INFO": "الملف \u2068addoninfo.txt\u2069 مفقود. يجب أن يكون في المستوى الأعلى من الإضافة",
 	"ERR_MISSING_FIELD": "حقل مطلوب فارغ: \u2068{data}\u2069",
 	"ERR_FIELD_TOO_LONG": "النص أطول مما يسمح به Steam: \u2068{data}\u2069",
-	"ERR_UNKNOWN_TAG": "ليس من وسوم ورشة Left 4 Dead 2: \u2068{data}\u2069",
+	"ERR_UNKNOWN_TAG": "ليس من وسوم ورشة \u2068{game}\u2069: \u2068{data}\u2069",
 	"ERR_NO_CHANGES": "لا يوجد ما يمكن تحديثه",
 	"ERR_INVALID_FIELD": "رفض Steam هذا الحقل: \u2068{data}\u2069",
 	"ERR_INVALID_TEXT": "يحتوي النص على رمز لا يستطيع Steam حفظه",

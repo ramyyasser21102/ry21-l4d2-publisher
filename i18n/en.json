@@ -4,10 +4,6 @@
 	"based_on": "Based on gmpublisher by William Venner",
 	"my_workshop": "My Workshop",
 	"loading": "Loading...",
-	"game_dir": {
-		"name": "Left 4 Dead 2 Directory",
-		"fail": "Failed to find a valid Left 4 Dead 2 directory where you've specified.\nMake sure it contains a left4dead2/addons folder."
-	},
 	"greetings": {
 		"morning": "Good morning, {name}!",
 		"morning.anon": "Good morning!",
@@ -115,7 +111,7 @@
 		},
 		"paths": {
 			"paths": "Folders",
-			"game": "Left 4 Dead 2 folder",
+			"game": "{game} folder",
 			"downloads": "Downloads folder",
 			"extract_destination": "Extracted addons folder",
 			"advanced": "Advanced",
@@ -143,7 +139,7 @@
 		}
 	},
 
-	"vpk_type_name": "Packed Left 4 Dead 2 Addon",
+	"vpk_type_name": "Packed {game} Addon",
 	"open_workshop": "Open Workshop",
 	"bulk_extract_vpks": "Bulk Extract VPKs",
 	"error": "Error",
@@ -174,7 +170,7 @@
 	"ERR_NO_ADDON_INFO": "addoninfo.txt is missing. It must be at the top level of the addon",
 	"ERR_MISSING_FIELD": "Required field is empty: {data}",
 	"ERR_FIELD_TOO_LONG": "Text is too long for Steam: {data}",
-	"ERR_UNKNOWN_TAG": "Not a Left 4 Dead 2 Workshop tag: {data}",
+	"ERR_UNKNOWN_TAG": "Not a {game} Workshop tag: {data}",
 	"ERR_NO_CHANGES": "There is nothing to update",
 	"ERR_INVALID_FIELD": "Steam rejected this field: {data}",
 	"ERR_INVALID_TEXT": "The text contains a character Steam cannot store",
