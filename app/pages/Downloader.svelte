@@ -16,7 +16,9 @@
 	import { tippyFollow } from '../tippy';
 	import { playSound } from '../sounds';
 	import Modal from '../components/Modal.svelte';
+	import DownloaderEmpty from '../components/DownloaderEmpty.svelte';
 	import DownloaderJob from '../components/DownloaderJob.svelte';
+	import Loading from '../components/Loading.svelte';
 	import { Steam } from '../steam';
 	import { writable } from 'svelte/store';
 
@@ -264,11 +266,11 @@
 				<CloudDownload size="2rem"/>
 				{$_('downloading')}
 				{#if downloadingWorkers > 0}
-					<img src="/img/dog.gif" class="working"/>
+					<span class="working"><Loading size="1.2rem" inline/></span>
 				{/if}
 			</h2>
 			<div class="table hide-scroll panel">
-				<table class:idle={downloadingJobs.length === 0}>
+				<table>
 					<thead>
 						<tr>
 							<th class="controls"></th>
@@ -279,36 +281,28 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#if downloadingJobs.length === 0}
-							<tr class="idle">
-								<td colspan="5">
-									<div>
-										<div><img src="/img/dog_sleep.gif"/></div>
-										<div>{$_('waiting')}</div>
-										<!--<div class="tip">{$_('downloading_tip')}</div>-->
-										<a class="btn" href="https://steamcommunity.com/app/550/workshop/" target="_blank">{$_('open_workshop')}</a>
-									</div>
-								</td>
-							</tr>
-						{:else}
-							{#each downloadingJobs as job}
-								{#if job.transaction.progress > 0 && job.transaction.progress < 100}
-									<DownloaderJob {job}/>
-								{/if}
-							{/each}
-							{#each downloadingJobs as job}
-								{#if job.transaction.progress <= 0 && !('error' in job.transaction)}
-									<DownloaderJob {job}/>
-								{/if}
-							{/each}
-							{#each downloadingJobs as job}
-								{#if 'error' in job.transaction}
-									<DownloaderJob {job}/>
-								{/if}
-							{/each}
-						{/if}
+						{#each downloadingJobs as job}
+							{#if job.transaction.progress > 0 && job.transaction.progress < 100}
+								<DownloaderJob {job}/>
+							{/if}
+						{/each}
+						{#each downloadingJobs as job}
+							{#if job.transaction.progress <= 0 && !('error' in job.transaction)}
+								<DownloaderJob {job}/>
+							{/if}
+						{/each}
+						{#each downloadingJobs as job}
+							{#if 'error' in job.transaction}
+								<DownloaderJob {job}/>
+							{/if}
+						{/each}
 					</tbody>
 				</table>
+				{#if downloadingJobs.length === 0}
+					<DownloaderEmpty title={$_('downloading_empty')} hint={$_('downloading_empty_hint')}>
+						<a class="btn" href="https://steamcommunity.com/app/550/workshop/" target="_blank">{$_('open_workshop')}</a>
+					</DownloaderEmpty>
+				{/if}
 			</div>
 			<div class="buttons">
 				<button type="button" class="btn" disabled={downloadingJobs.length === 0} on:click={() => jobsToRemove = downloadingJobs}>{$_('remove_all')}</button>
@@ -320,11 +314,11 @@
 				<FolderAdd size="2rem"/>
 				{$_('extracting')}
 				{#if extractingWorkers > 0}
-					<img src="/img/dog.gif" class="working"/>
+					<span class="working"><Loading size="1.2rem" inline/></span>
 				{/if}
 			</h2>
 			<div class="table hide-scroll panel">
-				<table class:idle={extractingJobs.length === 0}>
+				<table>
 					<thead>
 						<tr>
 							<th class="controls"><Cross size="1rem"/><LinkChain size="1rem"/></th>
@@ -335,36 +329,28 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#if extractingJobs.length === 0}
-							<tr class="idle" rowspan="2">
-								<td colspan="5">
-									<div>
-										<div><img src="/img/dog_sleep.gif"/></div>
-										<div>{$_('waiting')}</div>
-										<!--<div class="tip">{$_('extraction_tip')}</div>-->
-										<button type="button" class="btn" on:click={openDestination}>{$_('set_destination')}</button>
-									</div>
-								</td>
-							</tr>
-						{:else}
-							{#each extractingJobs as job}
-								{#if job.transaction.progress > 0 && job.transaction.progress < 100}
-									<DownloaderJob {job}/>
-								{/if}
-							{/each}
-							{#each extractingJobs as job}
-								{#if job.transaction.progress <= 0 && !('error' in job.transaction)}
-									<DownloaderJob {job}/>
-								{/if}
-							{/each}
-							{#each extractingJobs as job}
-								{#if job.transaction.progress >= 100 || 'error' in job.transaction}
-									<DownloaderJob {job}/>
-								{/if}
-							{/each}
-						{/if}
+						{#each extractingJobs as job}
+							{#if job.transaction.progress > 0 && job.transaction.progress < 100}
+								<DownloaderJob {job}/>
+							{/if}
+						{/each}
+						{#each extractingJobs as job}
+							{#if job.transaction.progress <= 0 && !('error' in job.transaction)}
+								<DownloaderJob {job}/>
+							{/if}
+						{/each}
+						{#each extractingJobs as job}
+							{#if job.transaction.progress >= 100 || 'error' in job.transaction}
+								<DownloaderJob {job}/>
+							{/if}
+						{/each}
 					</tbody>
 				</table>
+				{#if extractingJobs.length === 0}
+					<DownloaderEmpty title={$_('extracting_empty')} hint={$_('extracting_empty_hint')} unpacking>
+						<button type="button" class="btn" on:click={openDestination}>{$_('set_destination')}</button>
+					</DownloaderEmpty>
+				{/if}
 			</div>
 			<div class="buttons">
 				<button type="button" class="btn" disabled={extractingJobs.length === 0} on:click={() => jobsToRemove = extractingJobs}>{$_('remove_all')}</button>
@@ -449,6 +435,8 @@
 		margin-bottom: var(--space-3);
 	}
 	#layout .table {
+		display: flex;
+		flex-direction: column;
 		position: relative;
 		flex: 1;
 		height: 100%;
@@ -457,9 +445,6 @@
 	#layout .table table {
 		width: 100%;
 		border-collapse: collapse;
-	}
-	#layout .table table.idle {
-		height: 100%;
 	}
 	#layout .table thead tr {
 		font-size: .8em;
@@ -487,25 +472,10 @@
 	#layout .table th.progress {
 		width: 22%;
 	}
-	#layout .idle > td {
-		padding: var(--space-5);
-		max-width: 0;
-	}
-	#layout .idle > td > div {
-		margin: auto;
-		width: max-content;
-		height: max-content;
-		text-align: center;
-		line-height: 1.6;
-		color: var(--text-secondary);
-		max-width: min(calc(100% - 2rem), 16rem);
-	}
-	#layout .idle .btn {
-		margin-top: var(--space-3);
-	}
 	#layout .working {
-		margin-inline-start: var(--space-2);
-		width: 2rem;
+		display: flex;
+		margin-inline-start: var(--space-3);
+		color: var(--text-muted);
 	}
 
 	#top-controls {

@@ -75,8 +75,10 @@
 	"download-input-tip": "İPUCU: Buraya virgülle ayrılmış veya satır sonu (newline) ile ayrılmış öğeleri yapıştırabilirsiniz!",
 	"downloading": "İndiriliyor",
 	"log": "Kayıt",
-	"waiting": "Bekleniyor",
-	"extraction_tip": "VPK dosyalarını çıkarmak için buraya sürükle-bırak yapabilirsiniz.",
+	"downloading_empty": "Henüz indirme yok",
+	"downloading_empty_hint": "Bir eklenti veya koleksiyon indirmek için yukarıya bir Atölye bağlantısı yapıştırın.",
+	"extracting_empty": "Çıkarılacak bir şey yok",
+	"extracting_empty_hint": "İndirilen eklentiler burada çıkarılır. Klasör düğmesiyle VPK dosyaları da seçebilirsiniz.",
 	"set_destination": "Hedef Belirle",
 
 	"addon": "Eklenti",
@@ -138,7 +140,6 @@
 	},
 
 	"vpk_type_name": "Paketlenmiş Left 4 Dead 2 Eklentisi",
-	"downloading_tip": "Çıkarıp yüklemek için Steam Atölyesi bağlantılarını sürükle-bırak yapabilirsin.",
 	"open_workshop": "Atölyeyi Aç",
 	"bulk_extract_vpks": "Toplu VPK Çıkar",
 	"error": "Hata",

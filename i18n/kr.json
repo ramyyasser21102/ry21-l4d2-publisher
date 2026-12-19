@@ -75,8 +75,10 @@
 	"download-input-tip": "TIP: 쉼표 구분이나 줄로 구분된 항목을 붙여넣을 수 있습니다.",
 	"downloading": "다운로드 중",
 	"log": "로그",
-	"waiting": "대기중",
-	"extraction_tip": "VPK 파일을 이 화면으로 끌어다 놓아서 직접 추출할 수 있습니다.",
+	"downloading_empty": "아직 다운로드가 없습니다",
+	"downloading_empty_hint": "위에 창작마당 링크를 붙여넣어 애드온이나 컬렉션을 다운로드하세요.",
+	"extracting_empty": "추출할 항목이 없습니다",
+	"extracting_empty_hint": "다운로드한 애드온이 여기에서 추출됩니다. 폴더 버튼으로 VPK 파일을 선택할 수도 있습니다.",
 	"set_destination": "경로 설정",
 
 	"addon": "애드온",
@@ -138,7 +140,6 @@
 	},
 
 	"vpk_type_name": "Packed Left 4 Dead 2 Addon",
-	"downloading_tip": "스팀 창작마당 링크를 가져와 다운로드 및 추출을 할수있습니다.",
 	"open_workshop": "창작마당 열기",
 	"bulk_extract_vpks": "VPK 대량 추출",
 	"error": "에러",
