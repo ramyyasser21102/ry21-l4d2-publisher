@@ -50,6 +50,11 @@ impl Game {
 		game_dir.join(self.addons_folder).components().collect()
 	}
 
+	pub fn workshop_dir(&self, game_dir: &Path) -> Option<PathBuf> {
+		let steam_apps = game_dir.ancestors().nth(2)?;
+		Some(steam_apps.join("workshop/content").join(self.app_id.0.to_string()).components().collect())
+	}
+
 	pub fn check_tags(&self, tags: &[String]) -> Result<(), PublishError> {
 		let is_known = |tag: &str| self.tags.iter().any(|group| group.tags.contains(&tag));
 		if tags.is_empty() {
@@ -81,7 +86,7 @@ impl Game {
 	}
 }
 
-static LEFT_4_DEAD_2: Game = Game {
+pub static LEFT_4_DEAD_2: Game = Game {
 	id: "left4dead2",
 	name: "Left 4 Dead 2",
 	format: Format::Vpk,
@@ -154,7 +159,7 @@ static LEFT_4_DEAD_2: Game = Game {
 	default_icon: include_bytes!("../../public/img/default_icon.png"),
 };
 
-static GARRYS_MOD: Game = Game {
+pub static GARRYS_MOD: Game = Game {
 	id: "garrysmod",
 	name: "Garry's Mod",
 	format: Format::Gma,

@@ -1,17 +1,16 @@
 use std::{
 	collections::HashMap,
 	fs::File,
-	io::{BufRead, BufReader, Read, Seek},
+	io::{BufRead, BufReader, Read},
 };
 
-use byteorder::{LittleEndian, ReadBytesExt};
 use serde::Deserialize;
 
 use crate::decode_text;
 
 use super::{
 	super::{entry_path::is_unsafe_entry_path, AddonEntry, AddonError, AddonFile, AddonMetadata},
-	SIGNATURE, VERSION,
+	compressed, SIGNATURE, VERSION,
 };
 
 const MAX_TEXT_BYTES: u64 = 1024 * 1024;
@@ -22,11 +21,32 @@ struct EmbeddedDescription {
 	addon_type: Option<String>,
 }
 
-struct GmaReader(BufReader<File>);
+struct GmaReader {
+	input: BufReader<Box<dyn Read>>,
+	position: u64,
+	length: u64,
+}
 impl GmaReader {
+	fn open(addon: &AddonFile) -> Result<Self, AddonError> {
+		let (input, length): (Box<dyn Read>, u64) = if addon.is_compressed {
+			let (reader, length) = compressed::open(&addon.path)?;
+			(Box::new(reader), length)
+		} else {
+			let file = File::open(&addon.path)?;
+			let length = file.metadata()?.len();
+			(Box::new(file), length)
+		};
+		Ok(Self {
+			input: BufReader::new(input),
+			position: 0,
+			length,
+		})
+	}
+
 	fn text(&mut self) -> Result<String, AddonError> {
 		let mut text = Vec::new();
-		(&mut self.0).take(MAX_TEXT_BYTES).read_until(0, &mut text)?;
+		(&mut self.input).take(MAX_TEXT_BYTES).read_until(0, &mut text)?;
+		self.position += text.len() as u64;
 		match text.pop() {
 			Some(0) => Ok(decode_text(&text)),
 			_ => Err(AddonError::FormatError),
@@ -35,18 +55,19 @@ impl GmaReader {
 
 	fn bytes<const LENGTH: usize>(&mut self) -> Result<[u8; LENGTH], AddonError> {
 		let mut bytes = [0; LENGTH];
-		self.0.read_exact(&mut bytes).map_err(|_| AddonError::FormatError)?;
+		self.input.read_exact(&mut bytes).map_err(|_| AddonError::FormatError)?;
+		self.position += LENGTH as u64;
 		Ok(bytes)
 	}
 
 	fn u32(&mut self) -> Result<u32, AddonError> {
-		self.0.read_u32::<LittleEndian>().map_err(|_| AddonError::FormatError)
+		self.bytes().map(u32::from_le_bytes)
 	}
 }
 
 impl AddonFile {
 	fn open_gma(&self) -> Result<(GmaReader, AddonMetadata), AddonError> {
-		let mut reader = GmaReader(BufReader::new(File::open(&self.path)?));
+		let mut reader = GmaReader::open(self)?;
 		reader.bytes::<{ SIGNATURE.len() }>()?;
 		let [version] = reader.bytes()?;
 		if version > VERSION {
@@ -101,9 +122,9 @@ impl AddonFile {
 			);
 		}
 
-		let data_start = reader.0.stream_position()?;
+		let data_start = reader.position;
 		let data_end = data_start.checked_add(data_length).ok_or(AddonError::FormatError)?;
-		if data_end > reader.0.get_ref().metadata()?.len() {
+		if data_end > reader.length {
 			return Err(AddonError::FormatError);
 		}
 		for entry in entries.values_mut() {

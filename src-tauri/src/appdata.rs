@@ -8,7 +8,7 @@ use std::{
 
 use crate::{
 	game,
-	game::Game,
+	game::{Game, GAMES},
 	addon_file::{ExtractDestination, ExtractionOverwriteMode},
 	RwLockCow,
 };
@@ -62,7 +62,9 @@ pub fn load_json<T: DeserializeOwned + Default>(path: &Path) -> Result<T, anyhow
 #[serde(default)]
 pub struct Settings {
 	pub temp: Option<PathBuf>,
-	pub game: Option<PathBuf>,
+	#[serde(rename = "game", skip_serializing)]
+	old_game_folder: Option<PathBuf>,
+	pub game_folders: HashMap<String, PathBuf>,
 	pub user_data: Option<PathBuf>,
 	pub downloads: Option<PathBuf>,
 
@@ -90,7 +92,8 @@ impl Default for Settings {
 	fn default() -> Self {
 		Self {
 			temp: None,
-			game: None,
+			old_game_folder: None,
+			game_folders: HashMap::new(),
 			user_data: None,
 			downloads: None,
 
@@ -118,7 +121,19 @@ impl Default for Settings {
 impl Settings {
 	pub fn init() -> Settings {
 		println!("Initializing Settings...");
-		load_json(&APP_SETTINGS_PATH).unwrap_or_default()
+		let mut settings: Settings = load_json(&APP_SETTINGS_PATH).unwrap_or_default();
+		settings.move_old_game_folder();
+		settings
+	}
+
+	fn move_old_game_folder(&mut self) {
+		if let Some(folder) = self.old_game_folder.take() {
+			self.game_folders.entry(GAMES[0].id.to_owned()).or_insert(folder);
+		}
+	}
+
+	pub fn game_folder(&self) -> Option<&PathBuf> {
+		self.game_folders.get(game().id)
 	}
 
 	pub fn save(&self) -> Result<(), anyhow::Error> {
@@ -191,11 +206,9 @@ impl AppData {
 	pub fn game_dir(&self) -> Option<PathBuf> {
 		println!("Locating {}...", game().name);
 
-		if let Some(ref game) = self.settings.read().game {
-			if game.is_dir() {
-				println!("Using user-defined path");
-				return Some(game.to_owned());
-			}
+		if let Some(folder) = self.settings.read().game_folder().filter(|folder| folder.is_dir()) {
+			println!("Using user-defined path");
+			return Some(folder.to_owned());
 		}
 
 		if !steam!().connected() {
@@ -316,7 +329,7 @@ pub fn update_settings(mut settings: Settings) -> bool {
 	let rediscover_addons = {
 		let mut current = app_data!().settings.write();
 		settings.keep_window(&current);
-		let game_changed = current.game != settings.game;
+		let game_changed = current.game_folder() != settings.game_folder();
 		*current = settings;
 		game_changed
 	};
@@ -435,6 +448,18 @@ mod tests {
 		assert_eq!(settings.window_size, (1200., 900.));
 		assert!(settings.window_maximized);
 		assert!(!settings.sounds);
+	}
+
+	#[test]
+	fn the_game_folder_of_version_1_belongs_to_left_4_dead_2() {
+		let mut settings: Settings = serde_json::from_str(r#"{"game":"C:\\L4D2"}"#).unwrap();
+		settings.move_old_game_folder();
+		let expected = HashMap::from([("left4dead2".to_owned(), PathBuf::from("C:\\L4D2"))]);
+		assert_eq!(settings.game_folders, expected);
+
+		let mut saved: Settings = serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
+		saved.move_old_game_folder();
+		assert_eq!(saved.game_folders, expected);
 	}
 
 	#[test]

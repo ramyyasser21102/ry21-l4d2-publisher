@@ -102,7 +102,7 @@ pub(super) fn clear_existing(path: PathBuf, mode: &ExtractionOverwriteMode) -> P
 }
 
 impl AddonFile {
-	fn unpack_entry(&self, entry: &AddonEntry, destination: &Path) -> Result<PathBuf, AddonError> {
+	fn unpack_entry(content: &Path, entry: &AddonEntry, destination: &Path) -> Result<PathBuf, AddonError> {
 		let path = destination.join(&entry.path);
 		if !path.starts_with(destination) {
 			return Err(AddonError::FormatError);
@@ -112,7 +112,7 @@ impl AddonFile {
 		}
 
 		let mut output = BufWriter::new(File::create(&path)?);
-		self.copy_entry(entry, &mut output)?;
+		Self::copy_entry(content, entry, &mut output)?;
 		output.flush()?;
 		Ok(path)
 	}
@@ -122,10 +122,12 @@ impl AddonFile {
 		let total = entries.len() as f64;
 		let done = AtomicUsize::new(0);
 
+		let content = self.content()?;
+		let content: &Path = &content;
 		fs::create_dir_all(destination)?;
 		THREAD_POOL.install(|| {
 			entries.par_iter().try_for_each(|(_, entry)| {
-				self.unpack_entry(entry, destination)?;
+				Self::unpack_entry(content, entry, destination)?;
 				let done = done.fetch_add(1, Ordering::AcqRel) + 1;
 				on_progress(done as f64 / total).then_some(()).ok_or(AddonError::Cancelled)
 			})
@@ -181,7 +183,7 @@ impl AddonFile {
 			.expect("Expected entries to be read by this point")
 			.get(entry_path)
 			.ok_or(AddonError::EntryNotFound)
-			.and_then(|entry| self.unpack_entry(entry, &destination));
+			.and_then(|entry| Self::unpack_entry(&*self.content()?, entry, &destination));
 		finish(&result, transaction);
 		if let Ok(path) = &result {
 			if SAFE_TO_OPEN.iter().any(|extension| crate::path::has_extension(path, extension)) {

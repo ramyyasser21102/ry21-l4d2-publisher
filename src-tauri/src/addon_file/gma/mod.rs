@@ -1,3 +1,6 @@
+mod compressed;
+pub use compressed::{is_compressed_gma, Unpacked};
+
 mod read;
 
 mod write;

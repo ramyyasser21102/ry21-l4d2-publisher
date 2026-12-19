@@ -18,7 +18,7 @@ use rayon::{
 use serde::{ser::SerializeTuple, Deserialize};
 use steamworks::PublishedFileId;
 
-use crate::{game, webview::Addon, AddonFile};
+use crate::{addon_file::Format, game, game::Game, webview::Addon, AddonFile};
 
 lazy_static! {
 	static ref DISCOVERY_POOL: ThreadPool = thread_pool!(4);
@@ -43,6 +43,31 @@ impl From<Discovered> for u8 {
 	}
 }
 
+fn paths_in(folder: &Path) -> impl Iterator<Item = PathBuf> {
+	folder.read_dir().into_iter().flatten().filter_map(|entry| Some(entry.ok()?.path()))
+}
+
+pub fn addon_files(game: &Game, folder: &Path) -> impl Iterator<Item = PathBuf> {
+	let format = game.format;
+	paths_in(folder).filter(move |path| format.is_addon_file(path))
+}
+
+fn installed_files(game: &Game, game_dir: &Path) -> Vec<PathBuf> {
+	let addons = game.addons_dir(game_dir);
+	let workshop: Vec<PathBuf> = match game.format {
+		Format::Vpk => vec![addons.join("workshop")],
+		Format::Gma => game.workshop_dir(game_dir).iter().flat_map(|folder| paths_in(folder)).collect(),
+	};
+	workshop.iter().chain([&addons]).flat_map(|folder| addon_files(game, folder)).collect()
+}
+
+fn workshop_id(game: &Game, path: &Path) -> Option<PublishedFileId> {
+	let app_id = game.app_id.0.to_string();
+	let item_folder = path.parent().filter(|folder| folder.parent().and_then(Path::file_name) == Some(app_id.as_ref()));
+	let name = item_folder.map_or_else(|| path.file_stem(), Path::file_name);
+	name?.to_str()?.parse().ok().map(PublishedFileId)
+}
+
 #[derive(Debug)]
 pub struct GameAddons {
 	discovered: AtomicU8,
@@ -59,18 +84,8 @@ impl GameAddons {
 		}
 	}
 
-	fn vpk_paths(folder: &Path) -> Vec<PathBuf> {
-		folder
-			.read_dir()
-			.into_iter()
-			.flatten()
-			.filter_map(|entry| Some(entry.ok()?.path()))
-			.filter(|path| crate::path::has_extension(path, "vpk") && path.is_file())
-			.collect()
-	}
-
-	pub fn get_ws_id<S: AsRef<str>>(file_stem: S) -> Option<PublishedFileId> {
-		file_stem.as_ref().parse().ok().map(PublishedFileId)
+	pub fn workshop_id(path: &Path) -> Option<PublishedFileId> {
+		workshop_id(game(), path)
 	}
 
 	pub fn refresh(&self) {
@@ -85,9 +100,7 @@ impl GameAddons {
 			return;
 		};
 
-		let addons_dir = game().addons_dir(&game_dir);
-		let mut vpk_paths = GameAddons::vpk_paths(&addons_dir);
-		vpk_paths.extend(GameAddons::vpk_paths(&addons_dir.join("workshop")));
+		let vpk_paths = installed_files(game(), &game_dir);
 
 		let (tx, rx) = mpsc::channel();
 		DISCOVERY_POOL.spawn(move || {
@@ -220,7 +233,7 @@ pub fn browse_installed_addons(page: u32) -> InstalledAddonsPage {
 
 #[tauri::command]
 pub fn get_installed_addon(path: PathBuf) -> Option<Addon> {
-	if !path.is_absolute() || !path.is_file() || !crate::path::has_extension(&path, "vpk") {
+	if !path.is_absolute() || !game().format.is_addon_file(&path) {
 		return None;
 	}
 
@@ -254,7 +267,7 @@ pub fn downloader_extract_vpks(vpks: Vec<VPKToExtract>) {
 		.map(|VPKToExtract { path, workshop_id }| {
 			let transaction = transaction!();
 			let file_name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-			let shown_id = workshop_id.or_else(|| GameAddons::get_ws_id(path.file_stem().unwrap_or_default().to_string_lossy()));
+			let shown_id = workshop_id.or_else(|| GameAddons::workshop_id(&path));
 			webview_emit!("ExtractionStarted", (transaction.id, path.clone(), file_name, shown_id));
 			(transaction, path, workshop_id)
 		})
@@ -294,6 +307,10 @@ pub fn free_caches() {
 #[cfg(test)]
 mod tests {
 	use super::*;
+	use crate::{
+		addon_file::tests::TestFolder,
+		game::{GARRYS_MOD, LEFT_4_DEAD_2},
+	};
 	use std::time::Duration;
 
 	#[test]
@@ -311,6 +328,51 @@ mod tests {
 		assert!(rx.recv_timeout(Duration::from_millis(200)).is_err());
 		addons.discovered.store(Discovered::Yes.into(), Ordering::Release);
 		assert!(rx.recv_timeout(Duration::from_secs(5)).is_ok());
+	}
+
+	fn installed(game: &Game, game_folder: &str, files: &[&str]) -> Vec<(String, Option<u64>)> {
+		let files: Vec<(&str, &[u8])> = files.iter().map(|file| (*file, &b"x"[..])).collect();
+		let library = TestFolder::with_files(&files);
+		let mut found: Vec<_> = installed_files(game, &library.join("steamapps/common").join(game_folder))
+			.iter()
+			.map(|path| (path.file_name().unwrap().to_string_lossy().into_owned(), workshop_id(game, path).map(|id| id.0)))
+			.collect();
+		found.sort();
+		found
+	}
+
+	#[test]
+	fn garrys_mod_addons_are_found_in_the_workshop_folder() {
+		let found = installed(
+			&GARRYS_MOD,
+			"GarrysMod",
+			&[
+				"steamapps/workshop/content/4000/104691717/pac3.gma",
+				"steamapps/workshop/content/4000/220336312/2016.gma",
+				"steamapps/workshop/content/4000/220336312/notes.txt",
+				"steamapps/workshop/content/4000/279079869/9405_legacy.bin",
+				"steamapps/workshop/content/550/5/other_game.gma",
+				"steamapps/common/GarrysMod/garrysmod/addons/mine.gma",
+				"steamapps/common/GarrysMod/garrysmod/addons/unpacked/lua/a.lua",
+			],
+		);
+		let expected = [("2016.gma", Some(220336312)), ("9405_legacy.bin", Some(279079869)), ("mine.gma", None), ("pac3.gma", Some(104691717))];
+		assert_eq!(found, expected.map(|(name, id)| (name.to_owned(), id)));
+	}
+
+	#[test]
+	fn left_4_dead_2_addons_are_found_in_the_game_folder() {
+		let found = installed(
+			&LEFT_4_DEAD_2,
+			"Left 4 Dead 2",
+			&[
+				"steamapps/common/Left 4 Dead 2/left4dead2/addons/mine.vpk",
+				"steamapps/common/Left 4 Dead 2/left4dead2/addons/workshop/123456.vpk",
+				"steamapps/common/Left 4 Dead 2/left4dead2/addons/workshop/123456.jpg",
+				"steamapps/workshop/content/4000/5/other_game.vpk",
+			],
+		);
+		assert_eq!(found, [("123456.vpk".to_owned(), Some(123456)), ("mine.vpk".to_owned(), None)]);
 	}
 
 	#[test]
