@@ -10,11 +10,11 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use steamworks::{
-	sys::{self, ERemoteStoragePublishedFileVisibility, EResult, EWorkshopFileType, ISteamRemoteStorage, ISteamUtils},
+	sys::{self, ERemoteStoragePublishedFileVisibility, EResult, EWorkshopFileType, ISteamRemoteStorage, ISteamUGC, ISteamUtils},
 	PublishedFileVisibility, SteamError,
 };
 
-const CONSUMER_APP_ID: u32 = crate::L4D2_APP_ID.0;
+pub const CONSUMER_APP_ID: u32 = crate::L4D2_APP_ID.0;
 const AUTHORING_TOOLS_APP_ID: u32 = 563;
 const CLOUD_FOLDER: &str = "l4d2publisher";
 const CHUNK_SIZE: usize = 8 * 1024 * 1024;
@@ -30,6 +30,7 @@ pub enum UploadError {
 	InvalidText,
 	Io(std::io::Error),
 	Steam(SteamError),
+	ImagesChanged,
 	NoResponse,
 	Cancelled,
 }
@@ -44,6 +45,7 @@ impl Display for UploadError {
 			UploadError::InvalidText => write!(f, "ERR_INVALID_TEXT"),
 			UploadError::Io(error) => write!(f, "ERR_PATH_IO_ERROR:{error}"),
 			UploadError::Steam(error) => write!(f, "ERR_STEAM_ERROR:{error}"),
+			UploadError::ImagesChanged => write!(f, "ERR_IMAGES_CHANGED"),
 			UploadError::NoResponse => write!(f, "ERR_STEAM_NO_RESPONSE"),
 			UploadError::Cancelled => write!(f, "ERR_CANCELLED"),
 		}
@@ -120,6 +122,7 @@ pub enum UploadStep {
 pub struct Published {
 	pub id: u64,
 	pub needs_legal_agreement: bool,
+	pub images_error: Option<String>,
 }
 
 struct SteamTags {
@@ -190,6 +193,13 @@ impl SteamSession {
 		Ok(details.m_nCreatorAppID)
 	}
 
+	pub fn ugc(&self) -> Result<*mut ISteamUGC, UploadError> {
+		let ugc = unsafe { sys::SteamAPI_SteamUGC_v018() };
+		(!ugc.is_null())
+			.then_some(ugc)
+			.ok_or_else(|| UploadError::SteamUnavailable("missing Steam interface".to_owned()))
+	}
+
 	pub fn delete_stale_files(&self) {
 		let now = now_in_milliseconds();
 		unsafe {
@@ -240,6 +250,7 @@ impl SteamSession {
 		Ok(Published {
 			id: result.m_nPublishedFileId,
 			needs_legal_agreement: result.m_bUserNeedsToAcceptWorkshopLegalAgreement,
+			images_error: None,
 		})
 	}
 
@@ -301,6 +312,7 @@ impl SteamSession {
 		Ok(Published {
 			id,
 			needs_legal_agreement: result.m_bUserNeedsToAcceptWorkshopLegalAgreement,
+			images_error: None,
 		})
 	}
 
@@ -365,7 +377,7 @@ impl SteamSession {
 		Ok(CloudFile { session: self, name })
 	}
 
-	fn wait_for<T>(&self, call: sys::SteamAPICall_t, callback_id: i32) -> Result<T, UploadError> {
+	pub fn wait_for<T>(&self, call: sys::SteamAPICall_t, callback_id: i32) -> Result<T, UploadError> {
 		if call == 0 {
 			return Err(UploadError::NoResponse);
 		}
@@ -413,7 +425,7 @@ impl Drop for CloudFile<'_> {
 	}
 }
 
-fn check(result: EResult) -> Result<(), UploadError> {
+pub fn check(result: EResult) -> Result<(), UploadError> {
 	match result {
 		EResult::k_EResultOK => Ok(()),
 		error => Err(UploadError::Steam(error.into())),
@@ -424,7 +436,7 @@ fn proceed(active: bool) -> Result<(), UploadError> {
 	active.then_some(()).ok_or(UploadError::Cancelled)
 }
 
-fn accept(field: &'static str, accepted: bool) -> Result<(), UploadError> {
+pub fn accept(field: &'static str, accepted: bool) -> Result<(), UploadError> {
 	accepted.then_some(()).ok_or(UploadError::InvalidField(field))
 }
 

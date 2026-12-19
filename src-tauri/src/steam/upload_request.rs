@@ -2,7 +2,7 @@ use std::{collections::HashMap, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use super::{publishing::PublishError, remote_storage::Visibility};
+use super::{publishing::PublishError, remote_storage::Visibility, showcase_images::ImageChanges};
 
 const MAX_TITLE_BYTES: usize = 128;
 const MAX_TEXT_BYTES: usize = 7999;
@@ -27,6 +27,7 @@ pub struct UploadRequest {
 	pub visibility: Option<Visibility>,
 	pub tags: Option<Vec<String>>,
 	pub changes: Option<String>,
+	pub images: ImageChanges,
 	pub ignore: Vec<String>,
 	pub upscale: bool,
 }
@@ -61,13 +62,17 @@ impl UploadRequest {
 			}
 		}
 
-		let has_changes = self.path.is_some()
+		let has_changes = self.changes_item() || !self.images.is_empty();
+		has_changes.then_some(()).ok_or(PublishError::NoChanges)
+	}
+
+	pub fn changes_item(&self) -> bool {
+		self.path.is_some()
 			|| self.preview.is_some()
 			|| self.title.is_some()
 			|| self.description.is_some()
 			|| self.visibility.is_some()
-			|| self.tags.is_some();
-		has_changes.then_some(()).ok_or(PublishError::NoChanges)
+			|| self.tags.is_some()
 	}
 }
 
@@ -113,6 +118,15 @@ mod tests {
 		assert_eq!(error(note_only.clone()), "ERR_NO_CHANGES");
 		assert!(UploadRequest { title: Some("New".into()), ..note_only.clone() }.validate().is_ok());
 		assert!(UploadRequest { preview: Some("icon.jpg".into()), ..note_only }.validate().is_ok());
+	}
+
+	#[test]
+	fn images_alone_are_an_update() {
+		let images = ImageChanges { add: vec!["new.png".into()], ..Default::default() };
+		let request = UploadRequest { id: Some(1), images, ..Default::default() };
+		assert!(request.validate().is_ok());
+		assert!(!request.changes_item());
+		assert!(UploadRequest { title: Some("New".into()), ..request }.changes_item());
 	}
 
 	#[test]
