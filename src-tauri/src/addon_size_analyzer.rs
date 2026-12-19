@@ -53,28 +53,30 @@ mod treemap {
 				return;
 			}
 
-			let mut scaled: Vec<f64> = data_sizes.into_iter().map(|x| (x * self.h * self.w) / total_size).collect();
-			self.squarify(&mut scaled, &mut Vec::new(), self.min_width().0);
+			let scaled: Vec<f64> = data_sizes.into_iter().map(|x| (x * self.h * self.w) / total_size).collect();
+			self.squarify(&scaled);
 		}
 
-		fn squarify(&mut self, squares: &mut Vec<f64>, row: &mut Vec<f64>, w: f64) {
-			if squares.len() == 1 {
-				return self.layout_last_row(squares, row, w);
+		fn squarify(&mut self, squares: &[f64]) {
+			let last = squares.len() - 1;
+			let mut row_start = 0;
+			let (mut w, mut vertical) = self.min_width();
+
+			for next in 1..last {
+				if self.worst_ratio(&squares[row_start..next], w) < self.worst_ratio(&squares[row_start..=next], w) {
+					self.layout_row(&squares[row_start..next], w, vertical);
+					row_start = next;
+					(w, vertical) = self.min_width();
+				}
 			}
 
-			let mut row_with_child: Vec<f64> = row.clone();
-			row_with_child.push(squares[0]);
-
-			if row.is_empty() || self.worst_ratio(row, w) >= self.worst_ratio(&row_with_child, w) {
-				squares.remove(0);
-				return self.squarify(squares, &mut row_with_child, w);
+			if row_start < last {
+				self.layout_row(&squares[row_start..last], w, vertical);
 			}
-
-			self.layout_row(row, w, self.min_width().1);
-			self.squarify(squares, &mut Vec::new(), self.min_width().0)
+			self.layout_row(&squares[last..], w, vertical);
 		}
 
-		fn worst_ratio(&self, row: &Vec<f64>, w: f64) -> f64 {
+		fn worst_ratio(&self, row: &[f64], w: f64) -> f64 {
 			let mut sum: f64 = 0.;
 			let mut max: f64 = 0.;
 			let mut min: f64 = f64::MAX;
@@ -98,7 +100,7 @@ mod treemap {
 			}
 		}
 
-		fn layout_row(&mut self, row: &mut Vec<f64>, w: f64, vertical: bool) {
+		fn layout_row(&mut self, row: &[f64], w: f64, vertical: bool) {
 			let row_height = row.iter().sum::<f64>() / w;
 
 			for row in row {
@@ -135,12 +137,6 @@ mod treemap {
 				self.y += row_height;
 				self.h -= row_height;
 			}
-		}
-
-		fn layout_last_row(&mut self, squares: &mut Vec<f64>, row: &mut Vec<f64>, w: f64) {
-			let vertical = self.min_width().1;
-			self.layout_row(row, w, vertical);
-			self.layout_row(squares, w, vertical);
 		}
 	}
 }
@@ -301,4 +297,42 @@ impl AddonSizeAnalyzer {
 #[tauri::command]
 pub fn addon_size_analyzer(w: f64, h: f64) -> Transaction {
 	crate::ADDON_SIZE_ANALYZER.compute(w, h)
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	fn layout(sizes: &[f64], w: f64, h: f64) -> Vec<[f64; 4]> {
+		let mut treemap = TreeMap::new(w, h);
+		treemap.data = sizes.iter().map(|_| None).collect();
+		treemap.process(sizes.to_vec(), sizes.iter().sum());
+		treemap.squares.iter().map(|square| [square.x, square.y, square.w, square.h].map(|value| (value * 100.).round() / 100.)).collect()
+	}
+
+	#[test]
+	fn boxes_fill_the_map_by_size() {
+		assert_eq!(
+			layout(&[6., 6., 4., 3., 2., 2., 1.], 6., 4.),
+			[
+				[0., 0., 3., 2.],
+				[0., 2., 3., 2.],
+				[3., 0., 1.71, 2.33],
+				[4.71, 0., 1.29, 2.33],
+				[3., 2.33, 1.2, 1.67],
+				[4.2, 2.33, 1.2, 1.67],
+				[5.4, 2.33, 0.6, 1.67],
+			]
+		);
+	}
+
+	#[test]
+	fn a_single_addon_fills_the_whole_map() {
+		assert_eq!(layout(&[5.], 6., 4.), [[0., 0., 6., 4.]]);
+	}
+
+	#[test]
+	fn a_very_large_collection_is_laid_out() {
+		assert_eq!(layout(&vec![1.; 20_000], 1600., 900.).len(), 20_000);
+	}
 }
