@@ -1,16 +1,13 @@
 use std::{
 	collections::HashMap,
-	fs,
-	io::ErrorKind,
 	path::{Path, PathBuf},
-	time::{SystemTime, UNIX_EPOCH},
 };
 
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use steamworks::PublishedFileId;
 
-use crate::appdata::save_json;
+use crate::appdata::{load_json, now_in_seconds, save_json};
 
 const FILE_NAME: &str = "change_notes.json";
 const MAX_NOTES_PER_ADDON: usize = 50;
@@ -25,22 +22,8 @@ pub struct ChangeNote {
 	text: String,
 }
 
-fn now_in_seconds() -> u64 {
-	SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_secs())
-}
-
 fn load(folder: &Path) -> Result<ChangeNotes, anyhow::Error> {
-	let path = folder.join(FILE_NAME);
-	let contents = match fs::read(&path) {
-		Ok(contents) => contents,
-		Err(error) if error.kind() == ErrorKind::NotFound => return Ok(ChangeNotes::new()),
-		Err(error) => return Err(error.into()),
-	};
-	if let Ok(notes) = serde_json::from_slice(&contents) {
-		return Ok(notes);
-	}
-	fs::rename(&path, folder.join(format!("change_notes.damaged-{}.json", now_in_seconds())))?;
-	Ok(ChangeNotes::new())
+	load_json(&folder.join(FILE_NAME))
 }
 
 fn read(folder: &Path, id: PublishedFileId) -> Result<Vec<ChangeNote>, anyhow::Error> {
@@ -81,6 +64,7 @@ pub fn change_notes(id: PublishedFileId) -> Result<Vec<ChangeNote>, String> {
 #[cfg(test)]
 mod tests {
 	use super::*;
+	use std::fs;
 
 	struct Folder(PathBuf);
 	impl Folder {
