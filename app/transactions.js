@@ -238,7 +238,7 @@ invoke('websocket').then(port => {
 		return read_nt_string(byteOffset, view, true);
 	};
 
-	const socket = new WebSocket('ws://localhost:' + port, 'gmpublisher');
+	const socket = new WebSocket('ws://localhost:' + port, 'l4d2publisher');
 	socket.binaryType = 'arraybuffer';
 	socket.addEventListener('message', event => {
         const view = new DataView(event.data);
@@ -277,10 +277,6 @@ invoke('websocket').then(port => {
 
 			case 4:
 			receiveTransactionEvent('Progress', [id, view.getUint16(5)]);
-			break;
-
-			case 5:
-			receiveTransactionEvent('IncrProgress', [id, view.getUint16(5)]);
 			break;
 
 			case 6:

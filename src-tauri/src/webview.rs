@@ -4,7 +4,7 @@ use crossbeam::channel::Sender;
 use serde::Serialize;
 use tauri::{Emitter, WebviewWindow, Wry};
 
-use crate::{GMAFile, WorkshopItem};
+use crate::{VPKFile, WorkshopItem};
 
 pub struct WrappedWebview {
 	pub window: RefCell<MaybeUninit<WebviewWindow<Wry>>>,
@@ -53,12 +53,12 @@ impl WrappedWebview {
 #[derive(Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub enum Addon {
-	Installed(GMAFile),
+	Installed(VPKFile),
 	Workshop(WorkshopItem),
 }
 impl Addon {
 	#[inline(always)]
-	pub fn installed(&self) -> &GMAFile {
+	pub fn installed(&self) -> &VPKFile {
 		match self {
 			Addon::Installed(addon) => addon,
 			Addon::Workshop(_) => unreachable!(),
@@ -72,7 +72,7 @@ impl Addon {
 		}
 	}
 }
-impl From<Addon> for GMAFile {
+impl From<Addon> for VPKFile {
 	fn from(val: Addon) -> Self {
 		match val {
 			Addon::Installed(addon) => addon,
@@ -88,8 +88,8 @@ impl From<Addon> for WorkshopItem {
 		}
 	}
 }
-impl From<GMAFile> for Addon {
-	fn from(installed: GMAFile) -> Self {
+impl From<VPKFile> for Addon {
+	fn from(installed: VPKFile) -> Self {
 		Addon::Installed(installed)
 	}
 }

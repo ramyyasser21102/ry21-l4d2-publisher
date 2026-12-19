@@ -169,37 +169,9 @@
 							   KeyPath="yes" />
             </Component>
 
-            <Component Id="FileTypeAssociationsReg" Guid="968b7fdb-58b9-46d7-86da-76d031acefce" Win64="$(var.Win64)">
-                <!-- ProgId -->
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\gmpublisher.gma.Document" Value="Packed Garry's Mod Addon" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\gmpublisher.gma.Document\DefaultIcon" Value="[INSTALLDIR]gmpublisher.exe,0" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\gmpublisher.gma.Document\shell\open" Value="Open" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\gmpublisher.gma.Document\shell\open\command" Value="&quot;[INSTALLDIR]gmpublisher.exe&quot; -e &quot;%1&quot;" Type="string" />
-
-                <!-- Extension -->
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.gma" Value="gmpublisher.gma.Document" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.gma" Name="Content Type" Value="application/gma" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.gma\OpenWithProgids" Name="gmpublisher.gma.Document" Value="" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.gma\OpenWithList\gmpublisher.exe" Value="" Type="string" />
-
-                <!-- "Open with" entry -->
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\gmpublisher.exe" Name="FriendlyAppName" Value="gmpublisher" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\gmpublisher.exe\SupportedTypes" Name=".gma" Value="" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Applications\gmpublisher.exe\shell\open\command" Value="&quot;[INSTALLDIR]gmpublisher.exe&quot; -e &quot;%1&quot;" Type="string" />
-
-                <!-- Default Programs (Settings -> Default apps) -->
-                <RegistryValue Root="HKLM" Key="SOFTWARE\gmpublisher\Capabilities" Name="ApplicationName" Value="gmpublisher" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\gmpublisher\Capabilities" Name="ApplicationDescription" Value="gmpublisher" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\gmpublisher\Capabilities" Name="ApplicationIcon" Value="[INSTALLDIR]gmpublisher.exe,0" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\gmpublisher\Capabilities\DefaultIcon" Value="[INSTALLDIR]gmpublisher.exe,0" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\gmpublisher\Capabilities\FileAssociations" Name=".gma" Value="gmpublisher.gma.Document" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\gmpublisher\Capabilities\MIMEAssociations" Name="application/gma" Value="gmpublisher.gma.Document" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\gmpublisher\Capabilities\shell\Open\command" Value="&quot;[INSTALLDIR]gmpublisher.exe&quot; -e &quot;%1&quot;" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\RegisteredApplications" Name="gmpublisher" Value="SOFTWARE\gmpublisher\Capabilities" Type="string" KeyPath="yes" />
-
-                <!-- App Paths: resolves "gmpublisher.exe" for Win+R and ShellExecute -->
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\gmpublisher.exe" Value="[INSTALLDIR]gmpublisher.exe" Type="string" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\gmpublisher.exe" Name="Path" Value="[INSTALLDIR]" Type="string" />
+            <Component Id="AppPaths" Guid="8b73d763-7024-40f1-9a79-0af002dde10f" Win64="$(var.Win64)">
+                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\l4d2-publisher.exe" Value="[!Path]" Type="string" KeyPath="yes" />
+                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\l4d2-publisher.exe" Name="Path" Value="[INSTALLDIR]" Type="string" />
             </Component>
         </DirectoryRef>
 
@@ -239,6 +211,7 @@
 
             <ComponentRef Id="Path"/>
             <ComponentRef Id="RegistryEntries"/>
+            <ComponentRef Id="AppPaths"/>
             <ComponentRef Id="CMP_UninstallShortcut" />
 
             {{#each binaries as |bin| ~}}
@@ -262,16 +235,6 @@
                 Absent="allow"
                 AllowAdvertise="no">
                 <ComponentRef Id="ApplicationShortcut" />
-            </Feature>
-
-            <Feature
-                Id="FileTypeAssociations"
-                Title="File Type Associations"
-                Description="Associates .gma with gmpublisher for extractions"
-                Level="1"
-                Absent="allow"
-                AllowAdvertise="no">
-                <ComponentRef Id="FileTypeAssociationsReg"/>
             </Feature>
         </Feature>
 

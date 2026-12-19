@@ -4,7 +4,8 @@
 	import filesize from 'filesize';
 	import { tippyFollow } from '../tippy.js';
 	import { ChevronUp, Copy, Folder, FolderAdd } from 'akar-icons-svelte';
-	import { afterUpdate, onDestroy } from 'svelte';
+	import { afterUpdate, onDestroy, tick } from 'svelte';
+	import { clickOnEnter } from '../keyboard';
 	import Dead from './Dead.svelte';
 	import * as dialog from '@tauri-apps/plugin-dialog';
 
@@ -90,6 +91,7 @@
 		return entries;
 	}
 
+	let entriesContainer;
 	let pathContainer;
 	function scrollPath() {
 		if (!pathContainer) return;
@@ -103,6 +105,7 @@
 	function browseDirectory() {
 		const path = this.dataset.path;
 		browsing = browsing.dirs[path];
+		tick().then(() => entriesContainer.querySelector('tr')?.focus());
 	}
 
 	function goUp() {
@@ -147,16 +150,16 @@
 <main id="file-browser">
 	<div id="nav">
 		{#if browsePath}
-			<div id="up" class="control" on:click={goUp}><ChevronUp size="1rem"/></div>
-			<div id="path" class="select hide-scroll" bind:this={pathContainer}>
+			<button type="button" class="control" aria-label=".." on:click={goUp}><ChevronUp size="1rem"/></button>
+			<div id="path" class="select hide-scroll" dir="ltr" bind:this={pathContainer}>
 				{#if browsing}
 					{browsePath.replace(/\\/g, '/')}{browsing.path.length > 0 ? '/' : ''}{browsing.path}
 				{:else}
 					{browsePath.replace(/\\/g, '/')}
 				{/if}
 			</div>
-			<div id="copy" class="control" on:click={copy} use:tippyFollow={$_('copy_path')}><Copy size="1rem"/></div>
-			<div id="open" class="control" on:click={open} use:tippyFollow={$_('open_addon_location')}><Folder size="1rem"/></div>
+			<button type="button" class="control" aria-label={$_('copy_path')} on:click={copy} use:tippyFollow={$_('copy_path')}><Copy size="1rem"/></button>
+			<button type="button" class="control" aria-label={$_('open_addon_location')} on:click={open} use:tippyFollow={$_('open_addon_location')}><Folder size="1rem"/></button>
 		{:else}
 			<div id="path" class="select hide-scroll" bind:this={pathContainer}>
 				<div style="text-align:center">{$_('file_browser')}</div>
@@ -164,14 +167,14 @@
 		{/if}
 	</div>
 
-	<div id="entries" class="hide-scroll" class:background={background}>
+	<div id="entries" class="hide-scroll" class:background={background} bind:this={entriesContainer}>
 		{#if !browsePath && fileSelect}
-			<div id="file-select" on:click={selectFile}>
+			<button type="button" id="file-select" on:click={selectFile}>
 				<div>
 					<FolderAdd size="4rem" stroke-width="1"/>
 					<div>{$_('file_browser_select')}</div>
 				</div>
-			</div>
+			</button>
 		{:else if total_files === 0}
 			<div id="no-files">
 				<div>
@@ -184,24 +187,24 @@
 				<tbody>
 					{#each Object.entries(browsing.dirs) as [dir, entries]}
 						{#if dir !== "../"}
-							<tr on:click={browseDirectory} data-path={dir}>
+							<tr tabindex="0" on:keydown={clickOnEnter} on:click={browseDirectory} data-path={dir}>
 								<td><img use:tippyFollow={$_('file_types.folder')} src="/img/silkicons/folder.png" alt=""/></td>
 								<td colspan="3">
 									{#if entries.shortcut}
-										<span class="shortcut">{entries.shortcut}/</span><span>{entries.shortcut_dest}</span>
+										<span dir="ltr"><span class="shortcut">{entries.shortcut}/</span><span>{entries.shortcut_dest}</span></span>
 									{:else}
-										<span>{dir}</span>
+										<span dir="ltr">{dir}</span>
 									{/if}
 								</td>
 							</tr>
 						{/if}
 					{/each}
 					{#each browsing.files as entry}
-						<tr on:click={() => openEntry(entry.path)}>
+						<tr tabindex="0" on:keydown={clickOnEnter} on:click={() => openEntry(entry.path)}>
 							<td><img class="icon" use:tippyFollow={entry.typeTip} src="/img/silkicons/{entry.icon}" alt=""/></td>
-							<td><span>{entry.name}</span></td>
+							<td><span dir="ltr">{entry.name}</span></td>
 							<td><span>{entry.typeTip}</span></td>
-							<td><span>{filesize(entry.size)}</span></td>
+							<td><span dir="ltr">{filesize(entry.size)}</span></td>
 						</tr>
 					{/each}
 				</tbody>
@@ -210,54 +213,14 @@
 	</div>
 
 	<div id="ribbon">
-		{total_files === 1 ? $_('items_one') : $_('items_num', { values: { n: total_files } })}&nbsp;&nbsp;∣&nbsp;&nbsp;{$_('items_shown', { values: { n: browsing.files.length + countDirs(browsing.dirs) } })}&nbsp;&nbsp;∣&nbsp;&nbsp;{filesize(size ?? 0)}
+		{total_files === 1 ? $_('items_one') : $_('items_num', { values: { n: total_files } })}&nbsp;&nbsp;∣&nbsp;&nbsp;{$_('items_shown', { values: { n: browsing.files.length + countDirs(browsing.dirs) } })}&nbsp;&nbsp;∣&nbsp;&nbsp;<bdi dir="ltr">{filesize(size ?? 0)}</bdi>
 	</div>
 </main>
 
 <style>
-	#entries > table th, #entries > table td, #entries > table td > span, #entries > table td > img {
-		vertical-align: middle;
-	}
-	#entries > table tr {
-		cursor: pointer;
-	}
-
-	#entries > table {
-		border-collapse: collapse;
-		width: 100%;
-		font-size: .9em;
-	}
-	#entries > table td {
-		padding: .6rem;
-		vertical-align: top !important;
-	}
-	#entries > table td:nth-child(3) {
-		text-align: right;
-	}
-	#entries > table td:nth-child(4) {
-		text-align: center;
-	}
-	#entries > table td:nth-child(1), #entries > table td:nth-child(4) {
-		width: 1px;
-		white-space: nowrap;
-	}
-	#entries > table td:nth-child(2) {
-		padding-left: 0 !important;
-		word-break: break-all;
-	}
-	#entries > table tr {
-		transition: background-color .1s;
-	}
-	#entries > table tr:hover {
-		background-color: #212121;
-	}
-	#entries td:first-child img {
-		width: 16px;
-		height: 16px;
-	}
-
 	#file-browser {
 		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 	}
@@ -266,58 +229,92 @@
 		height: 0;
 	}
 	#entries.background {
-		background-color: #292929;
-		box-shadow: inset 0 0 6px 2px rgb(0 0 0 / 20%);
-		border: 1px solid #101010;
+		background-color: var(--bg-sidebar);
+	}
+	#entries > table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: .85em;
+	}
+	#entries > table tr {
+		cursor: pointer;
+		border-bottom: 1px solid var(--border);
+		transition: background-color .1s;
+	}
+	#entries > table tr:focus-visible {
+		outline-offset: -2px;
+	}
+	#entries > table tr:hover {
+		background-color: var(--surface-hover);
+	}
+	#entries > table tr:active {
+		background-color: var(--surface);
+		box-shadow: var(--selected-marker);
+	}
+	#entries > table td {
+		padding: 6px var(--space-2);
+		vertical-align: top;
+	}
+	#entries > table td:nth-child(2) {
+		padding-inline-start: 0;
+		word-break: break-all;
+		font-family: var(--font-mono);
+	}
+	#entries > table td:nth-child(3) {
+		text-align: end;
+		color: var(--text-secondary);
+	}
+	#entries > table td:nth-child(4) {
+		text-align: end;
+		font-family: var(--font-mono);
+	}
+	#entries > table td:nth-child(1), #entries > table td:nth-child(4) {
+		width: 1px;
+		white-space: nowrap;
+	}
+	#entries td:first-child img {
+		width: 16px;
+		height: 16px;
 	}
 	#entries .shortcut {
-		opacity: .5;
+		color: var(--text-muted);
 	}
+
 	#nav {
-		background-color: #0a0a0a;
+		background-color: var(--surface);
+		border-bottom: 1px solid var(--border);
 		font-size: .8em;
 		display: flex;
 	}
 	#nav .control {
-		padding: .6rem;
-		cursor: pointer;
-		position: relative;
-		box-sizing: content-box;
-		width: 1rem;
+		display: flex;
+		align-items: center;
+		padding: 0 var(--space-3);
+		color: var(--text-secondary);
 	}
-	#nav .control:not(:last-child) {
-		padding-right: 0;
+	#nav .control:hover {
+		background-color: var(--surface-hover);
+		color: var(--text);
 	}
-	#nav .control :global(.icon) {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		margin: auto;
+	#nav .control:focus-visible {
+		outline-offset: -2px;
 	}
 	#path {
-		padding: .6rem;
-		padding-left: 0;
-		padding-right: 0;
+		padding: var(--space-2) var(--space-3);
 		flex: 1;
 		white-space: nowrap;
 		width: 0;
-		-ms-scroll-translation: vertical-to-horizontal;
-		-webkit-scroll-translation: vertical-to-horizontal;
-		-moz-scroll-translation: vertical-to-horizontal;
-		scroll-translation: vertical-to-horizontal;
+		font-family: var(--font-mono);
+		scrollbar-width: none;
 	}
 	#ribbon {
-		position: relative;
-		font-size: .8em;
+		font-family: var(--font-mono);
+		font-size: .75em;
 		text-align: center;
-		padding: .6rem;
-		background-color: #0a0a0a;
-		transition: background-color .25s;
-		display: grid;
-		grid-template-rows: 1fr;
-		grid-template-columns: 1fr;
+		padding: var(--space-2);
+		background-color: var(--surface);
+		border-top: 1px solid var(--border);
+		color: var(--text-secondary);
 	}
 
 	#file-select, #no-files {
@@ -326,23 +323,22 @@
 		height: 100%;
 		align-items: center;
 		justify-content: center;
-		padding: 1rem;
-		opacity: .25;
-	}
-	#file-select {
-		cursor: pointer;
-		transition: opacity .25s;
+		padding: var(--space-4);
+		color: var(--text-muted);
 	}
 	#file-select:hover {
-		opacity: 1;
+		color: var(--accent);
+	}
+	#file-select:focus-visible {
+		outline-offset: -4px;
 	}
 	#file-select > div, #no-files > div {
 		text-align: center;
 	}
 	#file-select > div > div, #no-files > div > div {
-		font-size: 1.3em;
+		font-size: 1.15em;
 	}
 	#file-select > div > :global(.icon), #no-files > div > :global(.dead) {
-		margin-bottom: 1rem;
+		margin-bottom: var(--space-3);
 	}
 </style>

@@ -3,9 +3,8 @@
 
 	"my_workshop": "Mi Workshop",
 	"loading": "Cargando...",
-	"gmod_dir": {
-		"name": "Directorio de Garry's Mod",
-		"fail": "No se pudo encontrar un directorio de Garry's Mod válido donde especificaste.\nRevisa que el directorio contenga una carpeta bin/ que contenga gmad y gmpublish."
+	"game_dir": {
+		"name": "Directorio de Left 4 Dead 2"
 	},
 	"greetings": {
 		"morning": "¡Buenos días, {name}!",
@@ -16,13 +15,11 @@
 		"evening.anon": "¡Buenas noches!"
 	},
 	"game": "Juego",
-	"filesystem": "Filesystem",
-	"github_star": "Dar estrella en GitHub",
 	"search": "Buscar...",
 	"showing_num_addons": "Mostrando {num} de {total} addons",
 	"extract_where_to": "¿Dónde?",
 	"extract_overwrite_warning": "Archivos existentes serán sobrescritos.",
-	"extract_open_tip": "El GMA será extraído a un directorio TEMPORAL y será abierto.",
+	"extract_open_tip": "El VPK será extraído a un directorio TEMPORAL y será abierto.",
 	"browse": "Navegar...",
 	"addons_folder": "Addons",
 	"downloads_folder": "Descargas",
@@ -53,7 +50,6 @@
 		"vcd": "Datos de Coreografía Valve",
 		"fgd": "Forge Game Data",
 		"pcf": "Archivo de Partículas",
-		"lua": "Código Lua",
 		"mdl": "Modelo",
 		"vtx": "Model LOD Data",
 		"phy": "Model Physics Mesh",
@@ -80,7 +76,7 @@
 	"downloading": "Descargando",
 	"log": "Registro",
 	"waiting": "Esperando",
-	"extraction_tip": "Puedes arrastrar y pegar archivos GMA en esta pantalla para extraerlos directamente.",
+	"extraction_tip": "Puedes arrastrar y pegar archivos VPK en esta pantalla para extraerlos directamente.",
 	"set_destination": "Establecer destino",
 
 	"addon": "Addon",
@@ -88,24 +84,15 @@
 	"total_filesize": "Total",
 	"progress": "Progreso",
 
-	"LOG_DOWNLOAD_STARTED": "Descarga comenzada para {addon}",
-	"LOG_DOWNLOAD_FINISHED": "Descarga finalizada para {addon} en {time}",
-	"LOG_DOWNLOAD_FAILED": "Descarga FALLÓ para {addon} (\"{reason}\")",
 
-	"LOG_EXTRACT_STARTED": "Extracción comenzada para {addon}",
-	"LOG_EXTRACT_FAILED": "Extracción FALLÓ para {addon} (\"{reason}\")",
-	"LOG_EXTRACT_FINISHED": "Extracción finalizada para {addon} en {time}",
 
 	"FS_ANALYZER_RENDERING": "Renderizando...",
 	"FS_ANALYZER_SERIALIZING": "Serializando...",
-	"FS_ANALYZER_STEAM": "Descargando datos de Steam...",
 	"FS_ANALYZER_COMPUTING": "Calculando...",
 	"FS_ANALYZER_TAGGIFYING": "Etiquetando...",
 	"FS_ANALYZER_DISCOVERING": "Descubriendo...",
 
 	"time_just_now": "Hace un momento",
-	"click_to_open": "¡Clic para abrir!",
-	"content_generator": "Generador de contenido",
 	"installed_addons": "Addons instalados",
 
 	"steam_disconnected": "Desconectado de los servidores de Steam",
@@ -120,7 +107,7 @@
 		"paths": {
 			"paths": "Rutas",
 			"user_data": "Ruta de datos del usuario",
-			"gmod": "Ruta de instalación de Garry's Mod",
+			"game": "Ruta de instalación de Left 4 Dead 2",
 			"temp": "Ruta temporal",
 			"downloads": "Ruta de descargas"
 		},
@@ -132,17 +119,14 @@
 
 		"resets": {
 			"resets": "Reinicia",
-			"settings": "Reiniciar ajustes",
-			"clear_temp": "Borrar Archivos Temporales",
-			"clear_user_data": "Borrar datos del Usuario"
+			"settings": "Reiniciar ajustes"
 		},
 
 		"extract_overwrite_mode": {
 			"extract_overwrite_mode": "Comportamiento al sobrescribir",
 			"recycle": "Reciclar",
 			"delete": "Eliminar",
-			"overwrite": "Sobrescribir",
-			"tooltip": "¿Al extraer GMAs, qué debe de hacer gmpublisher si el directorio de extracción de GMAs ya existe (el GMA ya ha sido extraido anteriormente)?"
+			"overwrite": "Sobrescribir"
 		},
 
 		"accessibility": {
@@ -153,38 +137,31 @@
 		}
 	},
 
-	"gma_type_name": "Addon de Garry's Mod Empaquetado",
+	"vpk_type_name": "Addon de Left 4 Dead 2 Empaquetado",
 	"downloading_tip": "Puedes arrastrar enlaces de Steam Workshop a esta pantalla para descargar y extraerlos.",
 	"open_workshop": "Abrir Workshop",
-	"bulk_extract_gmas": "Extraer varios GMAs",
+	"bulk_extract_vpks": "Extraer varios VPKs",
 	"error": "Error",
 	"queued": "En fila",
 	"remove_all": "Quitar todos",
+	"remove_all_warning": "Esto vacía la lista y cancela todas las tareas que no hayan terminado.",
 	"open_all": "Abrir todos",
 
 	"ERR_UNKNOWN": "Error Desconocido",
 	"ERR_NO_ADDONS_FOUND": "No Addons Encontrados",
 	"ERR_STEAM_ERROR": "Error de Steam: {data}",
-	"ERR_WHITELIST": "Estas entradas no pasan el whitelist de tipos/locaciones. Si esto fue inesperado, tu addon probablemente tiene una estructura de archivos incorrecta.\n\nSi quieres filtrar estos tipos de archivos de tus GMAs, agregarlos al patrón de archivos ignorados.\n\n{data}",
 	"ERR_IO_ERROR": "Error de I/O",
 	"ERR_PATH_IO_ERROR": "Error de I/O ({data})",
-	"ERR_GMA_FORMAT_ERROR": "Archivo GMA corrupto",
-	"ERR_GMA_INVALID_HEADER": "Archivo GMA inválido",
-	"ERR_GMA_ENTRY_NOT_FOUND": "Entrada no encontrada",
+	"ERR_VPK_FORMAT_ERROR": "Archivo VPK corrupto",
+	"ERR_VPK_INVALID_HEADER": "Archivo VPK inválido",
+	"ERR_VPK_ENTRY_NOT_FOUND": "Entrada no encontrada",
 	"ERR_DOWNLOAD_MISSING": "Descargado, pero faltan archivos",
 	"ERR_ICON_TOO_LARGE": "Icono muy grande (> 1 MB)",
 	"ERR_ICON_TOO_SMALL": "Icono muy pequeño (< 16 B)",
 	"ERR_ICON_INVALID_FORMAT": "Icono tiene que ser un JPG, PNG o GIF",
-	"ERR_LZMA": "Error de Compresión LZMA",
 	"ERR_DOWNLOAD_FAILED": "Descarga Fallida",
 	"ERR_ITEM_NOT_FOUND": "Elemento no encontrado",
-	"ERR_ITEM_INACCESSIBLE": "Elemento inaccesible",
-	"ERR_INVALID_CONTENT_PATH": "Esta ruta de contenido no existe, no es un directorio o gmpublisher no tiene permisos suficientes para accesarlo",
-	"ERR_MULTIPLE_GMAS": "Multiples archivos GMA encontrados en esta ruta de contenido",
 	"ERR_IMAGE_ERROR": "Error de Imagen: {data}",
-	"ERR_DUPLICATE_ENTRIES": "Hay una entrada duplicada ({data}) en esta ruta de contenido. Todas las rutas deben ser únicas y con letras minúsculas.",
-	"ERR_NO_ENTRIES": "No hay entradas en esta ruta de contenido.",
-	"ERR_WORKSHOP_LEGAL_AGREEMENT": "Acuerdo legal de Workshop no aceptado",
 
 	"icon_instructions": "Formatos Aceptados: JPG, PNG, GIF\nTamaño Máximo: 1 MB\nRecomendado: 512x512",
 	"addon_title": "Titulo...",
@@ -192,34 +169,8 @@
 	"icon_file_pick": "Icono de Workshop",
 	"remove_icon": "Quitar icono",
 
-	"addon_types": {
-		"ServerContent": "Contenido de Servidor",
-		"gamemode": "Modo de Juego",
-		"map": "Mapa",
-		"weapon": "Arma",
-		"vehicle": "Vehículo",
-		"npc": "NPC",
-		"tool": "Herramienta",
-		"effects": "Efecto",
-		"model": "Modelo",
-		"entity": "Entidad"
-	},
 
-	"tag_1": "Etiqueta 1",
-	"tag_2": "Etiqueta 2",
-	"tag_3": "Etiqueta 3",
 
-	"addon_tags": {
-		"fun": "Divertido",
-		"roleplay": "Roleplay",
-		"scenic": "Escénico",
-		"movie": "Película",
-		"realism": "Realista",
-		"cartoon": "Dibujo animado",
-		"water": "Agua",
-		"comic": "Comico",
-		"build": "Construcción"
-	},
 
 	"publish_exclamation": "¡Publicar!",
 	"update_exclamation": "¡Actualizar!",
@@ -231,29 +182,16 @@
 	"file_browser_select": "Suelta un archivo aquí o haz clic para navegar",
 	"no_files_found": "No se encontraron archivos",
 	"upscale_addon_icon": "Escala a 512x512",
-	"changelog": "Registro de cambios",
-	"update_warning": "Estás ACTUALIZANDO {title} ({id})",
 
 	"PUBLISH_PACKING": "Empaquetando {pct}% ({data} / {dataTotal})",
 	"PUBLISH_STARTING": "Comenzando Publicación",
-	"PUBLISH_PREPARING_CONFIG": "Preparando configuración",
-	"PUBLISH_PREPARING_CONTENT": "Preparando contenido",
 	"PUBLISH_UPLOADING_CONTENT": "Subiendo contenido",
-	"PUBLISH_UPLOADING_PREVIEW_FILE": "Subiendo archivo de vista previa",
 	"PUBLISH_COMMITTING_CHANGES": "Confirmando cambios",
 	"PUBLISH_PROCESSING_ICON": "Procesando icono",
 
-	"subscriptions": "Suscripciones",
 	"unsubscribe": "Anular suscripción",
-	"unsubscribe_all": "Anular todas las suscripciones",
-	"unsubscribe_all_warning": "ADVERTENCIA: Esto anulará TODAS las suscripciones de Workshop.",
-	"update_available": "¡Nueva actualización disponible!\n{version}",
 	"workshop_page": "Página de Workshop",
 	"steam_workshop": "Steam Workshop",
-	"open_count": "¡Has abierto gmpublisher {count} veces! ¡Felicidades!",
-	"enjoying_gmpublisher": "¿Estás disfrutando gmpublisher?",
-	"github_star_plz_i_need_a_job_maybe": "Si tú tienes una cuenta de GitHub, considera poniendo un estrella en el %Repositorio de GitHub% si mi trabajo te ayudó",
-	"vscode_glua_enhanced": "Si eres un desarrollador, a lo mejor estarás interesado en mí %VSCode GLua Enhanced% extensión.",
 
 	"copy_link": "Copiar link",
 	"open_image": "Abrir imagen",
@@ -262,7 +200,6 @@
 	"sent_to_downloader": "Enviar al descargador",
 
 	"locating": "Localizando",
-	"decompressing": "Descomprimiendo {progress}",
 	"reading_metadata": "Leyendo metadata",
 
 	"publish_icon": "Publicar nuevo icono (No actualizará el addon)",

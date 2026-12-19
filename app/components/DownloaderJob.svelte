@@ -37,10 +37,10 @@
 
 <tr>
 	<td class="controls">
-		<span on:click={cancelJob}><Cross size="1rem"/></span>
+		<button type="button" aria-label={$_('cancel')} on:click={cancelJob}><Cross size="1rem"/></button>
 		<a target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={job.ws_id}"><LinkChain size="1rem"/></a>
 	</td>
-	<td class="details">
+	<td class="details"><bdi>
 		{#if job.ws_id}
 			{#await Steam.getWorkshopAddon(job.ws_id, job.type !== JOB_TYPE_EXTRACT ? deadCallback : undefined)}
 				{#if job.fileName}
@@ -68,25 +68,23 @@
 		{:else}
 			{job.fileName ?? '¯\\_(ツ)_/¯'}
 		{/if}
-	</td>
+	</bdi></td>
 	<td class="speed">
-		{#if !job.transaction.finished && !job.transaction.error && job.transaction.progress > 0 && job.transaction.progress < 100 && !!job.size && job.transaction.status !== 'decompressing'}
-			<!-- TODO accurate speed when decompressing -->
-			{calculateSpeed(job.timestamp, job.transaction.progress, job.size) + '/s'}
+		{#if !job.transaction.finished && !job.transaction.error && job.transaction.progress > 0 && job.transaction.progress < 100 && !!job.size}
+			<bdi dir="ltr">{calculateSpeed(job.timestamp, job.transaction.progress, job.size) + '/s'}</bdi>
 		{/if}
 	</td>
 	<td class="total">
 		{#if !!job.size}
-			{filesize(job.size)}
+			<bdi dir="ltr">{filesize(job.size)}</bdi>
 		{/if}
 	</td>
 	{#if job.type === JOB_TYPE_EXTRACT && job.transaction.finished}
-		<td class="progress finished" on:click={() => invoke('open', { path: job.path })}>
-			<div class="progress" style="width: calc(100% - .6rem)"></div>
-			<div class="pct">{$_('open').toLocaleUpperCase()}</div>
+		<td class="progress">
+			<button type="button" class="open" on:click={() => invoke('open', { path: job.path })}>{$_('open').toLocaleUpperCase()}</button>
 		</td>
 	{:else if job.transaction.error}
-		<td class="progress" use:tippyFollow={$_(job.transaction.error[0], { values: { error: job.transaction.error[1] ? job.transaction.error[1] : undefined }})}>
+		<td class="progress filled" use:tippyFollow={$_(job.transaction.error[0], { values: { error: job.transaction.error[1] ? job.transaction.error[1] : undefined }})}>
 			<div class="progress error" style="width: calc(100% - .6rem)"></div>
 			<div class="pct">{$_('error')}</div>
 		</td>
@@ -94,11 +92,7 @@
 		<td class="progress">
 			<div class="progress" style="width: calc({job.transaction.progress}% - .6rem)"></div>
 			<div class="pct">
-				{#if job.transaction.status === 'decompressing'}
-					{$_('decompressing', { values: { progress: job.transaction.progress + '%' } })}
-				{:else}
-					{job.transaction.progress === 0 ? $_(job.transaction.status ?? 'queued') : (job.transaction.progress + '%')}
-				{/if}
+				{job.transaction.progress === 0 ? $_(job.transaction.status ?? 'queued') : (job.transaction.progress + '%')}
 			</div>
 		</td>
 	{/if}
@@ -106,77 +100,86 @@
 
 <style>
 	tr {
-		font-size: .9em;
-		text-align: left;
+		font-size: .85em;
+		text-align: start;
+		border-bottom: 1px solid var(--border);
 		transition: background-color .1s;
-		word-break: break-all;
-		box-shadow: inset 0 0 3px #00000087;
-	}
-	tr:nth-child(2n-1) {
-		background-color: rgba(0, 0, 0, .24);
 	}
 	tr:nth-child(2n) {
-		background-color: rgb(0, 0, 0, .12);
+		background-color: var(--row-alt);
+	}
+	tr:hover {
+		background-color: var(--surface-hover);
+	}
+	td {
+		word-break: break-word;
+		padding: 6px var(--space-2);
 	}
 	td.progress {
 		text-align: center;
 		position: relative;
 		z-index: 1;
-		width: 30%;
+		width: 22%;
+		font-weight: 600;
+	}
+	td.progress:not(.filled) .pct {
+		text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg);
 	}
 	div.progress {
 		position: absolute;
 		height: calc(100% - .6rem);
 		margin: .3rem;
 		top: 0;
-		left: 0;
+		inset-inline-start: 0;
 		z-index: -1;
-		background-color: var(--success-dark);
+		border-radius: var(--radius-sm);
+		background-color: var(--success);
 	}
 	div.progress.error {
-		background-color: var(--error-dark);
+		background-color: var(--error);
 	}
-	td.progress.finished {
-		cursor: pointer;
-	}
-	td.progress.finished > div.progress {
-		background-color: var(--neutral);
+	td.progress.filled {
+		color: var(--error-foreground);
 	}
 	td.progress::before {
 		content: '';
 		position: absolute;
 		height: calc(100% - .6rem);
+		width: calc(100% - .6rem);
 		margin: .3rem;
 		top: 0;
-		left: 0;
+		inset-inline-start: 0;
 		z-index: -2;
-		box-shadow: inset 0 0 3px #00000087;
+		border-radius: var(--radius-sm);
+		background-color: var(--bg);
+	}
+	.open {
+		display: block;
+		width: 100%;
+		border-radius: var(--radius-sm);
+		background-color: var(--neutral);
+		color: var(--neutral-foreground);
 	}
 	.speed, .total {
-		text-align: right;
+		text-align: end;
 		width: 10%;
-		min-width: 7rem;
-	}
-	td {
-		word-break: break-word;
-		padding: .5rem;
-	}
-	td:last-child {
-		padding-right: 1rem;
+		min-width: 5rem;
+		font-family: var(--font-mono);
 	}
 	.controls {
 		width: 1px;
 		white-space: nowrap;
 		text-align: center;
+		padding-inline-end: 0;
+		color: var(--text-secondary);
 	}
-	.controls {
-		padding: .5rem;
-		padding-right: 0rem;
+	.controls > * {
+		display: inline-block;
 	}
-	.controls :global(.icon) {
-		cursor: pointer;
+	.controls > button:hover {
+		color: var(--status-danger-text);
 	}
-	.controls > :global(*:not(:last-child)) {
-		margin-right: .2rem;
+	.controls > a:hover {
+		color: var(--accent);
 	}
 </style>

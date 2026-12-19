@@ -28,7 +28,7 @@
 
 			var register = contextRegistry.get(target);
 			let workshop;
-			let gma;
+			let vpk;
 			let disableDownload;
 
 			if (typeof register[0] === 'function') {
@@ -36,13 +36,13 @@
 				if (!register) return;
 			}
 
-			[workshop, gma, disableDownload] = register;
+			[workshop, vpk, disableDownload] = register;
 
 			currentContext.set({
 				x: e.pageX,
 				y: e.pageY,
 				workshop,
-				gma,
+				vpk,
 				disableDownload
 			});
 
@@ -80,9 +80,10 @@
 	import fileSize from 'filesize';
 	import { taskMessage, Transaction } from '../transactions';
 import { playSound } from '../sounds';
+	import { neighbourIndex } from '../keyboard';
 
 	export let workshop = null;
-	export let gma = null;
+	export let vpk = null;
 	export let x;
 	export let y;
 	export let disableDownload = false;
@@ -92,8 +93,8 @@ import { playSound } from '../sounds';
 	const me = get(currentContext);
 	if (!me) throw new Error('currentContext invalid');
 
-	if (!workshop || !gma) {
-		throw new Error('Tried to create a context menu with no Workshop or GMA promise');
+	if (!workshop || !vpk) {
+		throw new Error('Tried to create a context menu with no Workshop or VPK promise');
 	}
 
 	let loading = new Promise(resolve => {
@@ -103,17 +104,19 @@ import { playSound } from '../sounds';
 				return workshop;
 			});
 		}
-		if (gma) {
-			gma.then(gma => {
+		if (vpk) {
+			vpk.then(vpk => {
 				resolve();
-				return gma;
+				return vpk;
 			});
 		}
 	});
 
 	let destroyed = false;
+	const previouslyFocused = document.activeElement;
 	function destroy() {
 		destroyed = true;
+		if (contextMenu?.contains(document.activeElement)) previouslyFocused?.focus();
 
 		setTimeout(() => {
 			if (contextMenu) {
@@ -132,15 +135,16 @@ import { playSound } from '../sounds';
 	function updatePosition() {
 		if (!contextMenu) return;
 
-		contextMenu.style.left = Math.max(Math.min(x, window.innerWidth - contextMenu.clientWidth), 0) + 'px';
+		contextMenu.style.left = Math.max(Math.min(x, window.innerWidth - contextMenu.offsetWidth), 0) + 'px';
 
-		const top = Math.max(Math.min(y, window.innerHeight - contextMenu.clientHeight), 0);
+		const top = Math.max(Math.min(y, window.innerHeight - contextMenu.offsetHeight), 0);
 		contextMenu.style.top = top + 'px';
 		contextMenu.style.transformOrigin = y >= top ? 'top' : 'bottom';
 	}
 
 	onMount(() => {
 		me.element = contextMenu;
+		contextMenu.focus({ preventScroll: true });
 		new ResizeObserver(updatePosition).observe(contextMenu);
 		updatePosition();
 	});
@@ -169,8 +173,19 @@ import { playSound } from '../sounds';
 		destroy();
 	});
 
+	function navigate(e) {
+		if (e.key === 'Escape' || e.key === 'Tab') {
+			e.preventDefault();
+			destroy();
+		} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			const items = [...contextMenu.querySelectorAll('[role="menuitem"]')];
+			items[neighbourIndex(items.indexOf(document.activeElement), e.key, items.length)]?.focus();
+		}
+	}
+
 	async function openAddonLocation() {
-		invoke('open_file_location', { path: (await gma).path });
+		invoke('open_file_location', { path: (await vpk).path });
 	}
 
 	async function copyLink() {
@@ -183,22 +198,22 @@ import { playSound } from '../sounds';
 
 	let choosingExtractDestination = false;
 	let extractedName;
-	let gmaSize;
+	let vpkSize;
 	async function chooseExtractDestination() {
-		let awaitedGma = await gma;
-		gmaSize = awaitedGma.size;
-		extractedName = awaitedGma.extractedName;
+		let awaitedVpk = await vpk;
+		vpkSize = awaitedVpk.size;
+		extractedName = awaitedVpk.extractedName;
 		choosingExtractDestination = true;
 	}
-	async function extractGMA(dest) {
+	async function extractVPK(dest) {
 		choosingExtractDestination = false;
 
-		invoke('extract_gma', { gmaPath: (await gma).path, dest })
+		invoke('extract_vpk', { vpkPath: (await vpk).path, dest })
 			.then(transactionId => new Transaction(transactionId, transaction => {
 				return $_('extracting_progress', { values: {
 					pct: transaction.progress,
-					data: fileSize((transaction.progress / 100) * gmaSize),
-					dataTotal: fileSize(gmaSize)
+					data: fileSize((transaction.progress / 100) * vpkSize),
+					dataTotal: fileSize(vpkSize)
 				}});
 			}));
 	}
@@ -211,16 +226,16 @@ import { playSound } from '../sounds';
 	}
 </script>
 
-<DestinationSelect active={choosingExtractDestination} cancel={() => choosingExtractDestination = false} callback={extractGMA} text={$_('extract')} extractedName={extractedName}/>
+<DestinationSelect active={choosingExtractDestination} cancel={() => choosingExtractDestination = false} callback={extractVPK} text={$_('extract')} extractedName={extractedName}/>
 
-<main class="context-menu" bind:this={contextMenu} class:destroyed={destroyed} on:resize={updatePosition}>
+<main class="context-menu" role="menu" tabindex="-1" on:keydown={navigate} bind:this={contextMenu} class:destroyed={destroyed} on:resize={updatePosition}>
 	{#await loading}
 		<Loading size="2rem"/>
 	{:then}
-		{#if gma}
-			{#await gma then gma}
-				{#if gma}
-					{#if gma.path}
+		{#if vpk}
+			{#await vpk then vpk}
+				{#if vpk}
+					{#if vpk.path}
 						<ContextMenuItem click={chooseExtractDestination}>
 							<span slot="icon"><FolderAdd size="1rem"/></span>
 							<span slot="label">{$_('extract')}</span>
@@ -233,15 +248,15 @@ import { playSound } from '../sounds';
 				{/if}
 			{/await}
 		{/if}
-		{#await Promise.allSettled([workshop, gma]) then [workshop, gma]}
-			{#if workshop?.value && gma?.value}
+		{#await Promise.allSettled([workshop, vpk]) then [workshop, vpk]}
+			{#if workshop?.value && vpk?.value}
 				<div class="divider"></div>
 			{/if}
 		{/await}
 		{#if workshop}
 			{#await workshop then workshop}
 				{#if workshop && !workshop.dead}
-					<a class="nostyle" href="https://steamcommunity.com/sharedfiles/filedetails/?id={workshop.id}" target="_blank">
+					<a class="nostyle" tabindex="-1" href="https://steamcommunity.com/sharedfiles/filedetails/?id={workshop.id}" target="_blank">
 						<ContextMenuItem>
 							<span slot="icon"><LinkOut size="1rem"/></span>
 							<span slot="label">{$_('steam_workshop')}</span>
@@ -259,7 +274,7 @@ import { playSound } from '../sounds';
 					{/if}
 					{#if workshop.previewUrl}
 						<div class="divider"></div>
-						<a class="nostyle" href={workshop.previewUrl} target="_blank">
+						<a class="nostyle" tabindex="-1" href={workshop.previewUrl} target="_blank">
 							<ContextMenuItem>
 								<span slot="icon"><LinkOut size="1rem"/></span>
 								<span slot="label">{$_('open_image')}</span>
@@ -279,45 +294,36 @@ import { playSound } from '../sounds';
 <style>
 	.context-menu {
 		position: absolute;
-		animation: context-menu .25s forwards;
+		animation: context-menu .1s forwards;
 		z-index: 9999;
-		background-color: #4A4A4A;
-		color: #fff;
+		background-color: var(--surface);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow);
+		color: var(--text);
 		font-size: .9em;
-		border-radius: .2rem;
+		padding: var(--space-1) 0;
 		overflow: hidden;
 		width: max-content;
-		transform-origin: top;
+		outline: none;
 	}
 	.context-menu.destroyed {
-		animation: context-menu-reverse .25s forwards;
+		animation: context-menu-reverse .1s forwards;
 		pointer-events: none;
-		-webkit-pointer-events: none;
 	}
 
 	.divider {
-		background-color: #636363;
+		background-color: var(--border);
 		height: 1px;
+		margin: var(--space-1) 0;
 	}
 
 	@keyframes context-menu {
-		from {
-			opacity: 0;
-			transform: scaleY(0);
-		}
-		to {
-			opacity: 1;
-			transform: scaleY(1);
-		}
+		from { opacity: 0 }
+		to { opacity: 1 }
 	}
 	@keyframes context-menu-reverse {
-		from {
-			opacity: 1;
-			transform: scaleY(1);
-		}
-		to {
-			opacity: 0;
-			transform: scaleY(0);
-		}
+		from { opacity: 1 }
+		to { opacity: 0 }
 	}
 </style>

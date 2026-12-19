@@ -1,5 +1,6 @@
 import { _, addMessages, init, getLocaleFromNavigator, locale } from 'svelte-i18n';
 import { get } from 'svelte/store';
+import { formattingLocale, textDirection } from './locale.js';
 import en from '../i18n/en.json';
 
 window.APP_LANGUAGES = JSON.parse(__GMPUBLISHER_APP_LANGUAGES__);
@@ -11,6 +12,12 @@ window.APP_LANGUAGES = JSON.parse(__GMPUBLISHER_APP_LANGUAGES__);
 	}
 	addMessages('en', en);
 
+	locale.subscribe(newLocale => {
+		if (!newLocale) return;
+		document.documentElement.lang = newLocale === 'kr' ? 'ko' : newLocale;
+		document.documentElement.dir = textDirection(newLocale);
+	});
+
 	const navigatorLocale = getLocaleFromNavigator() ?? 'en';
 	init({
 		fallbackLocale: 'en',
@@ -18,6 +25,10 @@ window.APP_LANGUAGES = JSON.parse(__GMPUBLISHER_APP_LANGUAGES__);
 	});
 
 	console.report('info', `Initial locale: ${navigatorLocale}`);
+}
+
+export function formatNumber(number) {
+	return number.toLocaleString(formattingLocale(get(locale)));
 }
 
 const RE_SPLIT_ERROR = /^(.*?)(?::([\s\S]*))?$/;

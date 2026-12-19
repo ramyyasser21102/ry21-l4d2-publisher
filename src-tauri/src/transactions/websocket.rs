@@ -19,7 +19,6 @@ pub enum TransactionMessage {
 	Data(u32, serde_json::Value),
 	Status(u32, String),
 	Progress(u32, u16),
-	IncrProgress(u32, u16),
 	ResetProgress(u32),
 }
 impl TransactionMessage {
@@ -62,11 +61,6 @@ impl TransactionMessage {
 				bytes.write_u32::<BigEndian>(*id).unwrap();
 				bytes.write_u16::<BigEndian>(*progress).unwrap();
 			}
-			TransactionMessage::IncrProgress(id, incr) => {
-				bytes.write_u8(5).unwrap();
-				bytes.write_u32::<BigEndian>(*id).unwrap();
-				bytes.write_u16::<BigEndian>(*incr).unwrap();
-			}
 			TransactionMessage::ResetProgress(id) => {
 				bytes.write_u8(6).unwrap();
 				bytes.write_u32::<BigEndian>(*id).unwrap();
@@ -101,10 +95,10 @@ impl TransactionServer {
 				.iter()
 				.filter_map(|protocols| protocols.to_str().ok())
 				.flat_map(|protocols| protocols.split(','))
-				.any(|protocol| protocol.trim() == "gmpublisher");
+				.any(|protocol| protocol.trim() == "l4d2publisher");
 			if supported {
 				resp.headers_mut()
-					.insert("Sec-WebSocket-Protocol", HeaderValue::from_static("gmpublisher"));
+					.insert("Sec-WebSocket-Protocol", HeaderValue::from_static("l4d2publisher"));
 				Ok(resp)
 			} else {
 				let mut err = ErrorResponse::new(None);
@@ -209,9 +203,6 @@ impl TransactionServer {
 			}
 			TransactionMessage::Progress(id, progress) => {
 				webview_emit!("TransactionProgress", (id, progress));
-			}
-			TransactionMessage::IncrProgress(id, incr) => {
-				webview_emit!("TransactionIncrProgress", (id, incr));
 			}
 			TransactionMessage::ResetProgress(id) => {
 				webview_emit!("TransactionResetProgress", id);

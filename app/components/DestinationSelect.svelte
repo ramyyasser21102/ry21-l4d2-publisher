@@ -2,11 +2,11 @@
 	import { trimPath } from '../steam.js';
 	import { _ } from 'svelte-i18n';
 	import { tippy } from '../tippy.js';
-	import { Folder, Download, FolderAdd } from 'akar-icons-svelte';
+	import { Box, Folder, Download, FolderAdd } from 'akar-icons-svelte';
 	import { invoke } from '@tauri-apps/api/core';
 	import Modal from './Modal.svelte';
 	import * as dialog from '@tauri-apps/plugin-dialog';
-	import GmodLogo from './GmodLogo.svelte';
+	import { extractDestination } from '../extract-destination.js';
 
 	export let active;
 	export let text;
@@ -27,11 +27,11 @@
 		const dest = click ? this.dataset.dest : null;
 		switch(this.dataset.dest) {
 			case 'tmp':
-				extractPath = [dest, trimPath(AppData.temp_dir) + PATH_SEPARATOR + 'gmpublisher', AppSettings.create_folder_on_extract];
+				extractPath = [dest, trimPath(AppData.temp_dir) + PATH_SEPARATOR + 'l4d2publisher', AppSettings.create_folder_on_extract];
 				break;
 
 			case 'addons':
-				extractPath = [dest, trimPath(AppData.gmod_dir) + PATH_SEPARATOR + 'garrysmod' + PATH_SEPARATOR + 'addons', AppSettings.create_folder_on_extract];
+				extractPath = [dest, trimPath(AppData.game_dir) + PATH_SEPARATOR + 'left4dead2' + PATH_SEPARATOR + 'addons', AppSettings.create_folder_on_extract];
 				break;
 
 			case 'downloads':
@@ -105,21 +105,8 @@
 	}
 
 	function doCallback() {
-		if (!this.classList.contains('disabled')) {
-			switch (extractPath[0]) {
-				case 'browse':
-					return callback({'Directory': extractPath[1]});
-
-				case 'tmp':
-					return callback('Temp');
-
-				case 'addons':
-					return callback('Addons');
-
-				case 'downloads':
-					return callback('Downloads');
-			}
-		}
+		const [choice, path, createFolder] = extractPath;
+		if (choice) callback(extractDestination(choice, path, forceCreateFolder || createFolder));
 	}
 </script>
 
@@ -127,7 +114,7 @@
 	<h1>{$_('extract_where_to')}</h1>
 	<h4>{$_('extract_overwrite_warning')}</h4>
 
-	<input type="text" name="path" on:input={extractDestHover} on:focus={extractDestFocused} on:blur={extractDestLostFocus} on:change={extractDestInputted} bind:this={extractPathInput} placeholder={extractPath[0] ? (extractPath[1] + ((forceCreateFolder || extractPath[2]) ? (PATH_SEPARATOR + (extractedName ?? 'addon_name')) : '')) : (extractedName ?? 'addon_name')}/>
+	<input type="text" dir="ltr" name="path" on:input={extractDestHover} on:focus={extractDestFocused} on:blur={extractDestLostFocus} on:change={extractDestInputted} bind:this={extractPathInput} placeholder={extractPath[0] ? (extractPath[1] + ((forceCreateFolder || extractPath[2]) ? (PATH_SEPARATOR + (extractedName ?? 'addon_name')) : '')) : (extractedName ?? 'addon_name')}/>
 
 	{#if extractPath[0] === 'browse' && !forceCreateFolder}
 		<div id="checkbox">
@@ -139,36 +126,36 @@
 	{/if}
 
 	<div id="destinations">
-		<div class="destination" class:active={extractPath[0] === 'browse'} on:hover={extractDestHover} on:click={extractDestBrowse} data-dest="browse">
+		<button type="button" class="destination" class:active={extractPath[0] === 'browse'} on:hover={extractDestHover} on:click={extractDestBrowse} data-dest="browse">
 			<Folder/>
 			<div>{$_('browse')}</div>
-		</div>
+		</button>
 
-		<div class="destination" class:disabled={!!!AppData.temp_dir} class:active={extractPath[0] === 'tmp'} use:tippy={$_('extract_open_tip')} on:mouseover={extractDestHover} on:click={updateExtractDest} on:mouseleave={extractDestHoverLeave} data-dest="tmp">
+		<button type="button" class="destination" disabled={!AppData.temp_dir} class:active={extractPath[0] === 'tmp'} use:tippy={$_('extract_open_tip')} on:mouseover={extractDestHover} on:click={updateExtractDest} on:mouseleave={extractDestHoverLeave} data-dest="tmp">
 			<FolderAdd/>
 			<div>{$_('open')}</div>
-		</div>
+		</button>
 
-		<div class="destination" class:disabled={!!!AppData.gmod_dir} class:active={extractPath[0] === 'addons'} on:mouseover={extractDestHover} on:mouseleave={extractDestHoverLeave} on:click={updateExtractDest} data-dest="addons">
-			<GmodLogo/>
+		<button type="button" class="destination" disabled={!AppData.game_dir} class:active={extractPath[0] === 'addons'} on:mouseover={extractDestHover} on:mouseleave={extractDestHoverLeave} on:click={updateExtractDest} data-dest="addons">
+			<Box/>
 			<div>{$_('addons_folder')}</div>
-		</div>
+		</button>
 
-		<div class="destination" class:disabled={!!!AppData.downloads_dir} class:active={extractPath[0] === 'downloads'} on:mouseover={extractDestHover} on:mouseleave={extractDestHoverLeave} on:click={updateExtractDest} data-dest="downloads">
+		<button type="button" class="destination" disabled={!AppData.downloads_dir} class:active={extractPath[0] === 'downloads'} on:mouseover={extractDestHover} on:mouseleave={extractDestHoverLeave} on:click={updateExtractDest} data-dest="downloads">
 			<Download/>
 			<div>{$_('downloads_folder')}</div>
-		</div>
+		</button>
 	</div>
 
 	{#if AppSettings.destinations.length > 0}
-		<div id="history" class="hide-scroll">
+		<div id="history" class="panel" dir="ltr">
 			{#each AppSettings.destinations as path}
-				<div on:click={extractableHistoryPath} class:active={extractPath[0] === 'browse' && extractPath[1] === path}>{path}</div>
+				<button type="button" on:click={extractableHistoryPath} class:active={extractPath[0] === 'browse' && extractPath[1] === path}>{path}</button>
 			{/each}
 		</div>
 	{/if}
 
-	<div class="extract-btn" on:click={doCallback} class:disabled={!extractPath[0]}>{text}</div>
+	<button type="button" class="btn primary extract" on:click={doCallback} disabled={!extractPath[0]}>{text}</button>
 </Modal>
 
 <style>
@@ -177,100 +164,96 @@
 	}
 
 	h1 {
-		margin-top: 0;
-		margin-bottom: 0;
+		margin: 0;
+		font-size: 1.6em;
 	}
 	h4 {
-		margin-top: .8rem;
-		margin-bottom: 1.5rem;
+		margin-top: var(--space-2);
+		margin-bottom: var(--space-4);
+		font-family: var(--font-body);
+		font-size: .9em;
+		font-weight: 400;
+		letter-spacing: 0;
+		color: var(--status-warning-text);
 	}
 
 	#destinations {
 		display: grid;
-		grid-template-rows: 7rem;
-		grid-template-columns: 7rem 7rem 7rem 7rem;
-		grid-gap: 1rem;
+		grid-template-rows: 6.5rem;
+		grid-template-columns: repeat(4, 7rem);
+		grid-gap: var(--space-3);
 	}
 	#destinations .destination {
-		border-radius: .4rem;
-		background-color: #292929;
-		box-shadow: 0 0 6px rgb(0 0 0 / 20%);
-		border: 1px solid #101010;
-		cursor: pointer;
-		height: 7rem;
-		width: 7rem;
-		padding: 1rem;
+		border-radius: var(--radius-md);
+		background-color: var(--surface);
+		border: 1px solid var(--border);
+		padding: var(--space-3);
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		align-items: center;
 	}
-	#destinations .destination.disabled {
-		cursor: default !important;
-		pointer-events: none !important;
-		-webkit-pointer-events: none !important;
-		filter: brightness(0.5) grayscale(1);
+	#destinations .destination:hover {
+		background-color: var(--surface-hover);
+		border-color: var(--border-strong);
+	}
+	#destinations .destination:disabled {
+		cursor: default;
+		pointer-events: none;
+		background-color: var(--bg-sidebar);
+		color: var(--text-disabled);
 	}
 	#destinations .destination:active,
 	#destinations .destination.active {
-		background-color: #0e0e0e;
+		border-color: var(--accent);
+		box-shadow: inset 0 0 0 1px var(--accent);
+		color: var(--accent);
 	}
-	#destinations .destination img, #destinations .destination :global(.icon), #destinations .destination :global(svg) {
-		height: 2.5rem;
-		width: 2.5rem;
-		margin-bottom: .6rem;
+	#destinations .destination :global(svg) {
+		height: 2rem;
+		width: 2rem;
+		margin-bottom: var(--space-2);
 	}
 	#destinations .destination > div {
 		white-space: nowrap;
 	}
 	input[type='text'] {
-		appearance: none;
-		border: none;
-		border-radius: 0;
-		text-align: left;
-		display: block;
-		margin-bottom: .8rem;
-		padding: .8rem;
-		background-color: #0e0e0e;
-		width: 100%;
-		font: inherit;
-		color: #fff;
-		font-size: .9em;
-	}
-	input[type='text']:focus {
-		outline: none;
+		margin-bottom: var(--space-3);
+		font-family: var(--font-mono);
 	}
 	input[type='text']:placeholder-shown {
 		text-align: center;
 	}
 	#history {
-		flex: 1;
+		max-height: 12rem;
 		overflow: auto;
-		margin-top: 1.5rem;
-		background-color: #292929;
-		box-shadow: inset 0 0 6px 2px rgb(0 0 0 / 20%);
-		border: 1px solid #101010;
-		border-radius: .4rem;
+		margin-top: var(--space-4);
 	}
-	#history > div {
-		padding: .6rem;
-		font-size: .9em;
-		text-align: left;
-		cursor: pointer;
-		transition: background-color .1s;
+	#history > button {
+		display: block;
+		width: 100%;
+		padding: 6px var(--space-2);
+		font-family: var(--font-mono);
+		font-size: .8em;
+		text-align: start;
 		word-break: break-all;
 	}
-	#history > div:nth-child(2n-1) {
-		background-color: rgb(0, 0, 0, .12);
+	#history > button:not(:last-child) {
+		border-bottom: 1px solid var(--border);
 	}
-	#history > div.active {
-		background-color: #0e0e0e;
+	#history > button:hover {
+		background-color: var(--surface-hover);
+	}
+	#history > button:focus-visible {
+		outline-offset: -2px;
+	}
+	#history > button.active {
+		background-color: var(--surface);
+		box-shadow: var(--selected-marker);
+		color: var(--accent);
 	}
 	#checkbox {
-		margin-bottom: 1rem;
-		display: inline-flex;
-		justify-content: center;
-		align-items: center;
+		margin-bottom: var(--space-3);
 	}
 	#checkbox label {
 		cursor: pointer;
@@ -278,22 +261,8 @@
 	#checkbox label > * {
 		vertical-align: middle;
 	}
-	.extract-btn {
-		margin-top: 1rem;
-	}
-
-	.extract-btn {
-		padding: .7rem;
-		text-align: center;
-		background-color: var(--neutral);
-		z-index: 3;
-		box-shadow: 0 0 5px rgba(0, 0, 0, .1);
-		cursor: pointer;
-		text-shadow: 0px 1px 0px rgba(0, 0, 0, .6);
-		line-height: 1;
-		transition: background-color .5s;
-	}
-	.extract-btn.disabled {
-		background-color: rgb(59, 59, 59);
+	.extract {
+		width: 100%;
+		margin-top: var(--space-4);
 	}
 </style>

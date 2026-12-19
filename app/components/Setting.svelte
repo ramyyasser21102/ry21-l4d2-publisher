@@ -94,8 +94,8 @@
 		<label class="name" for={id}><slot></slot></label>
 		{#if type === 'directory'}
 			<div class="path-container">
-				<input type="text" {id} name={id} placeholder={initial} {value} on:change={beforeChange || afterChange ? change : null} required={initial == null ? true : null}/>
-				<div class="browse icon-button" on:click={browse}><Folder size="1rem"/></div>
+				<input type="text" dir="ltr" {id} name={id} placeholder={initial} {value} on:change={beforeChange || afterChange ? change : null} required={initial == null ? true : null}/>
+				<button type="button" class="btn icon-only" aria-label={$_('browse')} on:click={browse}><Folder size="1rem"/></button>
 			</div>
 		{/if}
 	{/if}
@@ -108,83 +108,28 @@
 	}
 	setting > .name {
 		font-size: .9em;
-		padding-bottom: .8rem;
-		text-shadow: 0px 1px 0px rgba(0, 0, 0, .6);
+		padding-bottom: var(--space-2);
+		color: var(--text-secondary);
 	}
 	setting:not(:last-child) {
-		margin-bottom: 1.5rem;
+		margin-bottom: var(--space-5);
 	}
 
 	input[type='color'] {
-		appearance: none;
-		font: inherit;
-		border-radius: 4px;
-		border: none;
-		background: rgba(255,255,255,.1);
-		box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 40%);
-		color: #fff;
-		font-size: .85em;
+		padding: 2px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--surface);
 		width: 100%;
-		height: 2rem;
+		height: 34px;
 		cursor: pointer;
-	}
-
-	input[type='text'] {
-		appearance: none;
-		font: inherit;
-		border-radius: 4px;
-		border: none;
-		background: rgba(255,255,255,.1);
-		box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, .4);
-		padding: .7rem;
-		color: #fff;
-		font-size: .85em;
-	}
-	input[type='text']:focus {
-		outline: none;
-		box-shadow: inset 0 0 0px 1.5px #127cff;
 	}
 	.path-container {
 		display: flex;
+		gap: var(--space-2);
 	}
 	.path-container > input {
 		flex: 1;
-	}
-	.browse {
-		margin-left: .75rem;
-		padding: .7rem;
-		width: 2.4rem;
-		height: 2.4rem;
-		display: flex;
-	}
-
-	select {
-		-webkit-appearance: none;
-		-moz-appearance: none;
-		appearance: none;
-		font: inherit;
-		border-radius: 4px;
-		border: none;
-		background: rgba(255,255,255,.1);
-		box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 40%);
-		padding: .7rem;
-		color: #fff;
-		font-size: .85em;
-		width: 100%;
-		cursor: pointer;
-		text-align: center;
-		text-align-last: center;
-	}
-	select:focus {
-		box-shadow: inset 0 0 0px 1.5px #127cff;
-		outline: none;
-	}
-	option {
-		background: #313131;
-		color: #fff;
-	}
-	option:hover {
-		background: #CECECE;
-		color: #313131;
+		font-family: var(--font-mono);
 	}
 </style>

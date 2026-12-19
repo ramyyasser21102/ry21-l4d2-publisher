@@ -209,14 +209,14 @@ impl AddonSizeAnalyzer {
 
 		let mut total_size = 0;
 		let total = addons.len() as f64;
-		for (i, gma) in addons.into_iter().enumerate() {
-			total_size += gma.installed().size;
+		for (i, vpk) in addons.into_iter().enumerate() {
+			total_size += vpk.installed().size;
 
-			if let Some(ref id) = gma.installed().id {
+			if let Some(ref id) = vpk.installed().id {
 				ids.push(*id);
 			}
 
-			sorted_addons.push(AnalyzedAddon(gma));
+			sorted_addons.push(AnalyzedAddon(vpk));
 			transaction.progress(((i as f64) / total) / 3.);
 		}
 
@@ -225,47 +225,41 @@ impl AddonSizeAnalyzer {
 		(sorted_addons.into_sorted_vec(), total_size)
 	}
 
-	fn taggify(&self, gma_files: Vec<AnalyzedAddon>, w: f64, h: f64, total_size: u64, transaction: &Transaction) -> TreeMap {
+	fn taggify(&self, vpk_files: Vec<AnalyzedAddon>, w: f64, h: f64, total_size: u64, transaction: &Transaction) -> TreeMap {
 		use indexmap::map::Entry::{Occupied, Vacant};
 
 		let mut master_treemap = TreeMap::new(w, h);
 
-		let total_files = gma_files.len() as f64;
+		let total_files = vpk_files.len() as f64;
 
 		let mut tag_total_sizes: IndexMap<String, f64> = IndexMap::new();
 		let mut tag_sizes: IndexMap<String, Vec<f64>> = IndexMap::new();
 		let mut tag_data: IndexMap<String, Vec<TaggedTreeMapData>> = IndexMap::new();
-		for (i, gma) in gma_files.into_iter().enumerate() {
-			let metadata = gma.installed().metadata.as_ref().unwrap();
-			let tag = metadata
-				.addon_type()
-				.or_else(|| {
-					if let Some(tags) = metadata.tags() {
-						if !tags.is_empty() {
-							return Some(tags.get(1).unwrap());
-						}
-					}
-					None
-				})
+		for (i, vpk) in vpk_files.into_iter().enumerate() {
+			let tag = vpk
+				.installed()
+				.metadata
+				.as_ref()
+				.and_then(|metadata| metadata.addon_type.as_deref())
 				.unwrap_or("addon")
 				.to_lowercase();
 
 			match tag_data.entry(tag.clone()) {
 				Occupied(mut o) => {
 					let total_tag_sizes = tag_total_sizes.get_mut(&tag).unwrap();
-					*total_tag_sizes += gma.installed().size as f64;
+					*total_tag_sizes += vpk.installed().size as f64;
 
-					tag_sizes.get_mut(&tag).unwrap().push(gma.installed().size as f64);
+					tag_sizes.get_mut(&tag).unwrap().push(vpk.installed().size as f64);
 
-					let gma_files = o.get_mut();
-					gma_files.push(Some((Some(Box::new(gma)), None)));
+					let vpk_files = o.get_mut();
+					vpk_files.push(Some((Some(Box::new(vpk)), None)));
 				}
 				Vacant(v) => {
-					tag_total_sizes.insert(tag.clone(), gma.installed().size as f64);
+					tag_total_sizes.insert(tag.clone(), vpk.installed().size as f64);
 
-					tag_sizes.insert(tag, vec![gma.installed().size as f64]);
+					tag_sizes.insert(tag, vec![vpk.installed().size as f64]);
 
-					v.insert(vec![Some((Some(Box::new(gma)), None))]);
+					v.insert(vec![Some((Some(Box::new(vpk)), None))]);
 				}
 			}
 

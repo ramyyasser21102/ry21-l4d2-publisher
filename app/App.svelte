@@ -3,7 +3,6 @@
 	import TasksOverlay from './components/TasksOverlay.svelte';
 	import Navbar from './components/Navbar.svelte';
 	import NavSidebar, { pages, activeItem } from './components/NavSidebar.svelte';
-	import GitHubStar from './components/GitHubStar.svelte';
 	import ContextMenuContainer from './components/ContextMenuContainer.svelte';
 </script>
 
@@ -27,10 +26,6 @@
 			{/if}
 		{/each}
 	</div>
-
-	{#if AppData.open_count === 5}
-		<GitHubStar/>
-	{/if}
 
 </main>
 
@@ -71,7 +66,7 @@
 		width: 100%;
 		height: 100%;
 		padding-top: 70px;
-		padding-left: min(26.04%, 250px);
+		padding-inline-start: min(26.04%, 250px);
 	}
 	#content .persist {
 		height: 100%;

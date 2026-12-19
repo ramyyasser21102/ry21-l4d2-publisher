@@ -1,5 +1,6 @@
 import { switchLanguage } from './i18n.js';
 import App from './App.svelte';
+import { readableTextOn, themeColor } from './theme.js';
 
 function rgbToHsl(r, g, b) {
 	r /= 255, g /= 255, b /= 255;
@@ -41,14 +42,17 @@ window.updateCustomColor = function(name, colorInt) {
 
 	root.style.setProperty(varName, `${h * 360}, ${s * 100}%`);
 	root.style.setProperty(varName + '-l', (l * 100) + '%');
+	root.style.setProperty(`--${name}-foreground`, readableTextOn(colorInt));
 }
 
 __GMPUBLISHER__(() => {
 	if (AppSettings.language) switchLanguage(AppSettings.language);
 
-	updateCustomColor('neutral', AppSettings.color_neutral);
-	updateCustomColor('success', AppSettings.color_success);
-	updateCustomColor('error', AppSettings.color_error);
+	for (const name of ['neutral', 'success', 'error']) {
+		const setting = 'color_' + name;
+		AppSettings[setting] = themeColor(name, AppSettings[setting]);
+		updateCustomColor(name, AppSettings[setting]);
+	}
 });
 
 var app = new App({

@@ -2,21 +2,21 @@
 	import { writable } from 'svelte/store';
 	import { Steam } from '../steam';
 	import AddonScroller from '../components/AddonScroller.svelte';
-	import PreviewGMA from '../components/PreviewGMA.svelte';
+	import PreviewVPK from '../components/PreviewVPK.svelte';
 
 	let page = 0;
 	function next() {
 		return Steam.getInstalledAddons(++page);
 	}
 
-	let previewingGMA = false;
+	let previewingVPK = false;
 	const promises = writable([new Promise(() => {}), new Promise(() => {})]);
 	function onClick(_, workshop, installed) {
-		previewingGMA = true;
+		previewingVPK = true;
 		$promises = [workshop, installed];
 	}
 </script>
 
 <AddonScroller next={next} {onClick}/>
 
-<PreviewGMA active={previewingGMA} {promises} cancel={() => previewingGMA = false}/>
+<PreviewVPK active={previewingVPK} {promises} cancel={() => previewingVPK = false}/>

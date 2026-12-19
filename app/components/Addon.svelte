@@ -2,13 +2,14 @@
 	import { _ } from 'svelte-i18n';
 	import { CirclePlus } from 'akar-icons-svelte';
 	import { Steam } from '../steam';
-	import { tippyFollow } from '../tippy';
 	import Loading from './Loading.svelte';
-	import Dead from './Dead.svelte';
+	import AddonThumbnail from './AddonThumbnail.svelte';
+	import AddonStats from './AddonStats.svelte';
+	import { clickOnEnter } from '../keyboard';
 	import { registerContext } from './ContextMenu.svelte';
 	import { onMount } from 'svelte';
 
-	// TODO merge workshop and gma promises?
+	// TODO merge workshop and vpk promises?
 
 	export let newAddon = false;
 	export let workshopData = null;
@@ -61,38 +62,18 @@
 	}
 </script>
 
-<main class="addon" class:previewing={previewing} on:click={e => onClick(e, workshop, installed)} bind:this={addonElement}>
+<main class="addon" class:previewing={previewing} tabindex={previewing ? undefined : 0} role={previewing ? undefined : 'button'} on:keydown={previewing ? undefined : clickOnEnter} on:click={e => onClick(e, workshop, installed)} bind:this={addonElement}>
 	<div id="card">
 		<div id="stats">
 			{#if newAddon}
-				<span id="subscriptions">
-					<img src="/img/download.png"/>
-					0
-					&nbsp;
-				</span>
-				<img use:tippyFollow={'0.00%'} id="score" src="/img/0-star.png"/>
+				<AddonStats/>
 			{:else}
 				{#await workshop}
-					<span id="subscriptions">
-						<img src="/img/download.png"/>
-						0
-						&nbsp;
-					</span>
-					<img use:tippyFollow={'0.00%'} id="score" src="/img/0-star.png"/>
+					<AddonStats/>
 				{:then workshop}
-					<span id="subscriptions">
-						<img src="/img/download.png"/>
-						{workshop.subscriptions}
-						&nbsp;
-					</span>
-					<img use:tippyFollow={(Math.round((((workshop.score ?? 0) * 100) + Number.EPSILON) * 100) / 100) + '%'} id="score" src="/img/{Math.round(((workshop.score ?? 0) * 10) / 2)}-star.png"/>
+					<AddonStats subscriptions={workshop.subscriptions} score={workshop.score ?? 0}/>
 				{:catch}
-					<span id="subscriptions">
-						<img src="/img/download.png"/>
-						0
-						&nbsp;
-					</span>
-					<img use:tippyFollow={'0.00%'} id="score" src="/img/0-star.png"/>
+					<AddonStats/>
 				{/await}
 			{/if}
 		</div>
@@ -104,37 +85,33 @@
 			<div id="title">{$_('publish_new')}</div>
 		{:else}
 			{#await workshop}
-				<div id="preview" class="dead"><Loading size="2rem"/></div>
+				<div id="preview" class="loading"><Loading size="2rem"/></div>
 			{:then workshop}
-				{#if workshop.previewUrl}
-					<div id="preview" class:loading={addonPreviewLoading}>
-						<Loading size="2rem"/>
-						<img src={workshop.previewUrl} alt="Preview" on:load={addonPreviewLoaded}/>
-					</div>
-				{:else}
-					<div id="preview" class="dead"><Dead size="4rem"/></div>
-				{/if}
+				<div id="preview" class:loading={addonPreviewLoading}>
+					<Loading size="2rem"/>
+					<AddonThumbnail src={workshop.previewUrl} on:load={addonPreviewLoaded}/>
+				</div>
 			{:catch}
-				<div id="preview" class="dead"><Dead size="4rem"/></div>
+				<div id="preview"><AddonThumbnail/></div>
 			{/await}
 
 			{#await workshop}
 				{#await installed}
-					<div id="title" class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</div>
+					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{:then installed}
-					<div id="title" class="select">{installed.name ?? installed.extractedName}</div>
+					<div id="title" class="select"><bdi class="select">{installed.name ?? installed.extractedName}</bdi></div>
 				{:catch}
-					<div id="title" class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</div>
+					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{/await}
 			{:then workshop}
-				<div id="title" class="select">{workshop.title}</div>
+				<div id="title" class="select"><bdi class="select">{workshop.title}</bdi></div>
 			{:catch}
 				{#await installed}
-					<div id="title" class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</div>
+					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{:then installed}
-					<div id="title" class="select">{installed.name ?? installed.extractedName}</div>
+					<div id="title" class="select"><bdi class="select">{installed.name ?? installed.extractedName}</bdi></div>
 				{:catch}
-					<div id="title" class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</div>
+					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{/await}
 			{/await}
 		{/if}
@@ -147,88 +124,63 @@
 		flex-direction: column;
 		height: 100%;
 	}
+	main #card {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
 	main:not(.previewing) #card {
-		padding: .8rem;
-		transition: background-color .1s, box-shadow .1s;
+		padding: var(--space-3);
+		background-color: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		transition: background-color .1s, border-color .1s;
 	}
 	main:not(.previewing) {
 		cursor: pointer;
 	}
 	main:not(.previewing):hover #card {
-		background-color: rgba(45, 45, 45, 1);
-		box-shadow: 0px 0px 4px rgb(0 0 0 / 40%);
+		background-color: var(--surface-hover);
+		border-color: var(--accent);
+	}
+	main:not(.previewing):active #card {
+		background-color: var(--bg-sidebar);
 	}
 	main #title {
-		margin-top: .8rem;
+		order: 2;
 		flex: 1;
-		text-align: center;
+		margin-top: var(--space-3);
+		font-weight: 600;
+		line-height: 1.35;
+		overflow-wrap: anywhere;
 	}
 	main #stats {
-		display: flex;
-		flex-direction: row;
-		text-align: center;
-		align-items: center;
-	}
-	main #stats * {
-		vertical-align: middle;
-	}
-	main #subscriptions {
-		flex: 1;
-		text-align: left;
-	}
-	main #subscriptions img {
-		margin-right: .1rem;
+		order: 3;
+		margin-top: var(--space-2);
 	}
 	main #preview {
 		position: relative;
+		order: 1;
 		width: 100%;
-		flex: 0;
-		margin-top: .8rem;
-		box-shadow: 0 0 2px 1px rgba(0, 0, 0, .5);
-		background-color: #0c0c0c;
+		aspect-ratio: 1;
 	}
-	main #preview > img {
-		width: 100%;
-		display: block;
-	}
-	main #preview.loading > img {
-		position: absolute;
+	main #preview.loading > :global(.thumbnail) {
 		opacity: 0;
 	}
-	main #preview:not(.dead):not(.loading):not(.new) > :global(svg) {
+	main #preview:not(.loading):not(.new) > :global(.loading) {
 		display: none;
 	}
-	main #preview.dead::after, main #preview.loading::after, main #preview.new::after {
-		content: "";
-		display: block;
-		padding-bottom: 100%;
-	}
-	main #preview.dead :global(svg), main #preview.loading :global(svg), main #preview.new :global(svg) {
+	main #preview.loading > :global(.loading), main #preview.new :global(svg) {
 		position: absolute;
 		margin: auto;
-		left: 0;
-		top: 0;
-		right: 0;
-		bottom: 0;
+		inset: 0;
+		color: var(--text-muted);
 	}
-	main #preview.dead :global(svg), main #preview.loading :global(svg) {
-		color: #212121;
-	}
-	main #preview.new :global(svg) {
-		color: #424242;
-		transition: color .1s;
+	main #preview.new {
+		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius-sm);
 	}
 	main:hover #preview.new :global(svg) {
-		color: #fff;
-	}
-	main :global(.highlight) {
-		background-color: rgba(255, 255, 0, .5);
-		border-radius: 4px;
-		box-shadow: 0 0 2px rgba(255, 255, 0, .5);
-		color: black;
-		padding: 2px;
-		padding-left: 4px;
-		padding-right: 4px;
-		margin: -4px;
+		color: var(--accent);
 	}
 </style>

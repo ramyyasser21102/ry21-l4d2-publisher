@@ -5,8 +5,9 @@
 	import { Transaction } from '../transactions';
 	import Loading from './Loading.svelte';
 	import { Steam } from '../steam';
-	import Dead from './Dead.svelte';
-	import PreviewGMA from './PreviewGMA.svelte';
+	import { clickOnEnter } from '../keyboard';
+	import AddonThumbnail from './AddonThumbnail.svelte';
+	import PreviewVPK from './PreviewVPK.svelte';
 	import PreparePublish from './PreparePublish.svelte';
 	import { writable } from 'svelte/store';
 
@@ -72,7 +73,7 @@
 	function openResult(result) {
 		switch(result.source) {
 			case 'installed_addons': {
-				previewGMA(
+				previewVPK(
 					result.association[1] ? Steam.getWorkshopAddon(result.association[1]) : null,
 					result.association[0] ? Steam.getAddon(result.association[0]).then(addon => addon.installed) : null
 				);
@@ -88,10 +89,10 @@
 		}
 	}
 
-	let previewingGMA = false;
+	let previewingVPK = false;
 	const promises = writable([new Promise(() => {}), new Promise(() => {})]);
-	function previewGMA(workshop, installed) {
-		previewingGMA = true;
+	function previewVPK(workshop, installed) {
+		previewingVPK = true;
 		$promises = [workshop, installed];
 	}
 
@@ -107,15 +108,15 @@
 	}
 </script>
 
-<PreviewGMA active={previewingGMA} {promises} cancel={() => previewingGMA = false}/>
+<PreviewVPK active={previewingVPK} {promises} cancel={() => previewingVPK = false}/>
 
 <PreparePublish {preparePublish} {updatingAddon}/>
 
 <main class:results={searchResults.length > 0}>
 	<div id="input-container">
-		<input type="text" id="search" placeholder={$_('search')} on:input={updateSearch} on:paste={updateSearch} on:change={updateSearch} on:keydown={updateSearch} bind:this={searchInput}/>
+		<input type="text" id="search" dir="auto" placeholder={$_('search')} on:input={updateSearch} on:paste={updateSearch} on:change={updateSearch} on:keydown={updateSearch} bind:this={searchInput}/>
 		{#if isSearching}
-			<span id="cancel-search" on:click={clearSearch}><Cross size="1rem"/></span>
+			<button type="button" id="cancel-search" aria-label={$_('cancel')} on:click={clearSearch}><Cross size="1rem"/></button>
 		{:else}
 			<Search id="search-icon" size="1rem"/>
 		{/if}
@@ -125,18 +126,18 @@
 			<Loading size="1.5rem"/>
 		{:else if searchResults.length > 0}
 			{#each searchResults as result}
-				<div class="result" on:click={() => openResult(result[1])}>
+				<div class="result" role="button" tabindex="0" on:keydown={clickOnEnter} on:click={() => openResult(result[1])}>
 					{#if result[1].source === 'my_workshop'}
 						{#await Steam.getWorkshopAddon(result[1].association)}
 							<span class="image"><Loading/></span>
 						{:then workshop}
 							{#if workshop.dead}
-								<span class="image"><Dead/></span>
+								<span class="image"><AddonThumbnail/></span>
 							{:else}
-								<img class="image" src={workshop.previewUrl}/>
+								<span class="image"><AddonThumbnail src={workshop.previewUrl}/></span>
 							{/if}
 						{:catch}
-							<span class="image"><Dead/></span>
+							<span class="image"><AddonThumbnail/></span>
 						{/await}
 					{:else if result[1].source === 'installed_addons'}
 						{#if result[1].association[1]}
@@ -144,40 +145,40 @@
 								<span class="image"><Loading/></span>
 							{:then workshop}
 								{#if workshop.dead}
-									<span class="image"><Dead/></span>
+									<span class="image"><AddonThumbnail/></span>
 								{:else}
-									<img class="image" src={workshop.previewUrl}/>
+									<span class="image"><AddonThumbnail src={workshop.previewUrl}/></span>
 								{/if}
 							{:catch}
-								<span class="image"><Dead/></span>
+								<span class="image"><AddonThumbnail/></span>
 							{/await}
 						{:else}
-							<span class="image"><Dead/></span>
+							<span class="image"><AddonThumbnail/></span>
 						{/if}
 					{:else}
-						<span class="image"><Dead/></span>
+						<span class="image"><AddonThumbnail/></span>
 					{/if}
 					<div class="label">
 						<div>
 							{#if result[1] && result[1].source === 'installed_addons' && result[1].association[1]}
 								{#await Steam.getWorkshopAddon(result[1].association[1])}
-									{result[0]}
+									<bdi>{result[0]}</bdi>
 								{:then workshop}
 									{#if workshop.dead}
-										{result[0]}
+										<bdi>{result[0]}</bdi>
 									{:else}
-										{workshop.title}
+										<bdi>{workshop.title}</bdi>
 									{/if}
 								{:catch}
-									{result[0]}
+									<bdi>{result[0]}</bdi>
 								{/await}
 							{:else}
-								{result[0]}
+								<bdi>{result[0]}</bdi>
 							{/if}
 							{#if result[1] && result[1].source === 'my_workshop'}
-								<a class="association" target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={result[1].association}">https://steamcommunity.com/sharedfiles/filedetails/?id={result[1].association}</a>
+								<a class="association" dir="ltr" target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={result[1].association}">https://steamcommunity.com/sharedfiles/filedetails/?id={result[1].association}</a>
 							{:else}
-								<div class="association">{result[1].association[0]}</div>
+								<div class="association" dir="ltr">{result[1].association[0]}</div>
 							{/if}
 						</div>
 					</div>
@@ -199,7 +200,7 @@
 	main {
 		position: relative;
 		flex: 1;
-		margin: 1rem;
+		margin: var(--space-4);
 
 		display: flex;
 		align-items: center;
@@ -212,79 +213,64 @@
 		max-width: 100%;
 	}
 	#search {
-		appearance: none;
-		font: inherit;
-		border-radius: 4px;
-		border: none;
-		background: rgba(255,255,255,.1);
-		box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 40%);
-		width: 100%;
-		padding: .8rem;
-		padding-left: 2.5rem;
-		color: #fff;
+		padding-inline: 2.5rem;
 	}
-	#search:focus {
-		outline: none;
-		box-shadow: inset 0 0 0px 1.5px #127cff;
-	}
-	main :global(.icon) {
+	main :global(#search-icon), #cancel-search {
 		position: absolute;
-		top: calc(50% - .5rem);
-		opacity: .3;
-		vertical-align: initial !important;
-		transition: margin-right .25s;
-		left: .8rem;
+		top: 0;
+		bottom: 0;
+		inset-inline-start: .8rem;
+		margin: auto 0;
+		color: var(--text-muted);
 	}
-
-	#search:focus + :global(.icon), #search + #cancel-search > :global(.icon) {
-		opacity: 1;
-	}
-	#search + :global(#search-icon) {
+	main :global(#search-icon) {
 		pointer-events: none;
-		-webkit-pointer-events: none;
 	}
-	#cancel-search > :global(.icon) {
-		cursor: pointer;
+	#cancel-search {
+		display: flex;
+		align-items: center;
+		height: 24px;
+	}
+	#cancel-search:hover {
+		color: var(--text);
 	}
 	#input-container {
 		z-index: 2;
 	}
 
-	main.results #search:focus {
-		border-bottom-left-radius: 0;
-		border-bottom-right-radius: 0;
-	}
 	main:focus-within > #search-results, #search-results:active {
+		visibility: visible;
 		opacity: 1;
-		pointer-events: all;
-		-webkit-pointer-events: all;
 	}
 	main > #search-results {
 		position: absolute;
-		top: 100%;
-		background: #474747;
-		box-shadow: 0 0 10px #0000009e;
+		top: calc(100% + var(--space-1));
+		background: var(--surface);
+		box-shadow: var(--shadow);
 		z-index: 1;
 		max-height: calc(100vh - 70px - 1rem);
-		border-bottom-left-radius: .4rem;
-		border-bottom-right-radius: .4rem;
+		border-radius: var(--radius-md);
+		visibility: hidden;
 		opacity: 0;
-		pointer-events: none;
-		-webkit-pointer-events: none;
+	}
+	main.results > #search-results, main > #search-results.loading {
+		border: 1px solid var(--border-strong);
 	}
 	main > #search-results .result {
 		display: flex;
-		padding: 1rem;
+		align-items: center;
+		padding: var(--space-2) var(--space-3);
 		cursor: pointer;
-	}
-	main > #search-results .result, #search-results .show-more {
 		transition: background-color .1s;
 	}
-	main > #search-results .result:hover, #search-results .show-more:hover {
-		background-color: rgb(0,0,0,.2);
+	main > #search-results .result:not(:last-child) {
+		border-bottom: 1px solid var(--border);
 	}
-	main > #search-results.show-more .result:last-child {
-		padding-bottom: 0;
+	main > #search-results .result:focus-visible {
+		outline-offset: -2px;
+	}
+	main > #search-results .result:hover {
+		background-color: var(--surface-hover);
 	}
 	main > #search-results .result > .label {
 		flex: 1;
@@ -293,44 +279,44 @@
 		white-space: nowrap;
 	}
 	main > #search-results .result > .source {
-		margin-left: .5rem;
-		opacity: .5;
-	}
-
-	#search-results .show-more {
-		padding: 1.25rem;
-		text-align: center;
-		font-weight: bold;
-		font-size: 1em;
-		cursor: pointer;
+		margin-inline-start: var(--space-2);
+		color: var(--text-secondary);
+		font-size: .85em;
 	}
 
 	#search-results.loading {
-		padding: 1rem;
+		padding: var(--space-4);
 	}
 
+	#search-results .label bdi {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 	#search-results .association {
 		display: block;
-		opacity: .5;
-		font-size: .8em;
-		margin-top: .5rem;
+		color: var(--text-secondary);
+		font-family: var(--font-mono);
+		font-size: .75em;
+		margin-top: var(--space-1);
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
-	#search-results a.association {
-		transition: opacity .25s, color .25s;
+	:global([dir='rtl']) #search-results .label bdi,
+	:global([dir='rtl']) #search-results .association {
+		text-align: right;
 	}
 	#search-results a.association:hover {
-		opacity: 1;
-		color: #46b0ff;
+		color: var(--accent);
 	}
 
 	#search-results .image {
-		height: calc(.6rem + 1em + 1em);
-		width: calc(.6rem + 1em + 1em);
-		margin-right: 1rem;
-	}
-	#search-results span.image {
 		display: flex;
+		flex: none;
 		justify-content: center;
 		align-items: center;
+		height: 40px;
+		width: 40px;
+		margin-inline-end: var(--space-3);
 	}
 </style>

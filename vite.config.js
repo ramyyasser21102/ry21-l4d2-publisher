@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import replace from '@rollup/plugin-replace';
-import { svelteSVG } from "rollup-plugin-svelte-svg";
 import fs from 'fs';
 
 const appLanguages = {};
@@ -56,7 +55,6 @@ export default defineConfig(async () => ({
 						production ? 'production' : 'development'
 					),
 				}),
-				svelteSVG(),
 			]
 		},
 	},

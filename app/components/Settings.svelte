@@ -23,9 +23,9 @@
 		invoke('update_settings', { settings: AppSettings });
 	}
 
-	async function validateGmod(before, after) {
+	async function validateGameDir(before, after) {
 		if (after.trim().length > 0) {
-			if (!(await invoke('validate_gmod', { path: after }))) {
+			if (!(await invoke('validate_game_dir', { path: after }))) {
 				return before.trim().length > 0 ? before : null;
 			} else {
 				playSound('success');
@@ -104,7 +104,7 @@
 				<div>{$_('open_count', { values: { count: AppData.open_count } })}</div>
 			</div>
 		{:else if $activeItem === 'paths'}
-			<Setting {afterChange} id="gmod" type="directory" initial={AppData.gmod_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.gmod} beforeChange={validateGmod}>{$_('settings.paths.gmod')}</Setting>
+			<Setting {afterChange} id="game" type="directory" initial={AppData.game_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.game} beforeChange={validateGameDir}>{$_('settings.paths.game')}</Setting>
 			<Setting {afterChange} id="downloads" type="directory" initial={AppData.downloads_dir} value={AppSettings.downloads}>{$_('settings.paths.downloads')}</Setting>
 			<Setting {afterChange} id="user_data" type="directory" initial={AppData.user_data_dir} value={AppSettings.user_data}>{$_('settings.paths.user_data')}</Setting>
 			<Setting {afterChange} id="temp" type="directory" initial={AppData.temp_dir} value={AppSettings.temp}>{$_('settings.paths.temp')}</Setting>
@@ -118,12 +118,13 @@
 	</form>
 </Modal>
 
-<span class="nav-icon" use:tippy={$_('settings.settings')} on:click={toggle}><Gear size="1.5rem" stroke-width="1.5" id="settings"/></span>
+<button type="button" class="nav-icon" aria-label={$_('settings.settings')} use:tippy={$_('settings.settings')} on:click={toggle}><Gear size="1.5rem" stroke-width="1.5" id="settings"/></button>
 
 <style>
 	:global(#settings-sidebar) {
 		width: 200px;
-		background-color: rgb(0, 0, 0, .1);
+		background-color: var(--bg-sidebar);
+		border-inline-end: 1px solid var(--border);
 	}
 	:global(#settings > div) {
 		display: flex;
@@ -135,7 +136,7 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		padding: 1.5rem;
+		padding: var(--space-5);
 	}
 	#open-count {
 		min-height: 100%;
@@ -146,10 +147,9 @@
 		flex: 1;
 	}
 	#open-count > div:last-child {
-		margin-top: 1rem;
+		margin-top: var(--space-4);
 		text-align: center;
 		font-size: .8em;
-		padding-bottom: 1.5rem;
-		margin-bottom: -1.5rem;
+		color: var(--text-muted);
 	}
 </style>

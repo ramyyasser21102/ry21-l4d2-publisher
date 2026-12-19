@@ -15,6 +15,7 @@
 	import * as dialog from '@tauri-apps/plugin-dialog';
 	import { tippyFollow } from '../tippy';
 	import { playSound } from '../sounds';
+	import Modal from '../components/Modal.svelte';
 	import DownloaderJob from '../components/DownloaderJob.svelte';
 	import { Steam } from '../steam';
 	import { writable } from 'svelte/store';
@@ -92,15 +93,15 @@
 						job.path = event.data;
 					} else if (event.stream) {
 
-						const [gmaName, size] = event.data;
+						const [vpkName, size] = event.data;
 
-						if (gmaName) {
-							job.fileName = gmaName;
+						if (vpkName) {
+							job.fileName = vpkName;
 						} else if (srcPath) {
-							Steam.getAddon(srcPath).then(gma => {
-								if (gma?.installed?.title) {
-									if (gma.installed.ws_id && !job.ws_id) job.ws_id = gma.installed.ws_id;
-									job.fileName = gma.installed.title;
+							Steam.getAddon(srcPath).then(vpk => {
+								if (vpk?.installed?.title) {
+									if (vpk.installed.ws_id && !job.ws_id) job.ws_id = vpk.installed.ws_id;
+									job.fileName = vpk.installed.title;
 									extractingJobs = extractingJobs;
 								}
 							});
@@ -198,16 +199,16 @@
 		pushTransaction(JOB_TYPE_DOWNLOAD, [new Transaction(transaction_id)]);
 	});
 
-	function browseGMA() {
+	function browseVPK() {
 		dialog.open({
 			multiple: true,
 			filters: [{
-				name: $_('gma_type_name'),
-				extensions: ['gma']
+				name: $_('vpk_type_name'),
+				extensions: ['vpk']
 			}]
 		}).then(files => {
 			if (files && files.length > 0) {
-				invoke('downloader_extract_gmas', { paths: files });
+				invoke('downloader_extract_vpks', { paths: files });
 			}
 		});
 	}
@@ -221,6 +222,15 @@
 				job.transaction.cancel();
 			}
 		}
+	}
+
+	let jobsToRemove = null;
+	function cancelRemoveAll() {
+		jobsToRemove = null;
+	}
+	function confirmRemoveAll() {
+		removeAll(jobsToRemove);
+		jobsToRemove = null;
 	}
 
 	function openAll() {
@@ -239,11 +249,11 @@
 
 <main class="hide-scroll">
 	<div id="top-controls">
-		<div id="download" class="icon-button" on:click={browseGMA} use:tippyFollow={$_('bulk_extract_gmas')}>
+		<button type="button" class="btn icon-only" aria-label={$_('bulk_extract_vpks')} on:click={browseVPK} use:tippyFollow={$_('bulk_extract_vpks')}>
 			<Folder size="1.2rem"/>
-		</div>
+		</button>
 		<div id="download-input-container">
-			<input type="text" id="download-input" placeholder={$_('download-input')} on:paste={parseInput} on:change={parseInput} on:input={checkEmptyInput} on:focus={showFocusTip} on:blur={hideFocusTip}/>
+			<input type="text" id="download-input" dir="ltr" placeholder={$_('download-input')} on:paste={parseInput} on:change={parseInput} on:input={checkEmptyInput} on:focus={showFocusTip} on:blur={hideFocusTip}/>
 			<LinkChain size="1rem"/>
 		</div>
 	</div>
@@ -257,7 +267,7 @@
 					<img src="/img/dog.gif" class="working"/>
 				{/if}
 			</h2>
-			<div class="table hide-scroll">
+			<div class="table hide-scroll panel">
 				<table class:idle={downloadingJobs.length === 0}>
 					<thead>
 						<tr>
@@ -276,7 +286,7 @@
 										<div><img src="/img/dog_sleep.gif"/></div>
 										<div>{$_('waiting')}</div>
 										<!--<div class="tip">{$_('downloading_tip')}</div>-->
-										<a href="https://steamcommunity.com/app/4000/workshop/" target="_blank"><div class="btn">{$_('open_workshop')}</div></a>
+										<a class="btn" href="https://steamcommunity.com/app/550/workshop/" target="_blank">{$_('open_workshop')}</a>
 									</div>
 								</td>
 							</tr>
@@ -301,7 +311,7 @@
 				</table>
 			</div>
 			<div class="buttons">
-				<div class="btn" on:click={() => removeAll(downloadingJobs)}>{$_('remove_all')}</div>
+				<button type="button" class="btn" disabled={downloadingJobs.length === 0} on:click={() => jobsToRemove = downloadingJobs}>{$_('remove_all')}</button>
 			</div>
 		</div>
 
@@ -313,7 +323,7 @@
 					<img src="/img/dog.gif" class="working"/>
 				{/if}
 			</h2>
-			<div class="table hide-scroll">
+			<div class="table hide-scroll panel">
 				<table class:idle={extractingJobs.length === 0}>
 					<thead>
 						<tr>
@@ -332,7 +342,7 @@
 										<div><img src="/img/dog_sleep.gif"/></div>
 										<div>{$_('waiting')}</div>
 										<!--<div class="tip">{$_('extraction_tip')}</div>-->
-										<div class="btn" on:click={openDestination}>{$_('set_destination')}</div>
+										<button type="button" class="btn" on:click={openDestination}>{$_('set_destination')}</button>
 									</div>
 								</td>
 							</tr>
@@ -357,13 +367,24 @@
 				</table>
 			</div>
 			<div class="buttons">
-				<div class="btn" on:click={() => removeAll(extractingJobs)}>{$_('remove_all')}</div>
-				<div class="btn" on:click={openAll}>{$_('open_all')}</div>
+				<button type="button" class="btn" disabled={extractingJobs.length === 0} on:click={() => jobsToRemove = extractingJobs}>{$_('remove_all')}</button>
+				<button type="button" class="btn" disabled={!extractingJobs.some(job => job.path)} on:click={openAll}>{$_('open_all')}</button>
 			</div>
 		</div>
 	</div>
 
 	<DestinationSelect text={$_('set_destination')} active={destinationModal} callback={setDestination} cancel={cancelDestination} forceCreateFolder={true}/>
+
+	<Modal id="confirm-remove-all" active={jobsToRemove !== null} cancel={cancelRemoveAll} padding="1.5rem">
+		<div class="confirmation">
+			<h2>{$_('remove_all')}</h2>
+			<p>{$_('remove_all_warning')}</p>
+			<div class="buttons">
+				<button type="button" class="btn" on:click={cancelRemoveAll}>{$_('cancel')}</button>
+				<button type="button" class="btn danger" on:click={confirmRemoveAll}>{$_('remove_all')}</button>
+			</div>
+		</div>
+	</Modal>
 </main>
 
 <style>
@@ -371,22 +392,22 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-		padding: 1.5rem;
+		padding: var(--space-5);
 	}
 
 	h2 {
 		display: flex;
 		align-items: center;
-		justify-content: center;
 	}
 	h2 > :global(.icon) {
-		margin-right: .5rem;
+		margin-inline-end: var(--space-2);
+		color: var(--accent);
 	}
 
 	#layout {
 		flex: 1;
 		display: grid;
-		grid-gap: 1.5rem;
+		grid-gap: var(--space-5);
 		height: 100%;
 		min-height: 0;
 	}
@@ -417,202 +438,118 @@
 			grid-row: 1;
 			grid-column: 1;
 		}
-		#layout h2 {
-			text-align: center;
-		}
 	}
 	#layout > div {
 		display: flex;
 		flex-direction: column;
 		height: 100%;
 	}
+	#layout h2 {
+		margin-top: 0;
+		margin-bottom: var(--space-3);
+	}
 	#layout .table {
 		position: relative;
 		flex: 1;
-		background-color: #292929;
-		box-shadow: inset 0 0 6px 2px rgb(0 0 0 / 20%);
-		border: 1px solid #101010;
-		border-radius: .4rem;
 		height: 100%;
 		flex-basis: 0;
 	}
-	#layout .table tr {
-		font-size: .9em;
-		text-align: left;
-		transition: background-color .1s;
-		word-break: break-all;
-		box-shadow: inset 0 0 3px #00000087;
-	}
-	#layout .table tbody tr:not(.idle):nth-child(2n-1) {
-		background-color: rgba(0, 0, 0, .24);
-	}
-	#layout .table tbody tr:not(.idle):nth-child(2n) {
-		background-color: rgb(0, 0, 0, .12);
-	}
 	#layout .table table {
-		width: calc(100% + 0.5px);
+		width: 100%;
 		border-collapse: collapse;
 	}
-	#layout .table table thead tr {
-		background-color: #212121;
+	#layout .table table.idle {
+		height: 100%;
+	}
+	#layout .table thead tr {
+		font-size: .8em;
+		background-color: var(--surface);
+		color: var(--text-secondary);
+		border-bottom: 1px solid var(--border);
 	}
 	#layout .table th {
 		text-align: center;
+		padding: 6px var(--space-2);
 	}
-	#layout .table td, #layout .table th {
-		padding: .5rem;
-	}
-	#layout .table td:last-child, #layout .table th:last-child {
-		padding-right: 1rem;
-	}
-	#layout .table table th.controls {
-		font-size: .9em;
-		opacity: 0;
-	}
-	#layout .table table .speed, #layout .table table .total {
-		text-align: right;
-		width: 10%;
-		min-width: 7rem;
-	}
-	#layout .table table .controls {
+	#layout .table th.controls {
 		width: 1px;
+		padding-inline-end: 0;
 		white-space: nowrap;
-		text-align: center;
 	}
-	#layout .table table .controls {
-		padding: .5rem;
-		padding-right: 0rem;
+	#layout .table th.controls > :global(*) {
+		visibility: hidden;
 	}
-	#layout .table table .controls > :global(*:not(:last-child)) {
-		margin-right: .2rem;
+	#layout .table th.speed, #layout .table th.total {
+		text-align: end;
+		width: 10%;
+		min-width: 5rem;
 	}
-	#layout .table table th.progress {
-		text-align: center;
-		position: relative;
-		z-index: 1;
-		width: 30%;
-	}
-	#layout h2 {
-		margin-top: 0;
-	}
-	#layout .idle {
-		box-shadow: none !important;
+	#layout .table th.progress {
+		width: 22%;
 	}
 	#layout .idle > td {
-		padding: 1.5rem;
+		padding: var(--space-5);
 		max-width: 0;
 	}
 	#layout .idle > td > div {
 		margin: auto;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
 		width: max-content;
 		height: max-content;
 		text-align: center;
 		line-height: 1.6;
-		text-shadow: 0px 1px 0px rgb(0, 0, 0, .6);
+		color: var(--text-secondary);
 		max-width: min(calc(100% - 2rem), 16rem);
 	}
+	#layout .idle .btn {
+		margin-top: var(--space-3);
+	}
 	#layout .working {
-		vertical-align: middle;
-		margin-left: .5rem;
+		margin-inline-start: var(--space-2);
 		width: 2rem;
 	}
 
 	#top-controls {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		grid-template-rows: 1fr;
-		margin-bottom: 1.5rem;
-
-		position: sticky;
-		top: 0;
+		display: flex;
+		gap: var(--space-2);
+		margin-bottom: var(--space-4);
 	}
 	#download-input-container {
 		position: relative;
+		flex: 1;
 	}
 	#download-input-container :global(.icon) {
 		position: absolute;
 		top: calc(50% - .5rem);
-		left: 1rem;
-		opacity: .3;
-		vertical-align: initial !important;
+		inset-inline-start: .8rem;
+		color: var(--text-muted);
 	}
 	#download-input {
-		appearance: none;
-		font: inherit;
-		border-radius: 4px;
-		border: none;
-		background: #313131;
-		box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, .4);
-		width: 100%;
-		padding: 1rem;
-		padding-left: 2.5rem;
-		color: #fff;
-	}
-	#download-input:focus {
-		outline: none;
-		box-shadow: inset 0 0 0px 1.5px #127cff;
-	}
-	:global(#download-input.error) {
-		box-shadow: inset 0 0 0px 1.5px var(--error-dark) !important;
-		color: var(--error) !important;
+		padding-inline: 2.5rem;
 	}
 	:global(#download-input.error + .icon) {
-		opacity: 1 !important;
-		color: var(--error) !important;
+		color: var(--status-danger-text) !important;
 	}
 	#download-input:focus + :global(.icon) {
-		opacity: 1;
-	}
-	#download {
-		margin-right: .75rem;
-	}
-
-	#layout .btn {
-		display: inline-block;
-		padding: .5rem;
-		background-color: #212121;
-		padding-left: 1rem;
-		padding-right: 1rem;
-		box-shadow: inset 0 0 3px #0000002e;
-		border-radius: .3rem;
-		margin-top: 1rem;
-		border: 1px solid #1a1a1a;
-		cursor: pointer;
-		text-align: center;
-	}
-	#layout .btn:active {
-		background-color: #1b1b1b;
-	}
-
-	#layout table.idle {
-		height: calc(100% + 0.5px);
-	}
-	#layout table td {
-		word-break: break-word;
-	}
-
-	table .tip {
-		margin-top: .5rem;
+		color: var(--text);
 	}
 
 	.buttons {
 		display: flex;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
 	}
 	.buttons .btn {
 		flex: 1;
-		flex-basis: 0;
-		background-color: #292929 !important;
-		font-size: .9em;
-		padding: .7rem !important;
 	}
-	.buttons .btn:active {
-		background-color: #212121 !important;
+
+	.confirmation {
+		width: 22rem;
+		max-width: 100%;
 	}
-	.buttons .btn:not(:last-child) {
-		margin-right: 1rem;
+	.confirmation h2 {
+		margin: 0;
+	}
+	.confirmation p {
+		line-height: 1.5;
 	}
 </style>

@@ -1,6 +1,7 @@
 <script>
 	import Addon from "./Addon.svelte";
 	import { _ } from "svelte-i18n";
+	import { formatNumber, translateError } from "../i18n";
 	import Dead from "./Dead.svelte";
 	import Loading from "./Loading.svelte";
 
@@ -33,7 +34,8 @@
 			}
 			total = fetchedTotal;
 
-		}, () => loading = false);
+		});
+		promise.catch(() => loading = false);
 
 		if (!firstPage || getPage) firstPage = promise;
 	}
@@ -58,7 +60,7 @@
 <main class="hide-scroll" on:scroll={infiniScroll} bind:this={scroller}>
 	{#if addons.length !== 0 && total !== 0 && addons.length !== total}
 		<h2 id="amount">
-			<span>{$_('showing_num_addons', { values: { num: addons.length.toLocaleString(), total: total.toLocaleString() }})}</span>
+			<span>{$_('showing_num_addons', { values: { num: formatNumber(addons.length), total: formatNumber(total) }})}</span>
 		</h2>
 	{/if}
 
@@ -72,7 +74,7 @@
 				<Loading size="2rem"/>
 			{:catch reason}
 				<Dead size="2rem"/>
-				<div id="error">{JSON.stringify(reason)}</div>
+				<div id="error">{translateError(String(reason))}</div>
 			{/await}
 		</div>
 	{:else}
@@ -91,14 +93,14 @@
 			{/if}
 		{:catch reason}
 			<Dead size="2rem"/>
-			<div id="error">{JSON.stringify(reason)}</div>
+			<div id="error">{translateError(String(reason))}</div>
 		{/await}
 	{/if}
 
 	{#if getPage && pageCount > 1}
 		<div id="pages">
 			{#each { length: pageCount } as _page, i}
-				<button class:active={i + 1 === currentPage} disabled={loading} on:click={() => goToPage(i + 1)}>{i + 1}</button>
+				<button type="button" class="btn" class:primary={i + 1 === currentPage} aria-current={i + 1 === currentPage ? 'page' : undefined} disabled={loading} on:click={() => goToPage(i + 1)}>{i + 1}</button>
 			{/each}
 		</div>
 	{/if}
@@ -109,61 +111,45 @@
 		flex: 1;
 		overflow: auto;
 		position: relative;
-		padding: 1.5rem;
+		padding: var(--space-5);
 		height: 100%;
 	}
 	main > h2 {
 		margin-top: 0;
+		margin-bottom: var(--space-4);
 	}
 	main #grid {
 		position: relative;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 		grid-auto-flow: dense;
-		align-items: center;
-		grid-gap: 1rem;
+		grid-gap: var(--space-3);
 	}
 	main > :global(svg) {
 		position: absolute;
 		top: 1.5rem !important;
 		bottom: auto !important;
-	}
-	main > :global(.loading) {
-		opacity: .2;
+		color: var(--text-muted);
 	}
 	#pages {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: .5rem;
-		margin-top: 1.5rem;
+		gap: var(--space-2);
+		margin-top: var(--space-5);
 	}
 	#pages button {
-		cursor: pointer;
-		min-width: 2.5rem;
-		padding: .5rem;
-		border: none;
-		border-radius: 4px;
-		color: inherit;
-		background: #313131;
-		box-shadow: 0px 0px 2px 0px rgb(0 0 0 / 40%);
-	}
-	#pages button.active {
-		background: #006cc7;
-	}
-	#pages button:disabled {
-		cursor: default;
-		opacity: .5;
+		min-width: 34px;
+		padding: var(--space-1) var(--space-2);
 	}
 	#error {
 		position: absolute;
 		margin: auto;
 		top: 4.5rem;
 		text-align: center;
-		padding: 1.5rem;
+		padding: 0 var(--space-5);
 		left: 0;
 		right: 0;
-		padding-top: 0;
-		padding-bottom: 0;
+		color: var(--text-secondary);
 	}
 </style>

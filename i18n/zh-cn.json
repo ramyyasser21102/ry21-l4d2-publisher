@@ -3,9 +3,8 @@
 
 	"my_workshop": "我的创意工坊物品",
 	"loading": "载入中...",
-	"gmod_dir": {
-		"name": "Garry's Mod 目录",
-		"fail": "您所指定的 Garry's Mod 目录不是有效路径。\n请确认您所选择的目录包含 bin/ 文件夹，其中包含 gmad 和 gmpublish。"
+	"game_dir": {
+		"name": "Left 4 Dead 2 目录"
 	},
 	"greetings": {
 		"morning": "早安，{name}！",
@@ -16,13 +15,11 @@
 		"evening.anon": "晚上好！"
 	},
 	"game": "游戏",
-	"filesystem": "文件系统",
-	"github_star": "在 GitHub 上添加星标",
 	"search": "搜索...",
 	"showing_num_addons": "显示了 {num} 个物品，共 {total} 个物品",
 	"extract_where_to": "解压到哪里？",
 	"extract_overwrite_warning": "已存在的文件将会被覆写。",
-	"extract_open_tip": "GMA 将会解压至临时文件夹并自动前往所在位置。",
+	"extract_open_tip": "VPK 将会解压至临时文件夹并自动前往所在位置。",
 	"browse": "浏览...",
 	"addons_folder": "模组文件夹",
 	"downloads_folder": "下载文件夹",
@@ -53,7 +50,6 @@
 		"vcd": "Valve 场景演出数据",
 		"fgd": "地图编辑器数据",
 		"pcf": "粒子特效文件",
-		"lua": "Lua 代码",
 		"mdl": "模型",
 		"vtx": "模型 LOD 数据",
 		"phy": "模型物理数据",
@@ -80,7 +76,7 @@
 	"downloading": "正在下载",
 	"log": "日志",
 	"waiting": "等待中",
-	"extraction_tip": "您可以将GMA文件拖拽至这里来解压它们.",
+	"extraction_tip": "您可以将VPK文件拖拽至这里来解压它们.",
 	"set_destination": "设置解压位置",
 
 	"addon": "模组",
@@ -88,24 +84,15 @@
 	"total_filesize": "总大小",
 	"progress": "进度",
 
-	"LOG_DOWNLOAD_STARTED": "开始下载 {addon}",
-	"LOG_DOWNLOAD_FINISHED": "{addon} 下载完成，用时 {time}",
-	"LOG_DOWNLOAD_FAILED": "{addon} 下载失败（\"{reason}\"）",
 
-	"LOG_EXTRACT_STARTED": "开始解压 {addon}",
-	"LOG_EXTRACT_FAILED": "{addon} 解压失败（\"{reason}\"）",
-	"LOG_EXTRACT_FINISHED": "{addon} 解压完成，用时 {time}",
 
 	"FS_ANALYZER_RENDERING": "正在渲染...",
 	"FS_ANALYZER_SERIALIZING": "序列化...",
-	"FS_ANALYZER_STEAM": "下载 Steam 数据...",
 	"FS_ANALYZER_COMPUTING": "计算中...",
 	"FS_ANALYZER_TAGGIFYING": "分类中...",
 	"FS_ANALYZER_DISCOVERING": "探索中...",
 
 	"time_just_now": "刚刚",
-	"click_to_open": "点击打开！",
-	"content_generator": "模组生成器",
 	"installed_addons": "已安装的模组",
 
 	"steam_disconnected": "已从 Steam 服务器断开",
@@ -120,7 +107,7 @@
 		"paths": {
 			"paths": "路径设置",
 			"user_data": "用户数据路径",
-			"gmod": "Garry's Mod 安装路径",
+			"game": "Left 4 Dead 2 安装路径",
 			"temp": "临时路径",
 			"downloads": "下载路径"
 		},
@@ -132,17 +119,14 @@
 
 		"resets": {
 			"resets": "重置",
-			"settings": "重置设置",
-			"clear_temp": "清理临时文件",
-			"clear_user_data": "清理用户数据"
+			"settings": "重置设置"
 		},
 
 		"extract_overwrite_mode": {
 			"extract_overwrite_mode": "覆写行为",
 			"recycle": "移动到回收站",
 			"delete": "删除",
-			"overwrite": "覆写",
-			"tooltip": "解压 GMA 时, 在目录已经存在时 gmpublisher 应该怎么做 (GMA 文件之前已经被解压过)？"
+			"overwrite": "覆写"
 		},
 
 		"accessibility": {
@@ -153,74 +137,40 @@
 		}
 	},
 
-	"gma_type_name": "已打包的 Garry's Mod 模组文件",
+	"vpk_type_name": "已打包的 Left 4 Dead 2 模组文件",
 	"downloading_tip": "您可以拖动 Steam 创意工坊链接到这里来下载并解压它们。",
 	"open_workshop": "打开创意工坊",
-	"bulk_extract_gmas": "手动选择 GMA 文件",
+	"bulk_extract_vpks": "手动选择 VPK 文件",
 	"error": "错误",
 	"queued": "等待",
 	"remove_all": "移除所有",
+	"remove_all_warning": "这将清空列表并取消所有未完成的任务。",
 	"open_all": "打开所有",
 
 	"ERR_UNKNOWN": "未知错误",
 	"ERR_NO_ADDONS_FOUND": "未找到模组文件",
 	"ERR_STEAM_ERROR": "Steam 错误：{data}",
-	"ERR_WHITELIST": "文件结构未通过文件类型/位置白名单. 如果这是预料以外的, 您的模组文件结构可能不符合要求。\n\n如果您想要从您的 GMA 里过滤这些文件类型, 把它们添加到忽略文件列表内。\n\n{data}",
 	"ERR_IO_ERROR": "I/O 错误",
 	"ERR_PATH_IO_ERROR": "I/O 错误（{data}）",
-	"ERR_GMA_FORMAT_ERROR": "损坏的 GMA 文件",
-	"ERR_GMA_INVALID_HEADER": "无效的 GMA 文件",
-	"ERR_GMA_ENTRY_NOT_FOUND": "GMA 文件入口未找到",
+	"ERR_VPK_FORMAT_ERROR": "损坏的 VPK 文件",
+	"ERR_VPK_INVALID_HEADER": "无效的 VPK 文件",
+	"ERR_VPK_ENTRY_NOT_FOUND": "VPK 文件入口未找到",
 	"ERR_DOWNLOAD_MISSING": "已下载，但是文件未找到",
 	"ERR_ICON_TOO_LARGE": "图标大小过大（> 1 MB）",
 	"ERR_ICON_TOO_SMALL": "图标大小过小（< 16 B）",
 	"ERR_ICON_INVALID_FORMAT": "图标文件必须是 JPG，PNG 或 GIF",
-	"ERR_LZMA": "LZMA 压缩错误",
 	"ERR_DOWNLOAD_FAILED": "下载失败",
 	"ERR_ITEM_NOT_FOUND": "物品未找到",
-	"ERR_ITEM_INACCESSIBLE": "物品不可访问",
-	"ERR_INVALID_CONTENT_PATH": "内容路径未找到, 可能为非文件夹或 gmpublisher 没有权限来访问",
-	"ERR_MULTIPLE_GMAS": "在该内容路径里发现了多个 GMA 文件",
 	"ERR_IMAGE_ERROR": "图像错误：{data}",
-	"ERR_DUPLICATE_ENTRIES": "在此内容路径内发现了重复的条目（{data}）。所有路径都必须是独一无二并且全小写。",
-	"ERR_NO_ENTRIES": "此内容路径中没有任何条目。",
-	"ERR_WORKSHOP_LEGAL_AGREEMENT": "未接受创意工坊条例",
 
 	"icon_instructions": "可接受的格式：JPG，PNG，GIF\n最大文件大小：1 MB\n推荐分辨率：512x512",
 	"addon_title": "标题...",
 	"addon_path": "模组路径...",
 	"icon_file_pick": "创意工坊图标",
 	"remove_icon": "移除图标",
-	"update_addon_title_via_steam": "上传成功后，您可在其创意工坊页面更改插件标题。",
 
-	"addon_types": {
-		"ServerContent": "服务器内容",
-		"gamemode": "游戏模式",
-		"map": "地图",
-		"weapon": "武器",
-		"vehicle": "载具",
-		"npc": "NPC",
-		"tool": "工具",
-		"effects": "特效",
-		"model": "模型",
-		"entity": "实体"
-	},
 
-	"tag_1": "标签 1",
-	"tag_2": "标签 2",
-	"tag_3": "标签 3",
 
-	"addon_tags": {
-		"fun": "快乐",
-		"roleplay": "角色扮演",
-		"scenic": "风景",
-		"movie": "影视",
-		"realism": "写实",
-		"cartoon": "卡通",
-		"water": "水",
-		"comic": "漫画",
-		"build": "建筑"
-	},
 
 	"publish_exclamation": "发布！",
 	"update_exclamation": "更新！",
@@ -232,29 +182,16 @@
 	"file_browser_select": "将文件拖拽至此或浏览",
 	"no_files_found": "未找到任何文件",
 	"upscale_addon_icon": "缩放至 512x512",
-	"changelog": "更新日志",
-	"update_warning": "您正准备推送升级至物品 {title}（{id}）",
 
 	"PUBLISH_PACKING": "正在打包 {pct}% ({data} / {dataTotal})",
 	"PUBLISH_STARTING": "开始发布",
-	"PUBLISH_PREPARING_CONFIG": "准备配置文件...",
-	"PUBLISH_PREPARING_CONTENT": "正在准备内容...",
 	"PUBLISH_UPLOADING_CONTENT": "正在上传内容...",
-	"PUBLISH_UPLOADING_PREVIEW_FILE": "上传预览图...",
 	"PUBLISH_COMMITTING_CHANGES": "正在应用更改...",
 	"PUBLISH_PROCESSING_ICON": "正在处理图标...",
 
-	"subscriptions": "已订阅的物品",
 	"unsubscribe": "取消订阅",
-	"unsubscribe_all": "取消所有订阅",
-	"unsubscribe_all_warning": "警告：该操作将会取消您在创意工坊上的所有订阅。",
-	"update_available": "有新版本可用！\n{version}",
 	"workshop_page": "创意工坊页面",
 	"steam_workshop": "Steam 创意工坊",
-	"open_count": "您已经打开了 gmpublisher {count} 次！恭喜！",
-	"enjoying_gmpublisher": "喜欢 gmpublisher 吗？",
-	"github_star_plz_i_need_a_job_maybe": "如果您有 GitHub 账户的话, 并且我的软件给您提供很大帮助的话, 考虑一下给 %GitHub repository% 点个星标吧 :D",
-	"vscode_glua_enhanced": "如果您是开发者的话, 您或许对我的 %VSCode GLua Enhanced% 扩展感兴趣。",
 
 	"copy_link": "复制链接",
 	"open_image": "打开图像",
@@ -263,7 +200,6 @@
 	"sent_to_downloader": "添加至下载列表",
 
 	"locating": "正在定位",
-	"decompressing": "正在解压 {progress}",
 	"reading_metadata": "读取元数据...",
 
 	"publish_icon": "更新图标（不会更新模组）",

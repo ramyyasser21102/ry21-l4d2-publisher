@@ -35,8 +35,8 @@ pub use game_addons::GameAddons;
 pub mod addon_size_analyzer;
 pub use addon_size_analyzer::AddonSizeAnalyzer;
 
-pub mod gma;
-pub use gma::{GMAError, GMAFile, GMAMetadata};
+pub mod vpk;
+pub use vpk::{VPKError, VPKFile, VPKMetadata};
 
 pub mod steam;
 pub use steam::workshop::WorkshopItem;
@@ -44,7 +44,6 @@ pub use steam::workshop::WorkshopItem;
 pub mod octopus;
 pub use octopus::*;
 
-pub mod content_generator;
 pub mod search;
 pub mod webview;
 
@@ -83,16 +82,18 @@ fn main() {
 
 	rayon::ThreadPoolBuilder::new().num_threads(*crate::NUM_THREADS).build_global().unwrap();
 
-	if cli::stdin() {
-		return;
+	if std::env::args().nth(1).as_deref() == Some(steam::publishing::UPLOAD_PROCESS_ARGUMENT) {
+		return steam::publishing::run_upload_process();
 	}
 
-	println!("gmpublisher v{}", env!("CARGO_PKG_VERSION"));
+	if let Some(exit_code) = cli::run() {
+		std::process::exit(exit_code);
+	}
+
+	println!("L4D2 Publisher v{}", env!("CARGO_PKG_VERSION"));
 
 	#[cfg(debug_assertions)]
 	deadlock_watchdog();
-
-	//ignore! { app_data::write_tauri_settings() };
 
 	globals::init_globals();
 
@@ -102,9 +103,9 @@ fn main() {
 		.setup(|app| {
 			let settings = APP_DATA.settings.read();
 
-			let window = app.get_webview_window("gmpublisher").unwrap();
+			let window = app.get_webview_window("main").unwrap();
 
-			window.set_title(&format!("gmpublisher v{}", env!("CARGO_PKG_VERSION"))).ok();
+			window.set_title(&format!("L4D2 Publisher v{}", env!("CARGO_PKG_VERSION"))).ok();
 
 			window
 				.set_size(tauri::Size::Logical(tauri::LogicalSize {

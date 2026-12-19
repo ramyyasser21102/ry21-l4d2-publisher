@@ -29,11 +29,15 @@
 
 		if (afterChange) afterChange.call(checkbox);
 	}
+
+	function toggleWithKeyboard(e) {
+		if (e.key === ' ' || e.key === 'Enter') toggle(e);
+	}
 </script>
 
 <span class="switch-container">
-	<label for={id}><slot></slot></label>
-	<div class="switch" on:click={toggle} class:checked={checked}>
+	<label for={id} id="{id}-label"><slot></slot></label>
+	<div class="switch" role="switch" tabindex="0" aria-checked={checked} aria-labelledby="{id}-label" on:click={toggle} on:keydown={toggleWithKeyboard} class:checked={checked}>
 		<input type="checkbox" id={id} name={id} checked={value ? true : null} bind:this={checkbox}/>
 		<div class="circle"></div>
 	</div>
@@ -42,10 +46,11 @@
 <style>
 	.switch-container {
 		display: inline-flex;
+		align-items: center;
 		cursor: pointer;
 	}
 	.switch-container > label {
-		margin-right: .4rem;
+		margin-inline-end: var(--space-3);
 		cursor: pointer;
 	}
 
@@ -55,38 +60,33 @@
 		width: 0;
 		height: 0;
 		pointer-events: none;
-		-webkit-pointer-events: none;
 	}
 	.switch {
 		position: relative;
-		width: 2.5rem;
-		height: 1.1rem;
-		border-radius: 1rem;
-		transition: background-color .25s;
+		width: 36px;
+		height: 20px;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		background-color: var(--surface);
+		transition: background-color .1s;
 		display: inline-flex;
-		box-shadow: inset 0 0 3px 0px rgb(0 0 0 / 50%);
 	}
 	.switch > .circle {
 		position: absolute;
-		top: 0;
-		left: 0;
-		border-radius: 100%;
-		width: .9rem;
-		height: .9rem;
-		margin: .1rem;
-		background-color: #fff;
-		transition: left .25s;
+		top: 2px;
+		inset-inline-start: 2px;
+		width: 14px;
+		height: 14px;
+		border-radius: var(--radius-sm);
+		background-color: var(--text-muted);
+		transition: inset-inline-start .1s;
 	}
 	.switch.checked {
-		background-color: #009aff;
-	}
-	.switch:not(.checked) {
-		background-color: #949494;
+		background-color: var(--accent);
+		border-color: var(--accent);
 	}
 	.switch.checked > .circle {
-		left: calc(100% - .9rem - .2rem);
-	}
-	.switch:not(.checked) > .circle {
-		left: 0;
+		inset-inline-start: 18px;
+		background-color: var(--accent-foreground);
 	}
 </style>

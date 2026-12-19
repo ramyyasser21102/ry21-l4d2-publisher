@@ -1,8 +1,10 @@
 <script>
+	import { clickOnEnter } from '../keyboard';
+
 	export let click = null;
 </script>
 
-<main on:click={click}>
+<main role="menuitem" tabindex="-1" on:keydown={clickOnEnter} on:click={click}>
 	<slot name="icon"></slot>
 	<slot name="label"></slot>
 </main>
@@ -11,15 +13,17 @@
 	main {
 		display: flex;
 		align-items: center;
-		padding: .7rem;
+		padding: var(--space-2) var(--space-3);
 		cursor: pointer;
-		background-color: rgba(255,255,255,0);
 		transition: background-color .1s;
 	}
 	main > :global(*:not(:last-child)) {
-		margin-right: .5rem;
+		margin-inline-end: var(--space-2);
 	}
-	main:hover {
-		background-color: rgba(255,255,255,.1);
+	main:focus-visible {
+		outline-offset: -2px;
+	}
+	main:hover, main:focus {
+		background-color: var(--surface-hover);
 	}
 </style>

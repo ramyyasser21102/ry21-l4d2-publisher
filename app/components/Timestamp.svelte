@@ -1,34 +1,33 @@
 <script>
 	import { DateTime } from "luxon";
 	import { onDestroy } from "svelte";
-	import { _ } from "svelte-i18n";
+	import { _, locale } from "svelte-i18n";
+	import { formattingLocale } from "../locale.js";
 	import { tippyFollow } from "../tippy.js";
 
 	export let unix;
 	export let absolute = false;
 	export let elapsed = false;
 
-	const date = DateTime.fromSeconds(unix);
+	$: date = DateTime.fromSeconds(unix, { locale: formattingLocale($locale) });
 
 	let interval;
 	onDestroy(() => window.clearInterval(interval));
 
-	let timestampStr = absolute ? date.toLocaleString(DateTime.DATETIME_FULL) : '';
-	if (!absolute) {
-		function updateTimestamp() {
-			if (DateTime.now() - date < 1000) {
-				if (elapsed) {
-					timestampStr = elapsed + 'ms';
-				} else {
-					timestampStr = $_('time_just_now');
-				}
-			} else {
-				timestampStr = date.toRelative();
-			}
+	let timestampStr = '';
+	function updateTimestamp(date) {
+		if (absolute) {
+			timestampStr = date.toLocaleString(DateTime.DATETIME_FULL);
+		} else if (DateTime.now() - date < 1000) {
+			timestampStr = elapsed ? elapsed + 'ms' : $_('time_just_now');
+		} else {
+			timestampStr = date.toRelative();
 		}
-		updateTimestamp();
+	}
+	$: updateTimestamp(date);
 
-		interval = window.setInterval(updateTimestamp, unix < 60 ? 5000 : 59000);
+	if (!absolute) {
+		interval = window.setInterval(() => updateTimestamp(date), unix < 60 ? 5000 : 59000);
 	}
 </script>
 
