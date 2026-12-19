@@ -1,4 +1,5 @@
 {
+	"based_on": "Basado en gmpublisher de William Venner",
 	"LANGUAGE_NAME": "Español",
 
 	"my_workshop": "Mi Workshop",
@@ -103,39 +104,40 @@
 	"publish_new": "Publicar Nuevo...",
 
 	"settings": {
-		"saved": "¡Guardado!",
 		"settings": "Ajustes",
-
-		"paths": {
-			"paths": "Rutas",
-			"user_data": "Ruta de datos del usuario",
-			"game": "Ruta de instalación de Left 4 Dead 2",
-			"temp": "Ruta temporal",
-			"downloads": "Ruta de descargas"
-		},
-
 		"general": {
 			"general": "General",
+			"language": "Idioma",
+			"automatic": "Automático",
 			"sounds": "Sonidos"
 		},
-
-		"resets": {
-			"resets": "Reinicia",
-			"settings": "Reiniciar ajustes"
+		"paths": {
+			"paths": "Carpetas",
+			"game": "Carpeta de Left 4 Dead 2",
+			"downloads": "Carpeta de descargas",
+			"extract_destination": "Carpeta de addons extraídos",
+			"advanced": "Avanzado",
+			"user_data": "Carpeta de datos de la aplicación",
+			"user_data_hint": "Donde la aplicación guarda sus propios datos.",
+			"temp": "Carpeta de archivos temporales",
+			"temp_hint": "Se usa al subir y previsualizar addons."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Comportamiento al sobrescribir",
-			"recycle": "Reciclar",
-			"delete": "Eliminar",
-			"overwrite": "Sobrescribir"
+			"extract_overwrite_mode": "Si un addon ya se había extraído",
+			"overwrite": "Sobrescribir los archivos",
+			"recycle": "Mover la carpeta antigua a la papelera",
+			"delete": "Eliminar la carpeta antigua"
 		},
-
 		"accessibility": {
 			"accessibility": "Accesibilidad",
-			"color_error": "Color de Error",
-			"color_success": "Color de Éxito",
-			"color_neutral": "Color Neutral"
+			"color_blind": "Modo para daltónicos",
+			"color_blind_hint": "Azul significa terminado, amarillo en curso y naranja fallido.",
+			"reduce_motion": "Reducir movimiento",
+			"reduce_motion_hint": "Detiene los iconos en movimiento y las animaciones. El ajuste de Windows siempre se respeta."
+		},
+		"about": {
+			"about": "Acerca de",
+			"project": "Página del proyecto en GitHub"
 		}
 	},
 

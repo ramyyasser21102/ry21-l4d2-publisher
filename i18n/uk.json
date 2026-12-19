@@ -1,4 +1,5 @@
 {
+	"based_on": "На основі gmpublisher від William Venner",
 	"LANGUAGE_NAME": "Українська",
 
 	"my_workshop": "Моя майстерня",
@@ -103,39 +104,40 @@
 	"publish_new": "Опублікувати новий...",
 
 	"settings": {
-		"saved": "Збережено!",
 		"settings": "Налаштування",
-
-		"paths": {
-			"paths": "Шляхи",
-			"user_data": "Шлях До Даних Користувача",
-			"game": "Шлях Жо Left 4 Dead 2",
-			"temp": "Шлях До Temp]",
-			"downloads": "Шлях до Завантажень"
-		},
-
 		"general": {
-			"general": "Головне",
+			"general": "Загальне",
+			"language": "Мова",
+			"automatic": "Автоматично",
 			"sounds": "Звуки"
 		},
-
-		"resets": {
-			"resets": "Скидання",
-			"settings": "Скинути Налаштування"
+		"paths": {
+			"paths": "Теки",
+			"game": "Тека Left 4 Dead 2",
+			"downloads": "Тека завантажень",
+			"extract_destination": "Тека розпакованих аддонів",
+			"advanced": "Додатково",
+			"user_data": "Тека даних програми",
+			"user_data_hint": "Тут програма зберігає власні дані.",
+			"temp": "Тека тимчасових файлів",
+			"temp_hint": "Використовується під час вивантаження та перегляду аддонів."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Поведінка Перезапису",
-			"recycle": "Переробити",
-			"delete": "Видалити",
-			"overwrite": "Перезаписати"
+			"extract_overwrite_mode": "Якщо аддон уже розпаковано",
+			"overwrite": "Перезаписати файли",
+			"recycle": "Перемістити стару теку до кошика",
+			"delete": "Видалити стару теку"
 		},
-
 		"accessibility": {
 			"accessibility": "Доступність",
-			"color_error": "Колір Помилки",
-			"color_success": "Колір Успіху",
-			"color_neutral": "Нейтральний Колір"
+			"color_blind": "Режим для людей із дальтонізмом",
+			"color_blind_hint": "Синій означає готово, жовтий — виконується, помаранчевий — помилка.",
+			"reduce_motion": "Зменшити рух",
+			"reduce_motion_hint": "Зупиняє рухомі значки та анімацію. Налаштування Windows враховується завжди."
+		},
+		"about": {
+			"about": "Про програму",
+			"project": "Сторінка проєкту на GitHub"
 		}
 	},
 

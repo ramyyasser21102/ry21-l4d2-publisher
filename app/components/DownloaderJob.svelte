@@ -1,5 +1,5 @@
 <script>
-	import { Cross, LinkChain } from "akar-icons-svelte";
+	import { CircleAlert, Cross, LinkChain } from "akar-icons-svelte";
 	import Dead from "./Dead.svelte";
 	import { _ } from 'svelte-i18n';
 	import { Steam } from '../steam';
@@ -86,7 +86,7 @@
 	{:else if job.transaction.error}
 		<td class="progress filled" use:tippyFollow={$_(job.transaction.error[0], { values: { error: job.transaction.error[1] ? job.transaction.error[1] : undefined }})}>
 			<div class="progress error" style="width: calc(100% - .6rem)"></div>
-			<div class="pct">{$_('error')}</div>
+			<div class="pct"><CircleAlert size="1rem"/> {$_('error')}</div>
 		</td>
 	{:else}
 		<td class="progress">
@@ -123,7 +123,8 @@
 		font-weight: 600;
 	}
 	td.progress:not(.filled) .pct {
-		text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg);
+		-webkit-text-stroke: 4px var(--bg);
+		paint-order: stroke fill;
 	}
 	div.progress {
 		position: absolute;
@@ -133,7 +134,7 @@
 		inset-inline-start: 0;
 		z-index: -1;
 		border-radius: var(--radius-sm);
-		background-color: var(--success);
+		background-color: var(--neutral);
 	}
 	div.progress.error {
 		background-color: var(--error);
@@ -157,8 +158,8 @@
 		display: block;
 		width: 100%;
 		border-radius: var(--radius-sm);
-		background-color: var(--neutral);
-		color: var(--neutral-foreground);
+		background-color: var(--success);
+		color: var(--success-foreground);
 	}
 	.speed, .total {
 		text-align: end;

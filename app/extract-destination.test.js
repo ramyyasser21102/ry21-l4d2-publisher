@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { extractDestination } from './extract-destination.js';
+import { destinationFolder, extractDestination } from './extract-destination.js';
 
 test('a picked folder gets a subfolder when the box is checked', () => {
 	assert.deepEqual(extractDestination('browse', 'C:\\mods', true), { NamedDirectory: 'C:\\mods' });
@@ -16,4 +16,14 @@ test('known folders do not depend on the box', () => {
 		assert.equal(extractDestination('addons', 'C:\\addons', createFolder), 'Addons');
 		assert.equal(extractDestination('downloads', 'C:\\downloads', createFolder), 'Downloads');
 	}
+});
+
+test('a saved destination is shown as a folder', () => {
+	const folders = { temp_dir: 'C:\\temp', game_dir: 'C:\\game', downloads_dir: 'C:\\downloads' };
+	assert.equal(destinationFolder({ NamedDirectory: 'C:\\mods' }, folders, '\\'), 'C:\\mods');
+	assert.equal(destinationFolder({ Directory: 'C:\\mods' }, folders, '\\'), 'C:\\mods');
+	assert.equal(destinationFolder('Temp', folders, '\\'), 'C:\\temp');
+	assert.equal(destinationFolder('Downloads', folders, '\\'), 'C:\\downloads');
+	assert.equal(destinationFolder('Addons', folders, '\\'), 'C:\\game\\left4dead2\\addons');
+	assert.equal(destinationFolder('Addons', { ...folders, game_dir: null }, '\\'), '');
 });

@@ -1,4 +1,5 @@
 {
+	"based_on": "На основе gmpublisher от William Venner",
 	"LANGUAGE_NAME": "Русский",
 
 	"reset_settings": "Сбросить настройки",
@@ -103,39 +104,40 @@
 	"publish_new": "Опубликовать новое...",
 
 	"settings": {
-		"saved": "Сохранено!",
 		"settings": "Настройки",
-
-		"paths": {
-			"paths": "Пути",
-			"user_data": "Путь к данным пользователя",
-			"game": "Путь установки Left 4 Dead 2",
-			"temp": "Путь к временным файлам",
-			"downloads": "Путь загрузки"
-		},
-
 		"general": {
 			"general": "Общее",
+			"language": "Язык",
+			"automatic": "Автоматически",
 			"sounds": "Звуки"
 		},
-
-		"resets": {
-			"resets": "Сброс",
-			"settings": "Сброс настроек"
+		"paths": {
+			"paths": "Папки",
+			"game": "Папка Left 4 Dead 2",
+			"downloads": "Папка загрузок",
+			"extract_destination": "Папка извлечённых дополнений",
+			"advanced": "Дополнительно",
+			"user_data": "Папка данных приложения",
+			"user_data_hint": "Здесь приложение хранит свои данные.",
+			"temp": "Папка временных файлов",
+			"temp_hint": "Используется при загрузке и просмотре дополнений."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Поведение при замене",
-			"recycle": "Поместить в корзину",
-			"delete": "Удалить",
-			"overwrite": "Заменить"
+			"extract_overwrite_mode": "Если дополнение уже извлекалось",
+			"overwrite": "Перезаписать файлы",
+			"recycle": "Переместить старую папку в корзину",
+			"delete": "Удалить старую папку"
 		},
-
 		"accessibility": {
-			"accessibility": "Доступность",
-			"color_error": "Цвет ошибки",
-			"color_success": "Цвет успешного результата",
-			"color_neutral": "Нейтральный цвет"
+			"accessibility": "Специальные возможности",
+			"color_blind": "Режим для дальтоников",
+			"color_blind_hint": "Синий означает готово, жёлтый — в процессе, оранжевый — ошибка.",
+			"reduce_motion": "Уменьшить движение",
+			"reduce_motion_hint": "Останавливает движущиеся значки и анимацию. Настройка Windows учитывается всегда."
+		},
+		"about": {
+			"about": "О программе",
+			"project": "Страница проекта на GitHub"
 		}
 	},
 

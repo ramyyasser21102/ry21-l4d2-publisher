@@ -1,7 +1,44 @@
 {
+	"based_on": "Basiert auf gmpublisher von William Venner",
 	"LANGUAGE_NAME": "Deutsch",
 
-	"settings": "Einstellungen",
+	"settings": {
+		"settings": "Einstellungen",
+		"general": {
+			"general": "Allgemein",
+			"language": "Sprache",
+			"automatic": "Automatisch",
+			"sounds": "Töne"
+		},
+		"paths": {
+			"paths": "Ordner",
+			"game": "Left 4 Dead 2-Ordner",
+			"downloads": "Download-Ordner",
+			"extract_destination": "Ordner für extrahierte Addons",
+			"advanced": "Erweitert",
+			"user_data": "App-Datenordner",
+			"user_data_hint": "Hier speichert die App ihre eigenen Daten.",
+			"temp": "Ordner für temporäre Dateien",
+			"temp_hint": "Wird beim Hochladen und bei der Vorschau von Addons verwendet."
+		},
+		"extract_overwrite_mode": {
+			"extract_overwrite_mode": "Wenn ein Addon bereits extrahiert wurde",
+			"overwrite": "Dateien überschreiben",
+			"recycle": "Alten Ordner in den Papierkorb verschieben",
+			"delete": "Alten Ordner löschen"
+		},
+		"accessibility": {
+			"accessibility": "Barrierefreiheit",
+			"color_blind": "Modus für Farbenblinde",
+			"color_blind_hint": "Blau bedeutet fertig, Gelb in Arbeit und Orange fehlgeschlagen.",
+			"reduce_motion": "Bewegung reduzieren",
+			"reduce_motion_hint": "Stoppt bewegte Symbole und Animationen. Die Windows-Einstellung wird immer beachtet."
+		},
+		"about": {
+			"about": "Über",
+			"project": "Projektseite auf GitHub"
+		}
+	},
 	"reset_settings": "Einstellungen zurücksetzen",
 	"my_workshop": "Mein Workshop",
 	"loading": "Lädt...",

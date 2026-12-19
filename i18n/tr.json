@@ -1,4 +1,5 @@
 {
+	"based_on": "William Venner'ın gmpublisher uygulamasını temel alır",
 	"LANGUAGE_NAME": "Türkçe",
 
 	"my_workshop": "Atölyem",
@@ -103,39 +104,40 @@
 	"publish_new": "Yeni Yayınla...",
 
 	"settings": {
-		"saved": "Kaydedildi!",
 		"settings": "Ayarlar",
-
-		"paths": {
-			"paths": "Dosya Yolları",
-			"user_data": "Kullanıcı Verisi Dosya Yolu",
-			"game": "Left 4 Dead 2 Kurulumu Dosya Yolu",
-			"temp": "Temp Dosya Yolu",
-			"downloads": "İndirilenler Dosya Yolu"
-		},
-
 		"general": {
 			"general": "Genel",
+			"language": "Dil",
+			"automatic": "Otomatik",
 			"sounds": "Sesler"
 		},
-
-		"resets": {
-			"resets": "Sıfırlamalar",
-			"settings": "Ayarları Sıfırla"
+		"paths": {
+			"paths": "Klasörler",
+			"game": "Left 4 Dead 2 klasörü",
+			"downloads": "İndirilenler klasörü",
+			"extract_destination": "Çıkarılan eklentiler klasörü",
+			"advanced": "Gelişmiş",
+			"user_data": "Uygulama verileri klasörü",
+			"user_data_hint": "Uygulamanın kendi verilerini sakladığı yer.",
+			"temp": "Geçici dosyalar klasörü",
+			"temp_hint": "Eklentiler yüklenirken ve önizlenirken kullanılır."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Üzerine Yazma Davranışı",
-			"recycle": "Yeniden Kullan",
-			"delete": "Sil",
-			"overwrite": "Üzerine Yaz"
+			"extract_overwrite_mode": "Eklenti daha önce çıkarıldıysa",
+			"overwrite": "Dosyaların üzerine yaz",
+			"recycle": "Eski klasörü Geri Dönüşüm Kutusu'na taşı",
+			"delete": "Eski klasörü sil"
 		},
-
 		"accessibility": {
 			"accessibility": "Erişilebilirlik",
-			"color_error": "Hata Rengi",
-			"color_success": "Başarı Rengi",
-			"color_neutral": "Doğal Rengi"
+			"color_blind": "Renk körlüğü modu",
+			"color_blind_hint": "Mavi tamamlandı, sarı sürüyor, turuncu başarısız demektir.",
+			"reduce_motion": "Hareketi azalt",
+			"reduce_motion_hint": "Hareketli simgeleri ve animasyonları durdurur. Windows ayarına her zaman uyulur."
+		},
+		"about": {
+			"about": "Hakkında",
+			"project": "GitHub proje sayfası"
 		}
 	},
 

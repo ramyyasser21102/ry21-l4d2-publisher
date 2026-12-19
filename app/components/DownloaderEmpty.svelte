@@ -58,10 +58,8 @@
 		font-size: .9em;
 		color: var(--text-secondary);
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.arrow {
-			animation: nudge 2.4s ease-in-out infinite;
-		}
+	:global(:root:not(.reduce-motion)) .arrow {
+		animation: nudge 2.4s ease-in-out infinite;
 	}
 	@keyframes nudge {
 		50% {

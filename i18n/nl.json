@@ -1,4 +1,5 @@
 {
+	"based_on": "Gebaseerd op gmpublisher van William Venner",
 	"LANGUAGE_NAME": "Nederlands",
 
 	"my_workshop": "Mijn Workshop",
@@ -103,39 +104,40 @@
 	"publish_new": "Nieuwe publiceren...",
 
 	"settings": {
-		"saved": "Opgeslagen!",
 		"settings": "Instellingen",
-
-		"paths": {
-			"paths": "Paden",
-			"user_data": "Gebruikersdatapad",
-			"game": "Left 4 Dead 2 Installatiepad",
-			"temp": "Tijdelijke pad",
-			"downloads": "Downloads pad"
-		},
-
 		"general": {
 			"general": "Algemeen",
+			"language": "Taal",
+			"automatic": "Automatisch",
 			"sounds": "Geluiden"
 		},
-
-		"resets": {
-			"resets": "Resets",
-			"settings": "Reset Instellingen"
+		"paths": {
+			"paths": "Mappen",
+			"game": "Left 4 Dead 2-map",
+			"downloads": "Downloadmap",
+			"extract_destination": "Map voor uitgepakte addons",
+			"advanced": "Geavanceerd",
+			"user_data": "Map met app-gegevens",
+			"user_data_hint": "Waar de app zijn eigen gegevens bewaart.",
+			"temp": "Map voor tijdelijke bestanden",
+			"temp_hint": "Wordt gebruikt bij het uploaden en bekijken van addons."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Gedrag overschrijven",
-			"recycle": "Recyclen",
-			"delete": "Verwijderen",
-			"overwrite": "Overschrijven"
+			"extract_overwrite_mode": "Als een addon al is uitgepakt",
+			"overwrite": "Bestanden overschrijven",
+			"recycle": "Oude map naar de prullenbak verplaatsen",
+			"delete": "Oude map verwijderen"
 		},
-
 		"accessibility": {
 			"accessibility": "Toegankelijkheid",
-			"color_error": "Error Kleur",
-			"color_success": "Succes Kleur",
-			"color_neutral": "Neutrale Kleur"
+			"color_blind": "Modus voor kleurenblinden",
+			"color_blind_hint": "Blauw betekent klaar, geel bezig en oranje mislukt.",
+			"reduce_motion": "Beweging verminderen",
+			"reduce_motion_hint": "Stopt bewegende pictogrammen en animaties. De Windows-instelling wordt altijd gevolgd."
+		},
+		"about": {
+			"about": "Over",
+			"project": "Projectpagina op GitHub"
 		}
 	},
 
