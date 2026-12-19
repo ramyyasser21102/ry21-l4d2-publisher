@@ -75,8 +75,10 @@
 	"download-input-tip": "提示: 您可以使用逗号或换行来粘贴多个内容!",
 	"downloading": "正在下载",
 	"log": "日志",
-	"waiting": "等待中",
-	"extraction_tip": "您可以将VPK文件拖拽至这里来解压它们.",
+	"downloading_empty": "暂无下载",
+	"downloading_empty_hint": "在上方粘贴创意工坊链接，即可下载模组或合集。",
+	"extracting_empty": "没有需要解压的内容",
+	"extracting_empty_hint": "下载的模组会在此处解压。您也可以使用文件夹按钮选择 VPK 文件。",
 	"set_destination": "设置解压位置",
 
 	"addon": "模组",
@@ -138,7 +140,6 @@
 	},
 
 	"vpk_type_name": "已打包的 Left 4 Dead 2 模组文件",
-	"downloading_tip": "您可以拖动 Steam 创意工坊链接到这里来下载并解压它们。",
 	"open_workshop": "打开创意工坊",
 	"bulk_extract_vpks": "手动选择 VPK 文件",
 	"error": "错误",

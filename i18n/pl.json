@@ -76,8 +76,10 @@
 	"download-input-tip": "WSKAZÓWKA: Możesz tu wkleić listę rzeczy rozdzielonymi przecinkami albo nowymi liniami!",
 	"downloading": "Pobieranie",
 	"log": "Historia",
-	"waiting": "Czekam",
-	"extraction_tip": "WSKAZÓWKA: Możesz tu przeciągnąć pilki VPK by je wypakować!",
+	"downloading_empty": "Brak pobrań",
+	"downloading_empty_hint": "Wklej powyżej link z Warsztatu, aby pobrać dodatek lub kolekcję.",
+	"extracting_empty": "Nie ma nic do rozpakowania",
+	"extracting_empty_hint": "Pobrane dodatki są rozpakowywane tutaj. Możesz też wybrać pliki VPK przyciskiem folderu.",
 	"set_destination": "Ustaw Folder Docelowy",
 
 	"addon": "Addon",
@@ -138,7 +140,6 @@
 	},
 
 	"vpk_type_name": "Zapakowany dodatek do Left 4 Dead 2",
-	"downloading_tip": "Możesz przeciągnąć linki z Warsztatu Steam na ten ekran w celu ich zainstalowania + ekstraktowania",
 	"open_workshop": "Otwórz Warsztat",
 	"error": "Błąd",
 	"remove_all": "Usuń wszystko",

@@ -75,8 +75,10 @@
 	"download-input-tip": "TIP: Je kunt hier met komma's of niewe regels gescheiden dingen plakken!",
 	"downloading": "Downloaden",
 	"log": "Log",
-	"waiting": "Wachten",
-	"extraction_tip": "Je kunt op dit scherm VPK bestanden slepen om ze direct uit te pakken.",
+	"downloading_empty": "Nog geen downloads",
+	"downloading_empty_hint": "Plak hierboven een Workshop-link om een addon of collectie te downloaden.",
+	"extracting_empty": "Niets om uit te pakken",
+	"extracting_empty_hint": "Gedownloade addons worden hier uitgepakt. Je kunt ook VPK-bestanden kiezen met de mapknop.",
 	"set_destination": "Bestemming instellen",
 
 	"addon": "Addon",
@@ -138,7 +140,6 @@
 	},
 
 	"vpk_type_name": "Ingepakte Left 4 Dead 2 Addon",
-	"downloading_tip": "Je kunt Steam Workshop links op dit scherm slepen om ze te downloaden + uit te pakken.",
 	"open_workshop": "Workshop Openen",
 	"bulk_extract_vpks": "Pak massaal VPK's uit",
 	"error": "Error",

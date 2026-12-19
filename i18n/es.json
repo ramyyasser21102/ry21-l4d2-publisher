@@ -75,8 +75,10 @@
 	"download-input-tip": "CONSEJO: ¡Puedes pegar cosas separadas por comas o nuevas líneas!",
 	"downloading": "Descargando",
 	"log": "Registro",
-	"waiting": "Esperando",
-	"extraction_tip": "Puedes arrastrar y pegar archivos VPK en esta pantalla para extraerlos directamente.",
+	"downloading_empty": "Aún no hay descargas",
+	"downloading_empty_hint": "Pega arriba un enlace de Workshop para descargar un addon o una colección.",
+	"extracting_empty": "Nada que extraer",
+	"extracting_empty_hint": "Los addons descargados se extraen aquí. También puedes elegir archivos VPK con el botón de carpeta.",
 	"set_destination": "Establecer destino",
 
 	"addon": "Addon",
@@ -138,7 +140,6 @@
 	},
 
 	"vpk_type_name": "Addon de Left 4 Dead 2 Empaquetado",
-	"downloading_tip": "Puedes arrastrar enlaces de Steam Workshop a esta pantalla para descargar y extraerlos.",
 	"open_workshop": "Abrir Workshop",
 	"bulk_extract_vpks": "Extraer varios VPKs",
 	"error": "Error",

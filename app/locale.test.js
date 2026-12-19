@@ -37,3 +37,17 @@ test('Arabic has every English string with the same placeholders', () => {
 		assert.deepEqual(placeholders(arabic.get(key)), placeholders(text), key);
 	}
 });
+
+test('every language explains the empty downloader', () => {
+	const languages = fs.readdirSync(new URL('../i18n/', import.meta.url)).filter(file => file.endsWith('.json')).map(file => file.replace('.json', ''));
+	const keys = ['downloading_empty', 'downloading_empty_hint', 'extracting_empty', 'extracting_empty_hint'];
+	const english = readStrings('en');
+	for (const language of languages) {
+		const strings = readStrings(language);
+		for (const key of keys) {
+			assert.ok(strings[key], `${language} is missing ${key}`);
+			if (language !== 'en') assert.notEqual(strings[key], english[key], `${language} has ${key} in English`);
+		}
+		for (const unused of ['waiting', 'extraction_tip', 'downloading_tip']) assert.ok(!(unused in strings), `${language} still has ${unused}`);
+	}
+});

@@ -79,8 +79,10 @@
 	"download-input-tip": "TIPP: Du kannst mehrere Einträge kommasepariert oder mit einer neuen Zeile hier einfügen!",
 	"downloading": "Herunterladen",
 	"log": "Log",
-	"waiting": "Warten",
-	"extraction_tip": "TIPP: Du kannst VPK Dateien in dieses Fenster ziehen um sie direkt zu extrahieren.",
+	"downloading_empty": "Noch keine Downloads",
+	"downloading_empty_hint": "Füge oben einen Workshop-Link ein, um ein Addon oder eine Kollektion herunterzuladen.",
+	"extracting_empty": "Nichts zu extrahieren",
+	"extracting_empty_hint": "Heruntergeladene Addons werden hier extrahiert. Du kannst auch VPK-Dateien über die Ordner-Schaltfläche auswählen.",
 	"set_destination": "Zielordner festlegen",
 
 	"addon": "Addon",

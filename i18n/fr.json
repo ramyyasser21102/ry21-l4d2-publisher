@@ -75,8 +75,10 @@
 	"download-input-tip": "ASTUCE : Vous pouvez coller des éléments délimités par des virgules ou des retours à la ligne !",
 	"downloading": "Téléchargement de",
 	"log": "Journal d'évènements",
-	"waiting": "En attente",
-	"extraction_tip": "ASTUCE : Vous pouvez glisser-déposer des fichiers VPK sur cet écran pour les extraire directement.",
+	"downloading_empty": "Aucun téléchargement pour le moment",
+	"downloading_empty_hint": "Collez un lien Workshop ci-dessus pour télécharger un addon ou une collection.",
+	"extracting_empty": "Rien à extraire",
+	"extracting_empty_hint": "Les addons téléchargés sont extraits ici. Vous pouvez aussi choisir des fichiers VPK avec le bouton dossier.",
 	"set_destination": "Définir la destination",
 
 	"addon": "Addon",
@@ -138,7 +140,6 @@
 	},
 
 	"vpk_type_name": "Addon Left 4 Dead 2 compressé",
-	"downloading_tip": "Vous pouvez faire glisser des liens Steam Workshop sur cet écran pour les télécharger et les extraire.",
 	"open_workshop": "Ouvrir le Workshop",
 	"bulk_extract_vpks": "Extraction en vrac des VPKs",
 	"error": "Erreur",
