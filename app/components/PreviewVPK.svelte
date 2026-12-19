@@ -3,7 +3,7 @@
 	import { _ } from 'svelte-i18n';
 	import filesize from 'filesize';
 	import Dead from './Dead.svelte';
-	import SteamID from 'steamid';
+	import { steam2Id } from '../steam-id.js';
 	import { LinkOut } from 'akar-icons-svelte';
 	import { invoke } from '@tauri-apps/api/core';
 	import Timestamp from './Timestamp.svelte';
@@ -59,9 +59,9 @@
 	}
 
 	let addon = new Promise(() => {});
-	async function updateEntries(workshop, vpk) {
-		vpkPath = vpk?.path ?? workshop?.localFile ?? null;
-		vpkSize = vpk?.size ?? workshop?.size ?? 0;
+	async function updateEntries(vpk) {
+		vpkPath = vpk?.path ?? null;
+		vpkSize = vpk?.size ?? 0;
 		if (vpkPath) {
 			const path = vpkPath;
 			const entries = await invoke('preview_vpk', { path });
@@ -81,7 +81,6 @@
 			if (latest !== $promises) return data;
 			workshopData = data;
 			addon = Promise.resolve([workshopData, vpkData]);
-			updateEntries(workshopData, vpkData);
 			return data;
 		});
 
@@ -89,7 +88,7 @@
 			if (latest !== $promises) return data;
 			vpkData = data;
 			addon = Promise.resolve([workshopData, vpkData]);
-			updateEntries(workshopData, vpkData);
+			updateEntries(vpkData);
 			return data;
 		});
 	}
@@ -131,11 +130,6 @@
 										<th>{$_('size')}</th>
 										<td class="mono"><bdi dir="ltr">{filesize(vpk.size)}</bdi></td>
 									</tr>
-								{:else if workshop && workshop.size > 0}
-									<tr>
-										<th>{$_('size')}</th>
-										<td class="mono"><bdi dir="ltr">{filesize(workshop.size)}</bdi></td>
-									</tr>
 								{/if}
 								{#if workshop}
 									{#if workshop.owner}
@@ -156,7 +150,7 @@
 													<div id="author-loading">
 														<a target="_blank" class="nostyle" href="https://steamcommunity.com/profiles/{workshop.steamid64}">
 															<img id="avatar" src="/img/steam_anonymous.jpg"/>
-															{new SteamID(workshop.steamid64).getSteam2RenderedID(true)}
+															{steam2Id(workshop.steamid64)}
 														</a>
 													</div>
 												{:then owner}
@@ -168,7 +162,7 @@
 													<div id="author-loading">
 														<a target="_blank" class="nostyle" href="https://steamcommunity.com/profiles/{workshop.steamid64}">
 															<img id="avatar" src="/img/steam_anonymous.jpg"/>
-															{new SteamID(workshop.steamid64).getSteam2RenderedID(true)}
+															{steam2Id(workshop.steamid64)}
 														</a>
 													</div>
 													&nbsp;<Dead inline="true"/>
@@ -200,7 +194,7 @@
 					</div>
 				</div>
 
-				{#if vpk || workshop.localFile}
+				{#if vpk}
 					<FileBrowser browsePath={vpkPath} {entriesList} {open} openEntry={extractEntry} size={vpkSize}/>
 				{:else}
 					<Dead size="2rem"/>

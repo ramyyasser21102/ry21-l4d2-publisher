@@ -23,11 +23,7 @@
 
 	if (!newAddon) {
 		if (!installed && workshop) {
-			if (workshop.localFile) {
-				installed = Steam.getAddon(workshop.localFile);
-			} else {
-				installed = Promise.reject().catch(() => {});
-			}
+			installed = Promise.reject().catch(() => {});
 		} else if (installed && !workshop) {
 			workshop = new Promise((resolve, reject) => {
 				installed.then(installed => {

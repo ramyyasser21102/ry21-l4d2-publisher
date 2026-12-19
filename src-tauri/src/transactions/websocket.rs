@@ -11,8 +11,6 @@ use tungstenite::{
 	Message, WebSocket,
 };
 
-const CANCEL_TRANSACTION: &[u8] = &[123];
-
 pub enum TransactionMessage {
 	Finished(u32, serde_json::Value),
 	Error(u32, String, serde_json::Value),
@@ -145,12 +143,6 @@ impl TransactionServer {
 						Message::Close(_) => {
 							dprintln!("WebSocket Closed");
 							return;
-						}
-
-						Message::Binary(bytes) => {
-							if bytes.len() >= 5 && bytes.starts_with(CANCEL_TRANSACTION) {
-								super::cancel_transaction(u32::from_be_bytes(bytes[1..5].try_into().unwrap()));
-							}
 						}
 
 						Message::Text(text) => {

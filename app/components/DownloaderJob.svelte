@@ -33,7 +33,9 @@
 <tr>
 	<td class="controls">
 		<button type="button" aria-label={$_('cancel')} on:click={() => remove(job)}><Cross size="1rem"/></button>
-		<a target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={job.ws_id}"><LinkChain size="1rem"/></a>
+		{#if job.ws_id}
+			<a target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={job.ws_id}"><LinkChain size="1rem"/></a>
+		{/if}
 	</td>
 	<td class="details"><bdi>
 		{#if job.ws_id}

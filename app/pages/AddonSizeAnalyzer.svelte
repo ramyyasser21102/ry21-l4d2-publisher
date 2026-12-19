@@ -12,16 +12,7 @@
 	import PreviewVPK from '../components/PreviewVPK.svelte';
 	import { registerContext } from '../components/ContextMenu.svelte';
 
-	let workshopDataIndex = [];
-	let workshopDataIDIndex = [];
-	let workshopDataPromises = {};
-	let workshopDataReceived = false;
-	onMount(() => {
-		workshopDataIndex = [];
-		workshopDataIDIndex = [];
-		workshopDataPromises = {};
-		workshopDataReceived = false;
-	});
+	let workshopDataRequested = false;
 
 	function imageLoaded() {
 		if (workshopItemReceivedReady) {
@@ -225,16 +216,11 @@
 			} else {
 
 				while (true) {
-					if (!workshopDataReceived) {
+					if (!workshopDataRequested) {
 
-						const index = workshopDataIndex.push(
-							!!data.installed.id ?
-							Steam.getWorkshopAddon(data.installed.id).then(item => workshopItemReceived(item, square.w, square.h))
-							: Promise.resolve(null)
-						) - 1;
-
-						workshopDataPromises[index] = data.installed.id;
-						workshopDataIDIndex[data.installed.id] = index;
+						if (data.installed.id) {
+							Steam.getWorkshopAddon(data.installed.id).then(item => workshopItemReceived(item, square.w, square.h));
+						}
 
 					} else if (!!data.installed.id) {
 
@@ -376,14 +362,7 @@
 			return ((a.x - b.x) ** 2) + ((a.y - b.y) ** 2);
 		}, ['x', 'y']);
 
-		if (workshopDataIndex != false && !workshopDataReceived) {
-			workshopDataReceived = true;
-
-			Promise.allSettled(workshopDataIndex, () => {
-				treemap = null;
-				updateCanvas();
-			});
-		}
+		workshopDataRequested = true;
 	}
 
 	onMount(analyze);
@@ -435,9 +414,7 @@
 
 		} else {
 
-			let workshopData = workshopDataPromises[workshopDataIDIndex[addon.installed.id ?? -1] ?? -1];
-
-			popperName.textContent = ((workshopData && typeof workshopData === 'object' ? workshopData.dead : true) ? (addon.installed.title ?? addon.installed.extractedName) : workshopData.title) ?? addon.installed.id;
+			popperName.textContent = addon.installed.title ?? addon.installed.extractedName;
 			popperSize.textContent = filesize(Number(addon.installed.size));
 
 			const tagName = lookupTagName(addon.tagId);

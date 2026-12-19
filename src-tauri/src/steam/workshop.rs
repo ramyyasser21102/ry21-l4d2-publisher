@@ -3,7 +3,6 @@ use std::{
 	cell::RefCell,
 	collections::{HashSet, VecDeque},
 	ops::DerefMut,
-	path::PathBuf,
 	sync::{
 		atomic::{AtomicBool, Ordering},
 		Arc,
@@ -32,7 +31,6 @@ pub struct WorkshopItem {
 	pub tags: Vec<String>,
 	pub preview_url: Option<String>,
 	pub subscriptions: u64,
-	pub local_file: Option<PathBuf>,
 	//pub search_title: String,
 	#[serde(serialize_with = "super::serialize_opt_steamid", rename = "steamid64")]
 	pub steamid: Option<SteamId>,
@@ -54,7 +52,6 @@ impl From<QueryResult> for WorkshopItem {
 			tags: result.tags,
 			preview_url: None,
 			subscriptions: 0,
-			local_file: None,
 			//search_title: result.title.to_lowercase(),
 			dead: false,
 		}
@@ -75,7 +72,6 @@ impl From<PublishedFileId> for WorkshopItem {
 			tags: Vec::with_capacity(0),
 			preview_url: None,
 			subscriptions: 0,
-			local_file: None,
 			//search_title: id.0.to_string(),
 			dead: true,
 		}
