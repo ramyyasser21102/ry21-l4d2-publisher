@@ -289,10 +289,11 @@
 
 		const textBoundsWidth = Math.floor((w - padding) * .75);
 		const textBoundsHeight = Math.floor((h - padding) * .75);
+		const fontFamily = themeToken('--font-body');
 		let textSize = Math.floor(w);
 		let metrics;
 		while (textSize > 1) {
-			tagsCtx.font = textSize-- + 'px sans-serif';
+			tagsCtx.font = textSize-- + 'px ' + fontFamily;
 			metrics = tagsCtx.measureText(tag);
 			const height = hanging ? ((metrics.fontBoundingBoxAscent ?? 0) + (metrics.fontBoundingBoxDescent ?? 0)) : ((metrics.actualBoundingBoxAscent ?? 0) + (metrics.actualBoundingBoxDescent ?? 0));
 
@@ -309,7 +310,7 @@
 			tagsCtx.translate(-x, -y);
 		}
 
-		tagsCtx.font = textSize + 'px sans-serif';
+		tagsCtx.font = textSize + 'px ' + fontFamily;
 		tagsCtx.fillStyle = themeToken('--text');
 		tagsCtx.strokeStyle = themeToken('--bg');
 		tagsCtx.lineWidth = Math.min(Math.max(Math.ceil(textSize * 0.2), 4), (14 / 1920) * window.innerWidth);
