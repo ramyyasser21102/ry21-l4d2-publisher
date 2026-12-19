@@ -51,6 +51,13 @@
 		form.requestSubmit();
 	}
 
+	function changeGameFolder() {
+		const folder = this.value.trim();
+		if (folder) AppSettings.game_folders[AppData.game.id] = folder;
+		else delete AppSettings.game_folders[AppData.game.id];
+		form.requestSubmit();
+	}
+
 	function changeAccessibility() {
 		afterChange.call(this);
 		applyAccessibility();
@@ -103,7 +110,7 @@
 			<Setting id="language" type="select" value={AppSettings.language ?? 'default'} choices={languages} afterChange={chooseLanguage}>{$_('settings.general.language')}</Setting>
 			<Setting {afterChange} id="sounds" type="bool" value={AppSettings.sounds}>{$_('settings.general.sounds')}</Setting>
 		{:else if $activeItem === 'paths'}
-			<Setting {afterChange} id="game" type="directory" initial={AppData.game_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.game} beforeChange={validateGameDir}>{$_('settings.paths.game', { values: { game: AppData.game.name } })}</Setting>
+			<Setting afterChange={changeGameFolder} id="game" type="directory" initial={AppData.game_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.game_folders[AppData.game.id] ?? null} beforeChange={validateGameDir}>{$_('settings.paths.game', { values: { game: AppData.game.name } })}</Setting>
 			<Setting {afterChange} id="downloads" type="directory" initial={AppData.downloads_dir} value={AppSettings.downloads}>{$_('settings.paths.downloads')}</Setting>
 			<Setting id="extract_destination" type="directory" value={destinationFolder(destination, AppData, PATH_SEPARATOR)} onBrowse={() => choosingDestination = true}>{$_('settings.paths.extract_destination')}</Setting>
 			<Setting {afterChange} id="extract_overwrite_mode" type="select" value={AppSettings.extract_overwrite_mode} choices={extractOverwriteModes}>{$_('settings.extract_overwrite_mode.extract_overwrite_mode')}</Setting>
