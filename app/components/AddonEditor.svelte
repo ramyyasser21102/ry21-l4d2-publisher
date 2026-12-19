@@ -21,7 +21,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import WORKSHOP_TAGS from '../workshop-tags.json';
 	import { addText } from '../addon-text';
-	import { imagesRequest, NO_IMAGE_CHANGES, withoutMissing } from '../showcase-images';
+	import { imagesRequest, NO_IMAGE_CHANGES, withKeys, withoutMissing } from '../showcase-images';
 	import { closeEditor, editedAddon, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
 	import { changedFields, editedFields, isComplete, missingFields, publishedAfter, uploadRequest } from '../upload-request';
 
@@ -114,8 +114,8 @@
 		imagesRequested = true;
 		imagesLoadError = null;
 		invoke('showcase_images', { id: published.id }).then(loaded => {
-			images = loaded;
-			imageChanges = withoutMissing(imageChanges, loaded);
+			images = withKeys(loaded);
+			imageChanges = withoutMissing(imageChanges, images);
 		}, error => imagesLoadError = translateError(error));
 	}
 	$: if (section === 'images' && published && !imagesRequested) loadImages();

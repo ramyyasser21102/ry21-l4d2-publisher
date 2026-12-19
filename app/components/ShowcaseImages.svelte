@@ -38,18 +38,18 @@
 		changes = { ...changes, added: [...changes.added, ...added] };
 	}
 
-	async function replace(url) {
+	async function replace(key) {
 		const [image] = await choose(false);
-		if (image) changes = { ...changes, replaced: { ...changes.replaced, [url]: image } };
+		if (image) changes = { ...changes, replaced: { ...changes.replaced, [key]: image } };
 	}
 
-	function remove(url) {
-		changes = { ...changes, removed: [...changes.removed, url] };
+	function remove(key) {
+		changes = { ...changes, removed: [...changes.removed, key] };
 	}
 
-	function undo(url) {
-		const { [url]: _undone, ...replaced } = changes.replaced;
-		changes = { ...changes, replaced, removed: changes.removed.filter(removed => removed !== url) };
+	function undo(key) {
+		const { [key]: _undone, ...replaced } = changes.replaced;
+		changes = { ...changes, replaced, removed: changes.removed.filter(removed => removed !== key) };
 	}
 
 	function undoAdded(image) {
@@ -77,8 +77,8 @@
 
 	<div id="image-list">
 		{#each images ?? [] as image (image.index)}
-			{@const isRemoved = changes.removed.includes(image.url)}
-			{@const replacement = changes.replaced[image.url]}
+			{@const isRemoved = changes.removed.includes(image.key)}
+			{@const replacement = changes.replaced[image.key]}
 			<div class="panel image" class:changed={replacement} class:removed={isRemoved}>
 				{#if image.is_image}
 					<img src={replacement?.preview ?? image.url} alt={image.name}/>
@@ -88,10 +88,10 @@
 				<div class="caption">
 					{#if isRemoved || replacement}
 						<span>{$_(isRemoved ? 'editor.will_remove' : 'editor.will_replace')}</span>
-						<button type="button" class="btn" on:click={() => undo(image.url)}>{$_('editor.undo')}</button>
+						<button type="button" class="btn" on:click={() => undo(image.key)}>{$_('editor.undo')}</button>
 					{:else if image.is_image}
-						<button type="button" class="btn" on:click={() => replace(image.url)}>{$_('editor.replace')}</button>
-						<button type="button" class="btn" on:click={() => remove(image.url)}>{$_('editor.remove')}</button>
+						<button type="button" class="btn" on:click={() => replace(image.key)}>{$_('editor.replace')}</button>
+						<button type="button" class="btn" on:click={() => remove(image.key)}>{$_('editor.remove')}</button>
 					{:else}
 						<span>{$_('editor.video')}</span>
 					{/if}
