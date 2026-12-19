@@ -81,54 +81,6 @@ impl From<PublishedFileId> for WorkshopItem {
 		}
 	}
 }
-impl PartialEq for WorkshopItem {
-	fn eq(&self, other: &Self) -> bool {
-		if self.time_created == 0 {
-			if self.time_updated == 0 {
-				self.id.eq(&other.id)
-			} else {
-				self.time_updated.eq(&other.time_updated)
-			}
-		} else if other.time_created == 0 {
-			self.id.eq(&other.id)
-		} else {
-			self.time_created.eq(&other.time_created)
-		}
-	}
-}
-impl Eq for WorkshopItem {}
-impl PartialOrd for WorkshopItem {
-	fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-		if self.time_created == 0 {
-			if self.time_updated == 0 {
-				self.id.partial_cmp(&other.id)
-			} else {
-				self.time_updated.partial_cmp(&other.time_updated)
-			}
-		} else if other.time_created == 0 {
-			self.id.partial_cmp(&other.id)
-		} else {
-			self.time_created.partial_cmp(&other.time_created)
-		}
-	}
-}
-
-impl Ord for WorkshopItem {
-	fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-		if self.time_created == 0 {
-			if self.time_updated == 0 {
-				self.id.cmp(&other.id)
-			} else {
-				self.time_updated.cmp(&other.time_updated)
-			}
-		} else if other.time_created == 0 {
-			self.id.cmp(&other.id)
-		} else {
-			self.time_created.cmp(&other.time_created)
-		}
-	}
-}
-
 #[derive(derive_more::Deref)]
 struct FetcherBacklog(RefCell<VecDeque<PublishedFileId>>);
 unsafe impl Sync for FetcherBacklog {}

@@ -40,29 +40,6 @@ impl Addon {
 			Addon::Workshop(_) => unreachable!(),
 		}
 	}
-	#[inline(always)]
-	pub fn workshop(&self) -> &WorkshopItem {
-		match self {
-			Addon::Installed(_) => unreachable!(),
-			Addon::Workshop(addon) => addon,
-		}
-	}
-}
-impl From<Addon> for VPKFile {
-	fn from(val: Addon) -> Self {
-		match val {
-			Addon::Installed(addon) => addon,
-			Addon::Workshop(_) => unreachable!(),
-		}
-	}
-}
-impl From<Addon> for WorkshopItem {
-	fn from(val: Addon) -> Self {
-		match val {
-			Addon::Installed(_) => unreachable!(),
-			Addon::Workshop(addon) => addon,
-		}
-	}
 }
 impl From<VPKFile> for Addon {
 	fn from(installed: VPKFile) -> Self {
@@ -74,49 +51,6 @@ impl From<WorkshopItem> for Addon {
 		Addon::Workshop(item)
 	}
 }
-impl PartialOrd for Addon {
-	fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-		match self {
-			Addon::Installed(addon) => match other {
-				Addon::Installed(other) => addon.partial_cmp(other),
-				_ => unreachable!(),
-			},
-			Addon::Workshop(addon) => match other {
-				Addon::Workshop(other) => addon.partial_cmp(other),
-				_ => unreachable!(),
-			},
-		}
-	}
-}
-impl Ord for Addon {
-	fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-		match self {
-			Addon::Installed(addon) => match other {
-				Addon::Installed(other) => addon.cmp(other),
-				_ => unreachable!(),
-			},
-			Addon::Workshop(addon) => match other {
-				Addon::Workshop(other) => addon.cmp(other),
-				_ => unreachable!(),
-			},
-		}
-	}
-}
-impl PartialEq for Addon {
-	fn eq(&self, other: &Self) -> bool {
-		match self {
-			Addon::Installed(addon) => match other {
-				Addon::Installed(other) => addon.eq(other),
-				_ => unreachable!(),
-			},
-			Addon::Workshop(addon) => match other {
-				Addon::Workshop(other) => addon.eq(other),
-				_ => unreachable!(),
-			},
-		}
-	}
-}
-impl Eq for Addon {}
 
 pub struct ErrorReporter;
 impl<R: tauri::Runtime> tauri::plugin::Plugin<R> for ErrorReporter {
@@ -155,10 +89,10 @@ pub fn warn(message: String) {
 	println!("[WebView] [WARN] {}", message);
 }
 
-static mut RELOADED: AtomicBool = AtomicBool::new(false);
+static RELOADED: AtomicBool = AtomicBool::new(false);
 #[tauri::command]
 pub fn reloaded() {
-	if unsafe { RELOADED.fetch_or(true, std::sync::atomic::Ordering::SeqCst) } {
+	if RELOADED.fetch_or(true, std::sync::atomic::Ordering::SeqCst) {
 		crate::commands::free_caches();
 	}
 }

@@ -10,7 +10,7 @@ use serde::Serialize;
 use steamworks::PublishedFileId;
 use thiserror::Error;
 
-use crate::{game_addons::GameAddons, main_thread_forbidden};
+use crate::game_addons::GameAddons;
 
 mod addon_info;
 
@@ -142,22 +142,6 @@ pub struct VPKFile {
 
 	#[serde(skip)]
 	pub modified: Option<u64>,
-}
-impl PartialEq for VPKFile {
-	fn eq(&self, other: &Self) -> bool {
-		self.path == other.path
-	}
-}
-impl Eq for VPKFile {}
-impl PartialOrd for VPKFile {
-	fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-		Some(self.cmp(other))
-	}
-}
-impl Ord for VPKFile {
-	fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-		self.modified.cmp(&other.modified).reverse()
-	}
 }
 
 impl VPKFile {

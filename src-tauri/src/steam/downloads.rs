@@ -9,9 +9,8 @@ use steamworks::{ClientManager, ItemState, PublishedFileId, QueryResults, UGC};
 
 use crate::{
 	vpk::ExtractDestination,
-	transaction,
 	transactions::Transaction,
-	webview_emit, VPKFile, L4D2_APP_ID,
+	VPKFile, L4D2_APP_ID,
 };
 
 lazy_static! {
@@ -58,25 +57,6 @@ fn ready_to_start(waiting: &mut Vec<Download>, in_progress: &[Download]) -> Vec<
 		}
 	}
 	ready
-}
-
-pub struct IDList {
-	inner: Vec<PublishedFileId>,
-}
-impl From<IDList> for Vec<PublishedFileId> {
-	fn from(val: IDList) -> Self {
-		val.inner
-	}
-}
-impl From<PublishedFileId> for IDList {
-	fn from(id: PublishedFileId) -> Self {
-		IDList { inner: vec![id] }
-	}
-}
-impl From<Vec<PublishedFileId>> for IDList {
-	fn from(ids: Vec<PublishedFileId>) -> Self {
-		IDList { inner: ids }
-	}
 }
 
 pub struct Downloads {
@@ -152,8 +132,7 @@ impl Downloads {
 		}
 	}
 
-	pub fn download<IDs: Into<IDList>>(&self, ids: IDs) {
-		let mut ids: Vec<PublishedFileId> = ids.into().into();
+	pub fn download(&self, mut ids: Vec<PublishedFileId>) {
 		let extract_destination = Arc::new(app_data!().settings.read().extract_destination.to_owned());
 
 		struct PossibleCollectionsState {

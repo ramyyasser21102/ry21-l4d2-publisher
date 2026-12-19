@@ -1,30 +1,16 @@
-use std::{collections::BinaryHeap, sync::Arc};
+use std::{cmp::Reverse, sync::Arc};
 
 use indexmap::IndexMap;
 use lazy_static::lazy_static;
 use rayon::ThreadPool;
 use steamworks::PublishedFileId;
 
-use serde::Serialize;
 
-use crate::{game_addons, transaction, transactions::Transaction, webview::Addon};
+use crate::{transactions::Transaction, webview::Addon};
 
 lazy_static! {
 	static ref THREAD_POOL: ThreadPool = thread_pool!(4);
 	static ref ANALYZER_THREAD_POOL: ThreadPool = thread_pool!();
-}
-
-#[derive(Debug, Serialize, Clone, PartialEq, Eq, derive_more::Deref)]
-struct AnalyzedAddon(Arc<Addon>);
-impl PartialOrd for AnalyzedAddon {
-	fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-		self.0.installed().size.partial_cmp(&other.0.installed().size).map(|x| x.reverse())
-	}
-}
-impl Ord for AnalyzedAddon {
-	fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-		self.0.installed().id.cmp(&other.0.installed().id).reverse()
-	}
 }
 
 // https://www.win.tue.nl/~vanwijk/stm.pdf
@@ -203,29 +189,28 @@ impl AddonSizeAnalyzer {
 		transaction_ref
 	}
 
-	fn count(&'static self, addons: Vec<Arc<Addon>>, transaction: &Transaction) -> (Vec<AnalyzedAddon>, u64) {
+	fn count(&'static self, mut addons: Vec<Arc<Addon>>, transaction: &Transaction) -> (Vec<Arc<Addon>>, u64) {
 		let mut ids: Vec<PublishedFileId> = Vec::with_capacity(addons.len());
-		let mut sorted_addons = BinaryHeap::with_capacity(addons.len());
 
 		let mut total_size = 0;
 		let total = addons.len() as f64;
-		for (i, vpk) in addons.into_iter().enumerate() {
+		for (i, vpk) in addons.iter().enumerate() {
 			total_size += vpk.installed().size;
 
 			if let Some(ref id) = vpk.installed().id {
 				ids.push(*id);
 			}
 
-			sorted_addons.push(AnalyzedAddon(vpk));
 			transaction.progress(((i as f64) / total) / 3.);
 		}
 
 		steam!().fetch_workshop_items(ids);
 
-		(sorted_addons.into_sorted_vec(), total_size)
+		addons.sort_by_key(|addon| Reverse(addon.installed().size));
+		(addons, total_size)
 	}
 
-	fn taggify(&self, vpk_files: Vec<AnalyzedAddon>, w: f64, h: f64, total_size: u64, transaction: &Transaction) -> TreeMap {
+	fn taggify(&self, vpk_files: Vec<Arc<Addon>>, w: f64, h: f64, total_size: u64, transaction: &Transaction) -> TreeMap {
 		use indexmap::map::Entry::{Occupied, Vacant};
 
 		let mut master_treemap = TreeMap::new(w, h);

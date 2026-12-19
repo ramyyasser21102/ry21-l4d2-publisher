@@ -5,7 +5,7 @@ use std::{
 	sync::atomic::{AtomicUsize, Ordering},
 };
 
-use crate::{app_data, transactions::Transaction};
+use crate::transactions::Transaction;
 
 use super::{VPKEntry, VPKError, VPKFile};
 

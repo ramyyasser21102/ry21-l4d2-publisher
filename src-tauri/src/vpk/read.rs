@@ -6,7 +6,7 @@ use std::{
 
 use byteorder::{LittleEndian, ReadBytesExt};
 
-use crate::{decode_text, main_thread_forbidden};
+use crate::decode_text;
 
 use super::{VPKEntry, VPKError, VPKFile, VPKMetadata, ADDON_INFO, EMPTY_TEXT, ENTRY_END, STORED_IN_SAME_FILE, VPK_SIGNATURE};
 
