@@ -9,8 +9,6 @@ use std::sync::{
 	Arc, Weak,
 };
 
-use crate::dprintln;
-
 use self::websocket::{TransactionMessage, TransactionServer};
 
 lazy_static! {
@@ -167,7 +165,7 @@ impl Drop for TransactionInner {
 			self.abort();
 
 			#[cfg(debug_assertions)]
-			println!("{:#?}", backtrace::Backtrace::new());
+			println!("{}", std::backtrace::Backtrace::force_capture());
 		}
 	}
 }
