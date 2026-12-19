@@ -51,3 +51,11 @@ test('every language explains the empty downloader', () => {
 		for (const unused of ['waiting', 'extraction_tip', 'downloading_tip']) assert.ok(!(unused in strings), `${language} still has ${unused}`);
 	}
 });
+
+test('every language has all of the settings text', () => {
+	const settingsKeys = language => flatten(readStrings(language).settings).map(([key]) => key).sort();
+	for (const language of ['ar', 'de', 'es', 'fr', 'kr', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'zh-cn']) {
+		assert.deepEqual(settingsKeys(language), settingsKeys('en'), language);
+		assert.ok(readStrings(language).based_on, `${language} is missing based_on`);
+	}
+});

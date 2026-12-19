@@ -1,9 +1,6 @@
-use byteorder::{LittleEndian, ReadBytesExt, WriteBytesExt};
 use std::{
-	cell::Cell,
 	collections::HashMap,
-	fs::{self, File, OpenOptions},
-	io::{Seek, SeekFrom},
+	fs,
 	path::{Path, PathBuf},
 };
 
@@ -27,45 +24,6 @@ lazy_static! {
 		.join("l4d2publisher/settings.json");
 	static ref TEMP_DIR: PathBuf = std::env::temp_dir().join("l4d2publisher");
 	static ref DOWNLOADS_DIR: Option<PathBuf> = dirs_next::download_dir();
-}
-
-#[derive(Debug)]
-pub struct OpenCount(Cell<u32>);
-unsafe impl Send for OpenCount {}
-unsafe impl Sync for OpenCount {}
-impl OpenCount {
-	fn init() -> OpenCount {
-		OpenCount(Cell::new(0))
-	}
-
-	fn increment(&self) {
-		self.0.set(
-			(|| -> Result<u32, std::io::Error> {
-				let mut count_file = app_data!().user_data_dir().to_owned();
-				fs::create_dir_all(&count_file)?;
-
-				count_file.push(".open_count");
-
-				let mut f = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(count_file)?;
-
-				let count = f.read_u32::<LittleEndian>().unwrap_or(0) + 1;
-
-				f.seek(SeekFrom::Start(0))?;
-				f.write_u32::<LittleEndian>(count)?;
-
-				Ok(count)
-			})()
-			.unwrap_or(0),
-		);
-	}
-}
-impl serde::Serialize for OpenCount {
-	fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-	where
-		S: serde::Serializer,
-	{
-		serializer.serialize_u32(self.0.get())
-	}
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -94,9 +52,8 @@ pub struct Settings {
 
 	pub extract_overwrite_mode: ExtractionOverwriteMode,
 
-	pub color_neutral: u32,
-	pub color_error: u32,
-	pub color_success: u32,
+	pub color_blind: bool,
+	pub reduce_motion: bool,
 }
 impl Default for Settings {
 	fn default() -> Self {
@@ -123,9 +80,8 @@ impl Default for Settings {
 
 			extract_overwrite_mode: ExtractionOverwriteMode::default(),
 
-			color_neutral: 28103,
-			color_error: 11010048,
-			color_success: 3188321,
+			color_blind: false,
+			reduce_motion: false,
 		}
 	}
 }
@@ -194,7 +150,6 @@ impl Settings {
 pub struct AppData {
 	pub settings: RwLock<Settings>,
 	pub version: &'static str,
-	pub open_count: OpenCount,
 
 	#[serde(serialize_with = "serde_temp_dir")]
 	temp_dir: PathBuf,
@@ -211,7 +166,6 @@ impl AppData {
 		Self {
 			settings: RwLock::new(settings),
 			version: env!("CARGO_PKG_VERSION"),
-			open_count: OpenCount::init(),
 
 			// Placeholders
 			temp_dir: PathBuf::new(),
@@ -317,8 +271,6 @@ impl<R: tauri::Runtime> tauri::plugin::Plugin<R> for Plugin {
 
 		let mut default_ignore: Vec<String> = crate::vpk::ignore::DEFAULT_IGNORE.iter().map(|x| x.to_string()).collect();
 		default_ignore.sort();
-
-		app_data!().open_count.increment();
 
 		Some(
 			include_str!("../../app/plugins/AppData.js")
@@ -426,7 +378,7 @@ where
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use std::io::Read;
+	use std::{fs::File, io::Read};
 
 	#[test]
 	fn saving_never_leaves_a_half_written_file() {
@@ -459,6 +411,16 @@ mod tests {
 		assert_eq!(settings.window_size, (1200., 900.));
 		assert!(settings.window_maximized);
 		assert!(!settings.sounds);
+	}
+
+	#[test]
+	fn settings_saved_with_custom_colors_still_load() {
+		let saved = r#"{"sounds":false,"color_neutral":1,"color_error":2,"color_success":3}"#;
+		let settings: Settings = serde_json::from_str(saved).unwrap();
+		assert!(!settings.sounds);
+		assert!(!settings.color_blind);
+		assert!(!settings.reduce_motion);
+		assert!(!serde_json::to_string(&settings).unwrap().contains("color_neutral"));
 	}
 
 	#[test]

@@ -1,4 +1,7 @@
 <script>
+	import DestinationSelect from './DestinationSelect.svelte';
+	import Logo from './Logo.svelte';
+	import { destinationFolder } from '../extract-destination';
 	import { tippy } from '../tippy';
 	import { getLocaleFromNavigator, _ } from 'svelte-i18n';
 	import { Gear } from 'akar-icons-svelte';
@@ -14,6 +17,7 @@
 	let active = false;
 	function toggle() {
 		active = !active;
+		destination = AppSettings.extract_destination;
 	}
 
 	let activeItem = writable('general');
@@ -47,18 +51,21 @@
 		form.requestSubmit();
 	}
 
-	function afterChangeColor() {
-		AppSettings[this.id] = parseInt(this.value.substr(1), 16);
+	function changeAccessibility() {
+		afterChange.call(this);
+		applyAccessibility();
+	}
+
+	let destination = AppSettings.extract_destination;
+	let choosingDestination = false;
+	function chooseDestination(chosen) {
+		choosingDestination = false;
+		destination = AppSettings.extract_destination = chosen;
 		form.requestSubmit();
 	}
 
-	function changeCustomColor() {
-		afterChangeColor.call(this);
-		updateCustomColor(this.id.substr('color_'.length), AppSettings[this.id]);
-	}
-
 	const languages = [
-		['default', 'Automatic'],
+		['default', ['settings.general.automatic']],
 		['en', 'English'],
 	];
 	for (let lang in window.APP_LANGUAGES) {
@@ -85,38 +92,40 @@
 
 <Modal id="settings" active={active} cancel={toggle}>
 	<Sidebar id="settings-sidebar">
-
 		<SidebarItem {activeItem} id="general">{$_('settings.general.general')}</SidebarItem>
 		<SidebarItem {activeItem} id="paths">{$_('settings.paths.paths')}</SidebarItem>
 		<SidebarItem {activeItem} id="accessibility">{$_('settings.accessibility.accessibility')}</SidebarItem>
-		<!-- TODO <SidebarItem {activeItem} id="resets">{$_('settings.resets.resets')}</SidebarItem>-->
-
+		<SidebarItem {activeItem} id="about">{$_('settings.about.about')}</SidebarItem>
 	</Sidebar>
 
 	<form id="content" class="hide-scroll" on:submit={saveSettings} bind:this={form}>
 		{#if $activeItem === 'general'}
-			<div id="open-count">
-				<div>
-					<Setting id="language" type="select" value={AppSettings.language ?? 'default'} choices={languages} afterChange={chooseLanguage}>Language</Setting>
-					<Setting {afterChange} id="extract_overwrite_mode" type="select" value={AppSettings.extract_overwrite_mode} choices={extractOverwriteModes} tooltip={$_('settings.extract_overwrite_mode.tooltip')}>{$_('settings.extract_overwrite_mode.extract_overwrite_mode')}</Setting>
-					<Setting {afterChange} id="sounds" type="bool" value={AppSettings.sounds}>{$_('settings.general.sounds')}</Setting>
-				</div>
-				<div>{$_('open_count', { values: { count: AppData.open_count } })}</div>
-			</div>
+			<Setting id="language" type="select" value={AppSettings.language ?? 'default'} choices={languages} afterChange={chooseLanguage}>{$_('settings.general.language')}</Setting>
+			<Setting {afterChange} id="sounds" type="bool" value={AppSettings.sounds}>{$_('settings.general.sounds')}</Setting>
 		{:else if $activeItem === 'paths'}
 			<Setting {afterChange} id="game" type="directory" initial={AppData.game_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.game} beforeChange={validateGameDir}>{$_('settings.paths.game')}</Setting>
 			<Setting {afterChange} id="downloads" type="directory" initial={AppData.downloads_dir} value={AppSettings.downloads}>{$_('settings.paths.downloads')}</Setting>
-			<Setting {afterChange} id="user_data" type="directory" initial={AppData.user_data_dir} value={AppSettings.user_data}>{$_('settings.paths.user_data')}</Setting>
-			<Setting {afterChange} id="temp" type="directory" initial={AppData.temp_dir} value={AppSettings.temp}>{$_('settings.paths.temp')}</Setting>
+			<Setting id="extract_destination" type="directory" value={destinationFolder(destination, AppData, PATH_SEPARATOR)} onBrowse={() => choosingDestination = true}>{$_('settings.paths.extract_destination')}</Setting>
+			<Setting {afterChange} id="extract_overwrite_mode" type="select" value={AppSettings.extract_overwrite_mode} choices={extractOverwriteModes}>{$_('settings.extract_overwrite_mode.extract_overwrite_mode')}</Setting>
+			<h3>{$_('settings.paths.advanced')}</h3>
+			<Setting {afterChange} id="user_data" type="directory" initial={AppData.user_data_dir} value={AppSettings.user_data} hint={$_('settings.paths.user_data_hint')}>{$_('settings.paths.user_data')}</Setting>
+			<Setting {afterChange} id="temp" type="directory" initial={AppData.temp_dir} value={AppSettings.temp} hint={$_('settings.paths.temp_hint')}>{$_('settings.paths.temp')}</Setting>
 		{:else if $activeItem === 'accessibility'}
-			<Setting afterChange={changeCustomColor} id="color_neutral" type="color" value={AppSettings.color_neutral}>{$_('settings.accessibility.color_neutral')}</Setting>
-			<Setting afterChange={changeCustomColor} id="color_success" type="color" value={AppSettings.color_success}>{$_('settings.accessibility.color_success')}</Setting>
-			<Setting afterChange={changeCustomColor} id="color_error" type="color" value={AppSettings.color_error}>{$_('settings.accessibility.color_error')}</Setting>
-		{:else if $activeItem === 'resets'}
-			<!-- TODO -->
+			<Setting afterChange={changeAccessibility} id="color_blind" type="bool" value={AppSettings.color_blind} hint={$_('settings.accessibility.color_blind_hint')}>{$_('settings.accessibility.color_blind')}</Setting>
+			<Setting afterChange={changeAccessibility} id="reduce_motion" type="bool" value={AppSettings.reduce_motion} hint={$_('settings.accessibility.reduce_motion_hint')}>{$_('settings.accessibility.reduce_motion')}</Setting>
+		{:else if $activeItem === 'about'}
+			<div id="about">
+				<Logo/>
+				<h2>L4D2 Publisher</h2>
+				<div class="mono">v{AppData.version}</div>
+				<a class="color" href="https://github.com/ramyyasser21102/ry21-l4d2-publisher" target="_blank">{$_('settings.about.project')}</a>
+				<a class="color" href="https://github.com/WilliamVenner/gmpublisher/" target="_blank">{$_('based_on')}</a>
+			</div>
 		{/if}
 	</form>
 </Modal>
+
+<DestinationSelect text={$_('set_destination')} active={choosingDestination} callback={chooseDestination} cancel={() => choosingDestination = false} forceCreateFolder={true}/>
 
 <button type="button" class="nav-icon" aria-label={$_('settings.settings')} use:tippy={$_('settings.settings')} on:click={toggle}><Gear size="1.5rem" stroke-width="1.5" id="settings"/></button>
 
@@ -138,18 +147,23 @@
 		flex-direction: column;
 		padding: var(--space-5);
 	}
-	#open-count {
-		min-height: 100%;
+	h3 {
+		margin: var(--space-2) 0 var(--space-4);
+		padding-top: var(--space-5);
+		border-top: 1px solid var(--border);
+	}
+	#about {
+		margin: auto;
 		display: flex;
 		flex-direction: column;
-	}
-	#open-count > div:first-child {
-		flex: 1;
-	}
-	#open-count > div:last-child {
-		margin-top: var(--space-4);
+		align-items: center;
+		gap: var(--space-3);
 		text-align: center;
-		font-size: .8em;
-		color: var(--text-muted);
+	}
+	#about h2 {
+		margin: 0;
+	}
+	#about > :global(#logo) {
+		width: 7rem;
 	}
 </style>

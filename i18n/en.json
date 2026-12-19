@@ -106,40 +106,40 @@
 	"publish_new": "Publish New...",
 
 	"settings": {
-		"saved": "Saved!",
 		"settings": "Settings",
-
-		"paths": {
-			"paths": "Paths",
-			"user_data": "User Data Path",
-			"game": "Left 4 Dead 2 Installation Path",
-			"temp": "Temp Path",
-			"downloads": "Downloads Path"
-		},
-
 		"general": {
 			"general": "General",
+			"language": "Language",
+			"automatic": "Automatic",
 			"sounds": "Sounds"
 		},
-
-		"resets": {
-			"resets": "Resets",
-			"settings": "Reset Settings"
+		"paths": {
+			"paths": "Folders",
+			"game": "Left 4 Dead 2 folder",
+			"downloads": "Downloads folder",
+			"extract_destination": "Extracted addons folder",
+			"advanced": "Advanced",
+			"user_data": "App data folder",
+			"user_data_hint": "Where the app keeps its own data.",
+			"temp": "Temporary files folder",
+			"temp_hint": "Used while uploading and previewing addons."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Overwriting Behaviour",
-			"recycle": "Recycle",
-			"delete": "Delete",
-			"overwrite": "Overwrite",
-			"tooltip": "When extracting VPKs, what should happen if the VPK's extraction directory already exists (the VPK has already been extracted before)?"
+			"extract_overwrite_mode": "If an addon was already extracted",
+			"overwrite": "Write over the files",
+			"recycle": "Move the old folder to the Recycle Bin",
+			"delete": "Delete the old folder"
 		},
-
 		"accessibility": {
 			"accessibility": "Accessibility",
-			"color_error": "Error Color",
-			"color_success": "Success Color",
-			"color_neutral": "Neutral Color"
+			"color_blind": "Color-blind mode",
+			"color_blind_hint": "Blue means done, yellow means working and orange means failed.",
+			"reduce_motion": "Reduce motion",
+			"reduce_motion_hint": "Stops moving icons and animations. The Windows setting is always respected."
+		},
+		"about": {
+			"about": "About",
+			"project": "Project page on GitHub"
 		}
 	},
 
@@ -246,7 +246,6 @@
 	"unsubscribe": "Unsubscribe",
 	"workshop_page": "Workshop Page",
 	"steam_workshop": "Steam Workshop",
-	"open_count": "You've opened L4D2 Publisher {count} times! Congratulations!",
 
 	"copy_link": "Copy Link",
 	"open_image": "Open Image",

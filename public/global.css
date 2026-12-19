@@ -49,23 +49,25 @@
 	--font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', Consolas, monospace;
 
-	--neutral-custom: 71, 38%;
-	--neutral-custom-l: 54%;
-	--neutral: hsl(var(--neutral-custom), var(--neutral-custom-l));
+	--neutral: var(--accent);
 	--neutral-foreground: var(--text-on-light);
-
-	--error-custom: 4, 55%;
-	--error-custom-l: 42%;
-	--error: hsl(var(--error-custom), var(--error-custom-l));
+	--error: var(--status-danger);
 	--error-foreground: var(--text-on-dark);
-
-	--success-custom: 83, 27%;
-	--success-custom-l: 48%;
-	--success: hsl(var(--success-custom), var(--success-custom-l));
+	--success: var(--status-success);
 	--success-foreground: var(--text-on-light);
 
 	color-scheme: dark;
 	accent-color: var(--accent);
+}
+
+:root.color-blind {
+	--neutral: #F0E442;
+	--status-success: #56B4E9;
+	--status-success-text: #56B4E9;
+	--status-danger: #D55E00;
+	--status-danger-hover: #E8701A;
+	--status-danger-text: #F08A3C;
+	--error-foreground: var(--text-on-light);
 }
 
 [dir='rtl'] {
@@ -233,7 +235,7 @@ button {
 .btn.danger {
 	background: var(--status-danger);
 	border-color: var(--status-danger);
-	color: var(--text-on-dark);
+	color: var(--error-foreground);
 }
 .btn.danger:hover {
 	background: var(--status-danger-hover);
@@ -328,9 +330,7 @@ option {
 	margin-inline-end: var(--space-1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-	* {
-		animation-duration: .01ms !important;
-		transition-duration: .01ms !important;
-	}
+.reduce-motion * {
+	animation-duration: .01ms !important;
+	transition-duration: .01ms !important;
 }

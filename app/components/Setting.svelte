@@ -5,7 +5,6 @@
 	import { invoke } from '@tauri-apps/api/core';
 	import { playSound } from "../sounds";
 	import { _ } from "svelte-i18n";
-	import { tippy } from '../tippy';
 
 	export let id;
 	export let type;
@@ -14,7 +13,8 @@
 	export let initial = null;
 	export let beforeChange = null;
 	export let afterChange = null;
-	export let tooltip = null;
+	export let hint = null;
+	export let onBrowse = null;
 
 	if (!beforeChange && type === 'directory') {
 		beforeChange = async (before, after) => {
@@ -71,9 +71,9 @@
 	}
 </script>
 
-<setting use:tippy={tooltip}>
+<setting>
 	{#if type === 'bool'}
-		<div><Switch {id} {value} {beforeChange} {afterChange}><slot></slot></Switch></div>
+		<div class="switch-row"><Switch {id} {value} {beforeChange} {afterChange}><slot></slot></Switch></div>
 	{:else if type === 'select'}
 		<label class="name" for={id}><slot></slot></label>
 		<select {id} {value} on:change={beforeChange || afterChange ? change : null} on:blur={beforeChange || afterChange ? change : null}>
@@ -87,17 +87,17 @@
 				</option>
 			{/each}
 		</select>
-	{:else if type === 'color'}
-		<label class="name" for={id}><slot></slot></label>
-		<input type="color" {id} name={id} value={'#' + value.toString(16).toLowerCase().padStart(6, '0')} on:change={beforeChange || afterChange ? change : null} required={initial == null ? true : null}/>
 	{:else}
 		<label class="name" for={id}><slot></slot></label>
 		{#if type === 'directory'}
 			<div class="path-container">
-				<input type="text" dir="ltr" {id} name={id} placeholder={initial} {value} on:change={beforeChange || afterChange ? change : null} required={initial == null ? true : null}/>
-				<button type="button" class="btn icon-only" aria-label={$_('browse')} on:click={browse}><Folder size="1rem"/></button>
+				<input type="text" dir="ltr" {id} name={id} placeholder={initial} {value} readonly={onBrowse != null} on:change={beforeChange || afterChange ? change : null} required={initial == null ? true : null}/>
+				<button type="button" class="btn icon-only" aria-label={$_('browse')} on:click={onBrowse ?? browse}><Folder size="1rem"/></button>
 			</div>
 		{/if}
+	{/if}
+	{#if hint}
+		<div class="hint">{hint}</div>
 	{/if}
 </setting>
 
@@ -115,14 +115,15 @@
 		margin-bottom: var(--space-5);
 	}
 
-	input[type='color'] {
-		padding: 2px;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-		background: var(--surface);
-		width: 100%;
-		height: 34px;
-		cursor: pointer;
+	.switch-row > :global(.switch-container) {
+		display: flex;
+		justify-content: space-between;
+	}
+	.hint {
+		margin-top: var(--space-2);
+		font-size: .85em;
+		line-height: 1.5;
+		color: var(--text-muted);
 	}
 	.path-container {
 		display: flex;

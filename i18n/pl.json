@@ -1,4 +1,5 @@
 {
+	"based_on": "Na podstawie gmpublisher autorstwa Williama Vennera",
 	"LANGUAGE_NAME": "Polski",
 
 	"reset_settings": "Zresetuj ustawienia",
@@ -103,39 +104,40 @@
 	"publish_new": "Opublikuj nowe...",
 
 	"settings": {
-		"saved": "Zapisano!",
 		"settings": "Ustawienia",
-
-		"paths": {
-			"paths": "Ścieżki",
-			"user_data": "Ścieżka User Data",
-			"game": "Ścieżka instalacji Left 4 Dead 2",
-			"temp": "Ścieżka Temp",
-			"downloads": "Ścieżka Pobrane"
-		},
-
 		"general": {
 			"general": "Ogólne",
+			"language": "Język",
+			"automatic": "Automatycznie",
 			"sounds": "Dźwięki"
 		},
-
-		"resets": {
-			"resets": "Resetuje",
-			"settings": "Resetuj Ustawienia"
+		"paths": {
+			"paths": "Foldery",
+			"game": "Folder Left 4 Dead 2",
+			"downloads": "Folder pobranych plików",
+			"extract_destination": "Folder rozpakowanych dodatków",
+			"advanced": "Zaawansowane",
+			"user_data": "Folder danych aplikacji",
+			"user_data_hint": "Miejsce, w którym aplikacja przechowuje swoje dane.",
+			"temp": "Folder plików tymczasowych",
+			"temp_hint": "Używany podczas wysyłania i podglądu dodatków."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Zachowanie nadpisu plików",
-			"recycle": "Recykling",
-			"delete": "Usuń",
-			"overwrite": "Overwrite"
+			"extract_overwrite_mode": "Jeśli dodatek był już rozpakowany",
+			"overwrite": "Nadpisz pliki",
+			"recycle": "Przenieś stary folder do Kosza",
+			"delete": "Usuń stary folder"
 		},
-
 		"accessibility": {
 			"accessibility": "Dostępność",
-			"color_error": "Kolor błędu",
-			"color_success": "Kolor sukcesu",
-			"color_neutral": "Neutralny kolor"
+			"color_blind": "Tryb dla daltonistów",
+			"color_blind_hint": "Niebieski oznacza gotowe, żółty w toku, a pomarańczowy błąd.",
+			"reduce_motion": "Ogranicz ruch",
+			"reduce_motion_hint": "Zatrzymuje ruchome ikony i animacje. Ustawienie systemu Windows jest zawsze uwzględniane."
+		},
+		"about": {
+			"about": "O programie",
+			"project": "Strona projektu na GitHubie"
 		}
 	},
 

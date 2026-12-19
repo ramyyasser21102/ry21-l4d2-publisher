@@ -1,4 +1,5 @@
 {
+	"based_on": "基于 William Venner 的 gmpublisher",
 	"LANGUAGE_NAME": "简体中文",
 
 	"my_workshop": "我的创意工坊物品",
@@ -103,39 +104,40 @@
 	"publish_new": "发布新模组...",
 
 	"settings": {
-		"saved": "已保存！",
 		"settings": "设置",
-
-		"paths": {
-			"paths": "路径设置",
-			"user_data": "用户数据路径",
-			"game": "Left 4 Dead 2 安装路径",
-			"temp": "临时路径",
-			"downloads": "下载路径"
-		},
-
 		"general": {
-			"general": "常规设置",
+			"general": "常规",
+			"language": "语言",
+			"automatic": "自动",
 			"sounds": "音效"
 		},
-
-		"resets": {
-			"resets": "重置",
-			"settings": "重置设置"
+		"paths": {
+			"paths": "文件夹",
+			"game": "Left 4 Dead 2 文件夹",
+			"downloads": "下载文件夹",
+			"extract_destination": "已解压模组的文件夹",
+			"advanced": "高级",
+			"user_data": "应用数据文件夹",
+			"user_data_hint": "应用保存自身数据的位置。",
+			"temp": "临时文件夹",
+			"temp_hint": "在上传和预览模组时使用。"
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "覆写行为",
-			"recycle": "移动到回收站",
-			"delete": "删除",
-			"overwrite": "覆写"
+			"extract_overwrite_mode": "如果模组已经解压过",
+			"overwrite": "覆盖文件",
+			"recycle": "将旧文件夹移到回收站",
+			"delete": "删除旧文件夹"
 		},
-
 		"accessibility": {
-			"accessibility": "可访问性",
-			"color_error": "错误颜色",
-			"color_success": "成功颜色",
-			"color_neutral": "正常颜色"
+			"accessibility": "辅助功能",
+			"color_blind": "色盲模式",
+			"color_blind_hint": "蓝色表示完成，黄色表示进行中，橙色表示失败。",
+			"reduce_motion": "减少动态效果",
+			"reduce_motion_hint": "停止移动的图标和动画。始终遵循 Windows 的设置。"
+		},
+		"about": {
+			"about": "关于",
+			"project": "GitHub 项目页面"
 		}
 	},
 

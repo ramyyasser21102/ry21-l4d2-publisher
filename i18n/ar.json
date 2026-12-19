@@ -106,40 +106,40 @@
 	"publish_new": "نشر إضافة جديدة...",
 
 	"settings": {
-		"saved": "تم الحفظ!",
 		"settings": "الإعدادات",
-
-		"paths": {
-			"paths": "المسارات",
-			"user_data": "مسار بيانات المستخدم",
-			"game": "مسار تثبيت Left 4 Dead 2",
-			"temp": "مسار الملفات المؤقتة",
-			"downloads": "مسار التنزيلات"
-		},
-
 		"general": {
 			"general": "عام",
+			"language": "اللغة",
+			"automatic": "تلقائي",
 			"sounds": "الأصوات"
 		},
-
-		"resets": {
-			"resets": "إعادة الضبط",
-			"settings": "إعادة ضبط الإعدادات"
+		"paths": {
+			"paths": "المجلدات",
+			"game": "مجلد Left 4 Dead 2",
+			"downloads": "مجلد التنزيلات",
+			"extract_destination": "مجلد الإضافات المستخرجة",
+			"advanced": "متقدم",
+			"user_data": "مجلد بيانات التطبيق",
+			"user_data_hint": "المكان الذي يحفظ فيه التطبيق بياناته.",
+			"temp": "مجلد الملفات المؤقتة",
+			"temp_hint": "يُستخدم أثناء رفع الإضافات ومعاينتها."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "طريقة الاستبدال",
-			"recycle": "نقل إلى سلة المحذوفات",
-			"delete": "حذف",
-			"overwrite": "استبدال",
-			"tooltip": "عند استخراج ملفات VPK، ماذا يحدث إذا كان مجلد الاستخراج موجودًا مسبقًا (أي سبق استخراج الملف نفسه)؟"
+			"extract_overwrite_mode": "إذا سبق استخراج الإضافة",
+			"overwrite": "الكتابة فوق الملفات",
+			"recycle": "نقل المجلد القديم إلى سلة المحذوفات",
+			"delete": "حذف المجلد القديم"
 		},
-
 		"accessibility": {
 			"accessibility": "إمكانية الوصول",
-			"color_error": "لون الخطأ",
-			"color_success": "لون النجاح",
-			"color_neutral": "اللون المحايد"
+			"color_blind": "وضع عمى الألوان",
+			"color_blind_hint": "الأزرق يعني تم، والأصفر يعني قيد العمل، والبرتقالي يعني فشل.",
+			"reduce_motion": "تقليل الحركة",
+			"reduce_motion_hint": "يوقف الأيقونات المتحركة والمؤثرات. إعداد Windows مُطبَّق دائمًا."
+		},
+		"about": {
+			"about": "حول التطبيق",
+			"project": "صفحة المشروع على GitHub"
 		}
 	},
 
@@ -247,7 +247,6 @@
 	"unsubscribe": "إلغاء الاشتراك",
 	"workshop_page": "صفحة الورشة",
 	"steam_workshop": "ورشة Steam",
-	"open_count": "{count, plural, zero {لم تفتح L4D2 Publisher بعد.} one {فتحت L4D2 Publisher مرة واحدة! تهانينا!} two {فتحت L4D2 Publisher مرتين! تهانينا!} few {فتحت L4D2 Publisher {count} مرات! تهانينا!} other {فتحت L4D2 Publisher {count} مرة! تهانينا!}}",
 
 	"copy_link": "نسخ الرابط",
 	"open_image": "فتح الصورة",

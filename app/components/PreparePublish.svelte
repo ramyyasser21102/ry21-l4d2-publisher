@@ -6,7 +6,7 @@
 <script>
 	import { _ } from 'svelte-i18n';
 	import Modal from '../components/Modal.svelte';
-	import { CloudUpload, Cross, File, Folder, LinkOut } from 'akar-icons-svelte';
+	import { CircleAlert, CloudUpload, Cross, File, Folder, LinkOut } from 'akar-icons-svelte';
 	import { tippyFollow, tippy } from '../tippy';
 	import * as dialog from '@tauri-apps/plugin-dialog';
 	import { invoke } from '@tauri-apps/api/core';
@@ -278,6 +278,9 @@
 		</div>
 
 		<div class="path-container" bind:this={pathInputContainer}>
+			{#if pathFailMessage}
+				<span class="path-error"><CircleAlert size="1.2rem"/></span>
+			{/if}
 			<input type="text" dir="ltr" class:error={pathFailMessage?.length > 0} bind:this={pathInput} id="path" placeholder={$_('addon_path')} required on:change={() => onPathChanged(pathInput.value, true)} value={pathValue}/>
 			<button type="button" class="btn icon-only" aria-label={$_('browse_folder')} on:click={() => browseAddon({ directory: true })} use:tippy={$_('browse_folder')}><Folder size="1rem"/></button>
 			<button type="button" class="btn icon-only" aria-label={$_('browse_vpk')} on:click={() => browseAddon({ filters: [{ extensions: ['vpk'], name: 'VPK' }] })} use:tippy={$_('browse_vpk')}><File size="1rem"/></button>
@@ -393,6 +396,11 @@
 	.path-container {
 		display: flex;
 		gap: var(--space-2);
+	}
+	.path-error {
+		display: flex;
+		align-items: center;
+		color: var(--status-danger-text);
 	}
 	.path-container > input {
 		flex: 1;

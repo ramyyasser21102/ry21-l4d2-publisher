@@ -1,4 +1,5 @@
 {
+	"based_on": "Basé sur gmpublisher de William Venner",
 	"LANGUAGE_NAME": "Français",
 
 	"my_workshop": "Mon Workshop",
@@ -103,39 +104,40 @@
 	"publish_new": "Publier un nouveau...",
 
 	"settings": {
-		"saved": "Sauvegardé !",
 		"settings": "Paramètres",
-
-		"paths": {
-			"paths": "Chemins d'accès",
-			"user_data": "Dossier des données utilisateur",
-			"game": "Dossier d'installation de Left 4 Dead 2",
-			"temp": "Dossier temporaire",
-			"downloads": "Dossier de téléchargement"
-		},
-
 		"general": {
 			"general": "Général",
+			"language": "Langue",
+			"automatic": "Automatique",
 			"sounds": "Sons"
 		},
-
-		"resets": {
-			"resets": "Réinitialiser",
-			"settings": "Réinitialiser les paramètres"
+		"paths": {
+			"paths": "Dossiers",
+			"game": "Dossier de Left 4 Dead 2",
+			"downloads": "Dossier de téléchargement",
+			"extract_destination": "Dossier des addons extraits",
+			"advanced": "Avancé",
+			"user_data": "Dossier des données de l'application",
+			"user_data_hint": "Là où l'application conserve ses propres données.",
+			"temp": "Dossier des fichiers temporaires",
+			"temp_hint": "Utilisé pendant l'envoi et l'aperçu des addons."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Comportement d'écrasement",
-			"recycle": "Recycler",
-			"delete": "Supprimer",
-			"overwrite": "Écraser"
+			"extract_overwrite_mode": "Si un addon a déjà été extrait",
+			"overwrite": "Écraser les fichiers",
+			"recycle": "Déplacer l'ancien dossier vers la corbeille",
+			"delete": "Supprimer l'ancien dossier"
 		},
-
 		"accessibility": {
 			"accessibility": "Accessibilité",
-			"color_error": "Couleur d'erreur",
-			"color_success": "Couleur de succès",
-			"color_neutral": "Couleur neutre"
+			"color_blind": "Mode daltonien",
+			"color_blind_hint": "Bleu signifie terminé, jaune en cours et orange échoué.",
+			"reduce_motion": "Réduire les animations",
+			"reduce_motion_hint": "Arrête les icônes mobiles et les animations. Le réglage de Windows est toujours respecté."
+		},
+		"about": {
+			"about": "À propos",
+			"project": "Page du projet sur GitHub"
 		}
 	},
 

@@ -6,7 +6,7 @@
 </script>
 
 <script>
-	import { CloudDownload, Cross, Folder, FolderAdd, LinkChain } from 'akar-icons-svelte';
+	import { CircleAlert, CloudDownload, Cross, Folder, FolderAdd, LinkChain } from 'akar-icons-svelte';
 	import { _ } from 'svelte-i18n';
 	import { invoke } from '@tauri-apps/api/core';
 	import { listen } from '@tauri-apps/api/event';
@@ -20,6 +20,7 @@
 	import DownloaderJob from '../components/DownloaderJob.svelte';
 	import Loading from '../components/Loading.svelte';
 	import { Steam } from '../steam';
+	import { workshopIds } from '../workshop-ids';
 	import { writable } from 'svelte/store';
 
 	let extractingJobs = [];
@@ -132,43 +133,31 @@
 		}
 	}
 
-	const RE_DELIMETERS = /(?:, *|\n+|\t+| +)/g;
-	const RE_WORKSHOP_ID = /^(\d+)|(?:https?:\/\/(?:www\.)?steamcommunity\.com\/(?:sharedfiles\/filedetails|workshop(?:\/filedetails)?)(?:\/?.*(?:\?|&)id=(\d+)(?=$|&)|\/(\d+)$))/gmi;
+	let hasInvalidInput = false;
 	function parseInput(e) {
-		let input = this.value;
-		if (e.clipboardData) {
-			input = e.clipboardData.getData('text') ?? '';
-		}
-		input = input.trim().replace(RE_DELIMETERS, '\n');
-		if (input.length === 0) {
-			this.classList.remove('error');
+		const text = e.clipboardData?.getData('text') ?? this.value;
+		hasInvalidInput = false;
+		if (text.trim().length === 0) return;
+
+		const ids = workshopIds(text);
+		if (ids.length === 0) {
+			hasInvalidInput = true;
+			playSound('error');
 			return;
 		}
 
-		var ids = {};
-		var result;
-		while ((result = RE_WORKSHOP_ID.exec(input)) !== null) {
-			const id = result[1] ?? result[2] ?? result[3];
-			if (!id || id in ids || !parseInt(id)) continue;
-			ids[id] = true;
-		}
-
-		var ids = Object.keys(ids);
 		if (e.clipboardData) {
 			e.preventDefault();
 			e.stopPropagation();
 		}
-
-		this.classList.remove('error');
 		this.value = '';
 
-		invoke('workshop_download', { ids: ids.map(id => parseInt(id)) });
+		invoke('workshop_download', { ids });
 
 		playSound('success');
 	}
 	function checkEmptyInput() {
-		if (this.value.length === 0)
-			this.classList.remove('error');
+		if (this.value.length === 0) hasInvalidInput = false;
 	}
 
 	function showFocusTip() {
@@ -176,7 +165,6 @@
 	}
 	function hideFocusTip() {
 		this.setAttribute('placeholder', $_('download-input'));
-		this.classList.remove('error');
 	}
 
 	function setDestination(extractDestination) {
@@ -255,8 +243,12 @@
 			<Folder size="1.2rem"/>
 		</button>
 		<div id="download-input-container">
-			<input type="text" id="download-input" dir="ltr" placeholder={$_('download-input')} on:paste={parseInput} on:change={parseInput} on:input={checkEmptyInput} on:focus={showFocusTip} on:blur={hideFocusTip}/>
-			<LinkChain size="1rem"/>
+			<input type="text" id="download-input" dir="ltr" class:error={hasInvalidInput} aria-invalid={hasInvalidInput} placeholder={$_('download-input')} on:paste={parseInput} on:change={parseInput} on:input={checkEmptyInput} on:focus={showFocusTip} on:blur={hideFocusTip}/>
+			{#if hasInvalidInput}
+				<CircleAlert size="1rem"/>
+			{:else}
+				<LinkChain size="1rem"/>
+			{/if}
 		</div>
 	</div>
 

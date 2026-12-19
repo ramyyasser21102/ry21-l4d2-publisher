@@ -1,4 +1,5 @@
 {
+	"based_on": "William Venner의 gmpublisher 기반",
 	"LANGUAGE_NAME": "한국어",
 
 	"my_workshop": "내 창작마당",
@@ -103,39 +104,40 @@
 	"publish_new": "새 애드온...",
 
 	"settings": {
-		"saved": "저장됨!",
 		"settings": "설정",
-
-		"paths": {
-			"paths": "경로",
-			"user_data": "유저 데이터 경로",
-			"game": "Left 4 Dead 2 설치 경로",
-			"temp": "임시 경로",
-			"downloads": "다운로드"
-		},
-
 		"general": {
 			"general": "일반",
+			"language": "언어",
+			"automatic": "자동",
 			"sounds": "효과음"
 		},
-
-		"resets": {
-			"resets": "리셋",
-			"settings": "설정 리셋"
+		"paths": {
+			"paths": "폴더",
+			"game": "Left 4 Dead 2 폴더",
+			"downloads": "다운로드 폴더",
+			"extract_destination": "추출한 애드온 폴더",
+			"advanced": "고급",
+			"user_data": "앱 데이터 폴더",
+			"user_data_hint": "앱이 자체 데이터를 보관하는 곳입니다.",
+			"temp": "임시 파일 폴더",
+			"temp_hint": "애드온을 업로드하고 미리 볼 때 사용됩니다."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "덮어쓰기 동작",
-			"recycle": "재사용",
-			"delete": "삭제",
-			"overwrite": "덮어쓰기"
+			"extract_overwrite_mode": "이미 추출한 애드온인 경우",
+			"overwrite": "파일 덮어쓰기",
+			"recycle": "기존 폴더를 휴지통으로 이동",
+			"delete": "기존 폴더 삭제"
 		},
-
 		"accessibility": {
 			"accessibility": "접근성",
-			"color_error": "에러 색깔",
-			"color_success": "성공 색깔",
-			"color_neutral": "중립 색깔"
+			"color_blind": "색각 이상 모드",
+			"color_blind_hint": "파란색은 완료, 노란색은 작업 중, 주황색은 실패를 뜻합니다.",
+			"reduce_motion": "움직임 줄이기",
+			"reduce_motion_hint": "움직이는 아이콘과 애니메이션을 멈춥니다. Windows 설정은 항상 적용됩니다."
+		},
+		"about": {
+			"about": "정보",
+			"project": "GitHub 프로젝트 페이지"
 		}
 	},
 

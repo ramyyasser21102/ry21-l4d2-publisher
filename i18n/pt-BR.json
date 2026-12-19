@@ -1,4 +1,5 @@
 {
+	"based_on": "Baseado no gmpublisher de William Venner",
 	"LANGUAGE_NAME": "Português (Brasil)",
 
 	"my_workshop": "Minha Oficina",
@@ -103,39 +104,40 @@
 	"publish_new": "Publicar novo...",
 
 	"settings": {
-		"saved": "Salvo!",
 		"settings": "Configurações",
-
-		"paths": {
-			"paths": "Caminhos",
-			"user_data": "Caminho de dados do usuário",
-			"game": "Caminho de instalação do Left 4 Dead 2",
-			"temp": "Caminho temporário",
-			"downloads": "Caminho de downloads"
-		},
-
 		"general": {
 			"general": "Geral",
+			"language": "Idioma",
+			"automatic": "Automático",
 			"sounds": "Sons"
 		},
-
-		"resets": {
-			"resets": "Redefinições",
-			"settings": "Redefinir configurações"
+		"paths": {
+			"paths": "Pastas",
+			"game": "Pasta do Left 4 Dead 2",
+			"downloads": "Pasta de downloads",
+			"extract_destination": "Pasta dos addons extraídos",
+			"advanced": "Avançado",
+			"user_data": "Pasta de dados do aplicativo",
+			"user_data_hint": "Onde o aplicativo guarda os próprios dados.",
+			"temp": "Pasta de arquivos temporários",
+			"temp_hint": "Usada ao enviar e visualizar addons."
 		},
-
 		"extract_overwrite_mode": {
-			"extract_overwrite_mode": "Comportamento de sobrescrita",
-			"recycle": "Reciclar",
-			"delete": "Excluir",
-			"overwrite": "Sobrescrever"
+			"extract_overwrite_mode": "Se um addon já foi extraído",
+			"overwrite": "Sobrescrever os arquivos",
+			"recycle": "Mover a pasta antiga para a Lixeira",
+			"delete": "Excluir a pasta antiga"
 		},
-
 		"accessibility": {
 			"accessibility": "Acessibilidade",
-			"color_error": "Cor de erro",
-			"color_success": "Cor de êxito",
-			"color_neutral": "Cor neutra"
+			"color_blind": "Modo para daltônicos",
+			"color_blind_hint": "Azul significa concluído, amarelo em andamento e laranja falhou.",
+			"reduce_motion": "Reduzir movimento",
+			"reduce_motion_hint": "Para os ícones em movimento e as animações. A configuração do Windows é sempre respeitada."
+		},
+		"about": {
+			"about": "Sobre",
+			"project": "Página do projeto no GitHub"
 		}
 	},
 
