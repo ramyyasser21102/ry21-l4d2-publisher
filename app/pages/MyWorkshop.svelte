@@ -1,40 +1,51 @@
 <script>
 	import { Steam } from '../steam';
+	import AddonEditor from '../components/AddonEditor.svelte';
 	import AddonScroller from '../components/AddonScroller.svelte';
-	import { _ } from 'svelte-i18n';
-	import { writable } from 'svelte/store';
-	import PreparePublish, { remountAddonScroller } from '../components/PreparePublish.svelte';
-	import { afterUpdate } from 'svelte';
+	import { editedAddon, openAddon, refreshWorkshopList, workshopListVersion } from '../addon-editor';
+	import { activeItem, MY_WORKSHOP_PAGE } from '../navigation';
+	import { onDestroy, tick } from 'svelte';
 
 	function getPage(page) {
 		return Steam.getMyWorkshop(page);
 	}
 
-	let updatingAddon = writable(null);
-	let preparePublish = writable(false);
+	onDestroy(activeItem.subscribe(item => {
+		if (item === MY_WORKSHOP_PAGE) refreshWorkshopList();
+	}));
 
-	function togglePreparePublish() {
-		$updatingAddon = null;
-		$preparePublish = !$preparePublish;
+	let openedFrom = null;
+	async function editPublishedAddon(event, addon) {
+		openedFrom = event.currentTarget;
+		openAddon(await addon);
+	}
+	function publishNewAddon(event) {
+		openedFrom = event.currentTarget;
+		openAddon(null);
 	}
 
-	async function editPublishedAddon(_, addon) {
-		const addonAwaited = await addon;
-		if (addonAwaited != $updatingAddon) {
-			$updatingAddon = addonAwaited;
-		}
-		$preparePublish = !$preparePublish;
-	}
-
-	afterUpdate(() => {
-		if ($remountAddonScroller) {
-			$remountAddonScroller = false;
-		}
-	});
+	onDestroy(editedAddon.subscribe(async addon => {
+		if (addon !== undefined) return;
+		await tick();
+		openedFrom?.focus();
+		openedFrom = null;
+	}));
 </script>
 
-{#if !$remountAddonScroller}
-	<AddonScroller {getPage}onClick={editPublishedAddon} onNewAddonClick={togglePreparePublish}/>
+<div id="my-workshop" hidden={$editedAddon !== undefined}>
+	{#key $workshopListVersion}
+		<AddonScroller {getPage} onClick={editPublishedAddon} onNewAddonClick={publishNewAddon}/>
+	{/key}
+</div>
+
+{#if $editedAddon !== undefined}
+	{#key $editedAddon}
+		<AddonEditor addon={$editedAddon}/>
+	{/key}
 {/if}
 
-<PreparePublish {preparePublish} {updatingAddon}/>
+<style>
+	#my-workshop:not([hidden]) {
+		height: 100%;
+	}
+</style>

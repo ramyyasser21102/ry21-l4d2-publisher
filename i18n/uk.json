@@ -167,8 +167,6 @@
 	"ERR_IMAGE_ERROR": "Помилка Зображення: {data}",
 
 	"icon_instructions": "Дозволені формати: JPG, PNG, GIF\nМаксимальний розмір: 1 MB\nРекомендовано: 512x512",
-	"addon_title": "Назва...",
-	"addon_path": "Шлях аддону...",
 	"icon_file_pick": "Іконка Майстерні",
 	"remove_icon": "Видалити Іконку",
 
@@ -207,5 +205,49 @@
 
 	"publish_icon": "Опублікувати новий значок (НЕ оновлюватиме аддон)",
 
-	"copy_path": "Скопіювати Шлях"
+	"copy_path": "Скопіювати Шлях",
+
+	"fields": {
+		"path": "Файли",
+		"preview": "Значок",
+		"title": "Назва",
+		"description": "Опис",
+		"visibility": "Видимість",
+		"tags": "Мітки"
+	},
+	"visibility": {
+		"private": "Приватний",
+		"unlisted": "Доступ за посиланням",
+		"friends-only": "Лише для друзів",
+		"public": "Для всіх"
+	},
+	"tag_groups": {
+		"survivors": "Ті, хто вижив",
+		"infected": "Заражені",
+		"content": "Вміст",
+		"modes": "Режими гри",
+		"weapons": "Зброя",
+		"items": "Предмети"
+	},
+	"browse_folder": "Вибрати папку аддона",
+	"browse_vpk": "Вибрати файл .vpk",
+	"editor": {
+		"back": "Назад",
+		"new_addon": "Новий аддон",
+		"details": "Відомості",
+		"release": "Випуск",
+		"content": "Папка аддона або файл VPK",
+		"change_notes": "Список змін",
+		"what_changes": "Що зміниться в майстерні",
+		"will_change": "Зміниться: {fields}",
+		"rest_unchanged": "Усе інше в майстерні залишиться як є.",
+		"nothing_changed": "Поки нема чого оновлювати",
+		"missing": "Ще потрібно: {fields}",
+		"needed": "Ще потрібно",
+		"ready": "Готово до публікації",
+		"discard_title": "Скасувати зміни?",
+		"discard_text": "Є зміни, яких ще немає в майстерні. Їх буде втрачено.",
+		"discard": "Скасувати зміни",
+		"keep_editing": "Продовжити"
+	}
 }

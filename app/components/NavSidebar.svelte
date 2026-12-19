@@ -4,6 +4,7 @@
 		{
 			name: 'my_workshop',
 			component: MyWorkshop,
+			background: true,
 		},
 		{
 			name: 'installed_addons',
@@ -23,8 +24,6 @@
 
 	export const pages = writable(pagesManifest);
 
-	export const activeItem = writable(0);
-
 </script>
 
 <script>
@@ -37,6 +36,7 @@
 	import InstalledAddons from '../pages/InstalledAddons.svelte';
 	import MyWorkshop from '../pages/MyWorkshop.svelte';
 	import SidebarItem from './SidebarItem.svelte';
+	import { activeItem } from '../navigation';
 	import Logo from './Logo.svelte';
 
 	function selectPage(page) {

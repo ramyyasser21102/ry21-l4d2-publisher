@@ -164,8 +164,6 @@
 	"ERR_ITEM_NOT_FOUND": "Przedmiot nie znaleziony",
 
 	"icon_instructions": "Akceptowalne formaty: JPG, PNG, GIF\nMaksymalna wielkość pliku: 1 MB\nRekomendowane: 512x512",
-	"addon_title": "Tytuł...",
-	"addon_path": "Ścieżka dodatku...",
 	"icon_file_pick": "Ikona Warsztatu",
 	"remove_icon": "Usuń ikonę",
 
@@ -201,5 +199,51 @@
 
 	"publish_icon": "Opublikuj nową ikonę (Ta czynność NIE aktualizuje dodatku)",
 
-	"copy_path": "Kopiuj ścieżkę"
+	"copy_path": "Kopiuj ścieżkę",
+
+	"fields": {
+		"path": "Pliki",
+		"preview": "Ikona",
+		"title": "Tytuł",
+		"description": "Opis",
+		"visibility": "Widoczność",
+		"tags": "Tagi"
+	},
+	"visibility": {
+		"private": "Prywatny",
+		"unlisted": "Niepubliczny",
+		"friends-only": "Tylko znajomi",
+		"public": "Publiczny"
+	},
+	"tag_groups": {
+		"survivors": "Ocaleni",
+		"infected": "Zarażeni",
+		"content": "Zawartość",
+		"modes": "Tryby gry",
+		"weapons": "Broń",
+		"items": "Przedmioty"
+	},
+	"browse_folder": "Wybierz folder dodatku",
+	"browse_vpk": "Wybierz plik .vpk",
+	"ignored_file_patterns": "Ignorowane wzorce plików",
+	"ignored_for_convenience": "Ten wzorzec plików jest domyślnie ignorowany.",
+	"editor": {
+		"back": "Wstecz",
+		"new_addon": "Nowy dodatek",
+		"details": "Szczegóły",
+		"release": "Wydanie",
+		"content": "Folder dodatku lub plik VPK",
+		"change_notes": "Lista zmian",
+		"what_changes": "Co zmieni się w Warsztacie",
+		"will_change": "Zmieni się: {fields}",
+		"rest_unchanged": "Cała reszta w Warsztacie pozostanie bez zmian.",
+		"nothing_changed": "Nie ma jeszcze nic do aktualizacji",
+		"missing": "Brakuje: {fields}",
+		"needed": "Brakuje",
+		"ready": "Gotowe do publikacji",
+		"discard_title": "Odrzucić zmiany?",
+		"discard_text": "Masz zmiany, których nie ma jeszcze w Warsztacie. Zostaną utracone.",
+		"discard": "Odrzuć zmiany",
+		"keep_editing": "Edytuj dalej"
+	}
 }

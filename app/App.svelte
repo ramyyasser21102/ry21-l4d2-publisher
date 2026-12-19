@@ -2,7 +2,9 @@
 	import { _ } from 'svelte-i18n';
 	import TasksOverlay from './components/TasksOverlay.svelte';
 	import Navbar from './components/Navbar.svelte';
-	import NavSidebar, { pages, activeItem } from './components/NavSidebar.svelte';
+	import NavSidebar, { pages } from './components/NavSidebar.svelte';
+	import { activeItem } from './navigation';
+	import DiscardChanges from './components/DiscardChanges.svelte';
 	import ContextMenuContainer from './components/ContextMenuContainer.svelte';
 </script>
 
@@ -11,6 +13,8 @@
 	<TasksOverlay/>
 
 	<ContextMenuContainer/>
+
+	<DiscardChanges/>
 
 	<Navbar/>
 

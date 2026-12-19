@@ -167,8 +167,6 @@
 	"ERR_IMAGE_ERROR": "Afbeeldingsfout: {data}",
 
 	"icon_instructions": "Geaccepteerde formaten: JPG, PNG, GIF\nMax Grootte: 1 MB\nAanbevolen: 512x512",
-	"addon_title": "Titel...",
-	"addon_path": "Addon Pad...",
 	"icon_file_pick": "Workshop Icoon",
 	"remove_icon": "Verwijder icoon",
 
@@ -205,5 +203,49 @@
 	"locating": "Lokaliseren",
 	"reading_metadata": "Metadata Lezen",
 
-	"publish_icon": "Nieuwe Icoon Publiceren (Zal de addon NIET updaten)"
+	"publish_icon": "Nieuwe Icoon Publiceren (Zal de addon NIET updaten)",
+
+	"fields": {
+		"path": "Bestanden",
+		"preview": "Pictogram",
+		"title": "Titel",
+		"description": "Beschrijving",
+		"visibility": "Zichtbaarheid",
+		"tags": "Tags"
+	},
+	"visibility": {
+		"private": "Privé",
+		"unlisted": "Niet vermeld",
+		"friends-only": "Alleen vrienden",
+		"public": "Openbaar"
+	},
+	"tag_groups": {
+		"survivors": "Overlevenden",
+		"infected": "Geïnfecteerden",
+		"content": "Inhoud",
+		"modes": "Spelmodi",
+		"weapons": "Wapens",
+		"items": "Voorwerpen"
+	},
+	"browse_folder": "Kies een addonmap",
+	"browse_vpk": "Kies een .vpk-bestand",
+	"editor": {
+		"back": "Terug",
+		"new_addon": "Nieuwe addon",
+		"details": "Details",
+		"release": "Publicatie",
+		"content": "Addonmap of VPK-bestand",
+		"change_notes": "Wijzigingsnotities",
+		"what_changes": "Wat er verandert in de Workshop",
+		"will_change": "Wordt gewijzigd: {fields}",
+		"rest_unchanged": "Al het andere blijft zoals het is in de Workshop.",
+		"nothing_changed": "Nog niets om bij te werken",
+		"missing": "Nog nodig: {fields}",
+		"needed": "Nog nodig",
+		"ready": "Klaar om te publiceren",
+		"discard_title": "Wijzigingen weggooien?",
+		"discard_text": "Je hebt wijzigingen die nog niet in de Workshop staan. Ze gaan verloren.",
+		"discard": "Wijzigingen weggooien",
+		"keep_editing": "Verder bewerken"
+	}
 }

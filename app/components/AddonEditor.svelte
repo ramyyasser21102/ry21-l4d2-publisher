@@ -1,0 +1,804 @@
+<script>
+	import { _ } from 'svelte-i18n';
+	import { ChevronLeft, CircleAlert, CloudUpload, Cross, File, Folder, LinkOut } from 'akar-icons-svelte';
+	import { tippyFollow, tippy } from '../tippy';
+	import * as dialog from '@tauri-apps/plugin-dialog';
+	import { invoke } from '@tauri-apps/api/core';
+	import { getCurrentWindow } from '@tauri-apps/api/window';
+	import { playSound } from '../sounds';
+	import FileBrowser from './FileBrowser.svelte';
+	import { writable } from 'svelte/store';
+	import { Transaction } from '../transactions';
+	import filesize from 'filesize';
+	import Loading from './Loading.svelte';
+	import AddonThumbnail from './AddonThumbnail.svelte';
+	import { translateError } from '../i18n';
+	import { Steam } from '../steam';
+	import { onDestroy, onMount } from 'svelte';
+	import WORKSHOP_TAGS from '../workshop-tags.json';
+	import { closeEditor, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
+	import { changedFields, editedFields, isComplete, missingFields, publishedAfter, uploadRequest } from '../upload-request';
+
+	export let addon;
+
+	const VISIBILITIES = ['private', 'unlisted', 'friends-only', 'public'];
+	const ALL_TAGS = Object.values(WORKSHOP_TAGS).flat();
+	const SECTIONS = ['details', 'files', 'release'];
+	const SECTION_OF_FIELD = { path: 'files', changes: 'release' };
+
+	let section = 'details';
+	let published = addon && { ...addon, tags: addon.tags.filter(tag => ALL_TAGS.includes(tag)) };
+	let start = {
+		path: (addon && AppSettings.my_workshop_local_paths[addon.id]) ?? '',
+		preview: null,
+		title: addon?.title ?? '',
+		description: addon?.description ?? '',
+		visibility: addon?.visibility ?? 'private',
+		tags: published?.tags ?? [],
+		changes: '',
+	};
+
+	let { title, description, visibility, tags, changes } = start;
+	let pathValue = start.path;
+	let pathFailMessage = null;
+
+	let vpkIconPath = null;
+	let vpkIconBase64 = addon?.previewUrl ?? null;
+	let vpkEntries = writable([]);
+	let vpkSize = 0;
+	let ignoreGlobs = AppSettings.ignore_globs;
+
+	let upscale = AppSettings.upscale_addon_icon;
+	let canUpscale = false;
+
+	function browseAddon(options) {
+		dialog.open(options).then(path => {
+			if (path && path.length > 0) {
+				checkPath(path);
+			}
+		});
+	}
+
+	function browseIcon() {
+		dialog.open({
+
+			filters: [{
+				extensions: ['jpg', 'jpeg', 'png', 'gif'],
+				name: $_('icon_file_pick')
+			}]
+
+		}).then(path => {
+			if (path) {
+				invoke('verify_icon', { path }).then(([base64, can_upscale]) => {
+					canUpscale = can_upscale;
+					vpkIconPath = path;
+					vpkIconBase64 = base64;
+				}, transactionId => new Transaction(transactionId, () => ''));
+			}
+		});
+	}
+	function removeIcon() {
+		vpkIconPath = null;
+		vpkIconBase64 = null;
+		canUpscale = false;
+	}
+
+	let latestPathCheck = 0;
+	function checkPath(path, successSound) {
+		const pathCheck = ++latestPathCheck;
+		pathValue = path;
+		return invoke('check_addon', { path }).then(([entries, size]) => {
+			if (pathCheck !== latestPathCheck) return;
+
+			$vpkEntries = entries;
+			vpkSize = size;
+			pathFailMessage = null;
+			if (successSound) playSound('success');
+		}, error => {
+			if (pathCheck !== latestPathCheck) return;
+
+			$vpkEntries = [];
+			vpkSize = 0;
+			pathFailMessage = translateError(error);
+			playSound('error');
+		});
+	}
+
+	function changePath(path) {
+		if (path.length > 0) return checkPath(path, true);
+		latestPathCheck++;
+		$vpkEntries = [];
+		vpkSize = 0;
+		pathValue = '';
+		pathFailMessage = null;
+	}
+
+	$: form = {
+		path: pathValue,
+		preview: vpkIconPath,
+		upscale: canUpscale && upscale,
+		title,
+		description,
+		visibility,
+		tags,
+		changes,
+	};
+	$: request = uploadRequest(form, published);
+	$: missing = missingFields(request);
+	$: changed = changedFields(request);
+	$: canPublish = !$isPublishing && pathFailMessage === null && isComplete(request);
+	$: edited = editedFields(form, start);
+	$: hasUnsavedChanges.set(edited.length > 0);
+	$: editedSections = edited.map(field => SECTION_OF_FIELD[field] ?? 'details');
+	$: sectionNames = { details: $_('editor.details'), files: $_('fields.path'), release: $_('editor.release') };
+	$: fieldNames = fields => fields.map(field => $_('fields.' + field)).join(', ');
+	$: fieldText = (field, values) => {
+		if (field === 'visibility') return $_('visibility.' + values.visibility);
+		if (field === 'tags') return values.tags.join(', ');
+		return values[field];
+	};
+
+	function openEntry(path) {
+		if (pathValue.toLowerCase().endsWith('.vpk')) {
+			invoke('extract_preview_entry', { vpkPath: pathValue, entryPath: path })
+				.then(transactionId => new Transaction(transactionId, () => $_('extracting')));
+		} else {
+			invoke('open', { path: pathValue + PATH_SEPARATOR + path });
+		}
+	}
+
+	function openAddon() {
+		invoke('open', { path: pathValue });
+	}
+
+	async function ignoreKeyPress(e) {
+		if (e.which === 13 || e.keyCode === 13 || e.key === 'Enter') {
+			e.preventDefault();
+			const ignore = this.value.trim();
+			if (ignore.length > 0 && AppSettings.ignore_globs.findIndex(s => s === ignore) === -1) {
+				AppSettings.ignore_globs.push(ignore);
+				ignoreGlobs = AppSettings.ignore_globs;
+				await invoke('update_settings', { settings: AppSettings });
+				if (pathValue.length > 0) checkPath(pathValue);
+			}
+			this.value = '';
+		}
+	}
+	async function removeIgnore() {
+		const ignore = this.innerText;
+		const index = AppSettings.ignore_globs.findIndex(s => s === ignore);
+		if (index !== -1) {
+			AppSettings.ignore_globs.splice(index, 1);
+			ignoreGlobs = AppSettings.ignore_globs;
+			await invoke('update_settings', { settings: AppSettings });
+			if (pathValue.length > 0) checkPath(pathValue);
+		}
+	}
+
+	let isOpen = true;
+	function saved(request) {
+		refreshWorkshopList();
+		Steam.MyWorkshop = [];
+		if (request.id) delete Steam.Workshop[request.id];
+		if (!isOpen) return;
+		if (!request.id) return closeEditor();
+
+		published = publishedAfter(published, request);
+		start = { ...start, title: published.title, description: published.description, visibility: published.visibility, tags: published.tags };
+		if (request.path) start.path = request.path;
+		if (request.preview) {
+			vpkIconPath = null;
+			canUpscale = false;
+		}
+		if (request.changes) changes = '';
+	}
+
+	function upload(request) {
+		$isPublishing = true;
+		playSound('success');
+
+		invoke('publish', { request }).then(transactionId => {
+			const transaction = new Transaction(transactionId, transaction => {
+				return $_(transaction.status ?? 'PUBLISH_STARTING', { values: {
+					pct: transaction.progress,
+					data: filesize((transaction.progress / 100) * vpkSize),
+					dataTotal: filesize(vpkSize)
+				}});
+			});
+
+			transaction.listen(event => {
+				if (event.finished) saved(request);
+
+				if (event.finished || event.error || event.cancelled) {
+					$isPublishing = false;
+				}
+			});
+		}, error => {
+			$isPublishing = false;
+			throw error;
+		});
+	}
+
+	function publish() {
+		if (canPublish) upload(request);
+	}
+
+	function publishIcon() {
+		if ($isPublishing || !vpkIconPath) return;
+		upload({ id: published.id, preview: vpkIconPath, upscale: canUpscale && upscale });
+	}
+
+	let page;
+	onMount(() => {
+		page.focus();
+		if (pathValue) checkPath(pathValue);
+	});
+
+	const closeGuard = getCurrentWindow().onCloseRequested(event => {
+		if (!$hasUnsavedChanges) return;
+		event.preventDefault();
+		leaveEditor(() => getCurrentWindow().destroy());
+	});
+	onDestroy(() => {
+		isOpen = false;
+		closeGuard.then(stop => stop());
+	});
+</script>
+
+<div id="addon-editor" tabindex="-1" bind:this={page}>
+	<header>
+		<div id="location">
+			<button type="button" id="back" class="btn" on:click={() => leaveEditor()}><ChevronLeft size="1rem"/>{$_('editor.back')}</button>
+			<nav>
+				<button type="button" on:click={() => leaveEditor()}>{$_('my_workshop')}</button>
+				<span aria-hidden="true">›</span>
+				<button type="button" id="addon-name" dir="auto" on:click={() => section = 'details'}>{published?.title ?? $_('editor.new_addon')}</button>
+				<span aria-hidden="true">›</span>
+				<strong>{sectionNames[section]}</strong>
+			</nav>
+			{#if published}
+				<a class="color" href="https://steamcommunity.com/sharedfiles/filedetails/?id={published.id}" target="_blank">{$_('workshop_page')} <LinkOut size=".8rem"/></a>
+			{/if}
+		</div>
+		<div id="sections">
+			{#each SECTIONS as name}
+				<button type="button" class:active={section === name} aria-current={section === name ? 'page' : undefined} on:click={() => section = name}>
+					{sectionNames[name]}
+					{#if name === 'files' && pathFailMessage}
+						<span class="alert"><CircleAlert size="1rem"/></span>
+					{:else if editedSections.includes(name)}
+						<span class="edited"></span>
+					{/if}
+				</button>
+			{/each}
+		</div>
+	</header>
+
+	<div id="section" class="hide-scroll" inert={$isPublishing || undefined}>
+		<div id="details" hidden={section !== 'details'}>
+			<div id="icon">
+				<div class="label">{$_('fields.preview')}</div>
+				<button type="button" id="icon-container" aria-label={$_('browse')} on:click={browseIcon}>
+					{#if canUpscale && upscale}
+						<div id="addon-icon" class="upscale">
+							<img src={vpkIconBase64} alt=""/>
+							<img src="/img/default_icon.png" alt=""/>
+						</div>
+					{:else if vpkIconPath}
+						<div id="addon-icon"><img src={vpkIconBase64} alt=""/></div>
+					{:else if published}
+						<div id="addon-icon"><AddonThumbnail src={vpkIconBase64}/></div>
+					{:else}
+						<div id="addon-icon"><img src="/img/default_icon.png" alt=""/></div>
+					{/if}
+				</button>
+				<div id="icon-buttons">
+					{#if vpkIconPath}
+						<button type="button" class="btn" on:click={removeIcon}><Cross size="1rem"/>{$_('remove_icon')}</button>
+					{:else}
+						<button type="button" class="btn" on:click={browseIcon}><Folder size="1rem"/>{$_('browse')}</button>
+					{/if}
+					{#if published}
+						<button type="button" class="btn primary icon-only" aria-label={$_('publish_icon')} on:click={publishIcon} use:tippy={$_('publish_icon')} class:disabled={!vpkIconPath} aria-disabled={!vpkIconPath}><CloudUpload size="1rem"/></button>
+					{/if}
+				</div>
+				<p>{$_('icon_instructions')}</p>
+				<label id="upscale" class:disabled={!canUpscale}>
+					<input type="checkbox" bind:checked={upscale} disabled={!canUpscale}/>
+					{$_('upscale_addon_icon')}
+				</label>
+			</div>
+
+			<div id="texts">
+				<label class="label" for="addon-title">{$_('fields.title')}</label>
+				<input type="text" id="addon-title" dir="auto" maxlength="128" bind:value={title}/>
+
+				<label class="label" for="addon-visibility">{$_('fields.visibility')}</label>
+				<select id="addon-visibility" bind:value={visibility}>
+					{#each VISIBILITIES as choice}
+						<option value={choice}>{$_('visibility.' + choice)}</option>
+					{/each}
+				</select>
+
+				<label class="label" for="addon-description">{$_('fields.description')}</label>
+				<textarea id="addon-description" dir="auto" maxlength="7999" bind:value={description}></textarea>
+			</div>
+
+			<div id="tags">
+				<div class="label">{$_('fields.tags')}</div>
+				<div class="panel">
+					{#each Object.entries(WORKSHOP_TAGS) as [group, groupTags]}
+						<fieldset>
+							<legend>{$_('tag_groups.' + group)}</legend>
+							{#each groupTags as tag}
+								<label><input type="checkbox" value={tag} bind:group={tags}/>{tag}</label>
+							{/each}
+						</fieldset>
+					{/each}
+				</div>
+			</div>
+		</div>
+
+		<div id="files" hidden={section !== 'files'}>
+			<div id="content">
+				<label class="label" for="addon-path">{$_('editor.content')}</label>
+				<div id="path-container">
+					<input type="text" id="addon-path" dir="ltr" class:error={pathFailMessage} aria-invalid={pathFailMessage !== null} aria-describedby="path-error" on:change={e => changePath(e.target.value.trim())} value={pathValue}/>
+					<button type="button" class="btn icon-only" aria-label={$_('browse_folder')} on:click={() => browseAddon({ directory: true })} use:tippy={$_('browse_folder')}><Folder size="1rem"/></button>
+					<button type="button" class="btn icon-only" aria-label={$_('browse_vpk')} on:click={() => browseAddon({ filters: [{ extensions: ['vpk'], name: 'VPK' }] })} use:tippy={$_('browse_vpk')}><File size="1rem"/></button>
+				</div>
+				<div id="path-error" role="alert">
+					{#if pathFailMessage}<CircleAlert size="1rem"/> {pathFailMessage}{/if}
+				</div>
+				<FileBrowser fileSelect={path => changePath(path)} background={true} browsePath={pathValue || null} entriesList={vpkEntries} {openEntry} open={openAddon} size={vpkSize}/>
+			</div>
+
+			<div id="ignored">
+				<label class="label" for="add-ignored">{$_('ignored_file_patterns')}</label>
+				<input type="text" id="add-ignored" dir="ltr" placeholder={$_('add_ellipsis')} on:keypress={ignoreKeyPress}/>
+				<div id="ignore" class="panel" dir="ltr">
+					{#each ignoreGlobs as ignore}
+						<button type="button" on:click={removeIgnore}>{ignore}</button>
+					{/each}
+					{#each window.DEFAULT_IGNORE_GLOBS as ignore}
+						<div class="default" use:tippyFollow={$_('ignored_for_convenience')}>{ignore}</div>
+					{/each}
+				</div>
+			</div>
+		</div>
+
+		<div id="release" hidden={section !== 'release'}>
+			{#if published}
+				<label class="label" for="addon-changes">{$_('editor.change_notes')}</label>
+				<textarea id="addon-changes" dir="auto" maxlength="7999" bind:value={changes}></textarea>
+			{/if}
+			<div class="label">{$_('editor.what_changes')}</div>
+			<dl class="panel">
+				{#each [...new Set([...changed, ...missing])] as field}
+					<div>
+						<dt>{$_('fields.' + field)}</dt>
+						<dd>
+							{#if missing.includes(field)}
+								<span class="alert"><CircleAlert size="1rem"/> {$_('editor.needed')}</span>
+							{:else}
+								{#if published && field !== 'path' && field !== 'preview'}
+									<del dir="auto">{fieldText(field, published)}</del>
+								{/if}
+								<ins dir={field === 'path' || field === 'preview' ? 'ltr' : 'auto'}>{fieldText(field, form)}{field === 'path' ? ` (${filesize(vpkSize)})` : ''}</ins>
+							{/if}
+						</dd>
+					</div>
+				{:else}
+					<div>{$_('editor.nothing_changed')}</div>
+				{/each}
+			</dl>
+		</div>
+	</div>
+
+	<footer>
+		<div id="summary">
+			{#if pathFailMessage}
+				<span class="alert"><CircleAlert size="1rem"/> {pathFailMessage}</span>
+			{:else if missing.length > 0}
+				{$_('editor.missing', { values: { fields: fieldNames(missing) } })}
+			{:else if !published}
+				{$_('editor.ready')}
+			{:else if changed.length > 0}
+				{$_('editor.will_change', { values: { fields: fieldNames(changed) } })}
+				<small>{$_('editor.rest_unchanged')}</small>
+			{:else}
+				{$_('editor.nothing_changed')}
+			{/if}
+		</div>
+		<button type="button" id="publish" class="btn primary" on:click={publish} class:disabled={!canPublish} aria-disabled={!canPublish}>
+			{#if $isPublishing}
+				<Loading size="1.1rem"/>
+			{:else}
+				<CloudUpload size="1.1rem"/>{$_(published ? 'update_exclamation' : 'publish_exclamation')}
+			{/if}
+		</button>
+	</footer>
+</div>
+
+<style>
+	#addon-editor {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		outline: none;
+	}
+
+	header {
+		padding: var(--space-3) var(--space-5) 0;
+		border-bottom: 1px solid var(--border);
+	}
+	#location {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+	#location > nav {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		white-space: nowrap;
+		color: var(--text-muted);
+	}
+	#location > nav > button {
+		color: var(--text-secondary);
+	}
+	#location > nav > button:hover {
+		color: var(--text);
+		text-decoration: underline;
+		text-underline-offset: 5px;
+	}
+	#location #addon-name {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	#location strong {
+		color: var(--text);
+		font-weight: 600;
+	}
+	#location > a {
+		white-space: nowrap;
+	}
+	:global([dir='rtl']) #back > :global(svg) {
+		transform: scaleX(-1);
+	}
+
+	#sections {
+		display: flex;
+		gap: var(--space-1);
+		margin-top: var(--space-2);
+	}
+	#sections > button {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 34px;
+		padding: var(--space-2) var(--space-4);
+		border-bottom: 2px solid transparent;
+		color: var(--text-secondary);
+	}
+	#sections > button:hover {
+		color: var(--text);
+	}
+	#sections > button.active {
+		border-color: var(--accent);
+		color: var(--text);
+		font-weight: 600;
+	}
+	#sections > button:focus-visible {
+		outline-offset: -2px;
+	}
+	.edited {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background-color: var(--accent);
+	}
+	.alert, #path-error {
+		color: var(--status-danger-text);
+	}
+
+	#section {
+		flex: 1;
+		min-height: 0;
+	}
+	#section[inert] {
+		opacity: .5;
+	}
+	#section > div {
+		display: flex;
+		gap: var(--space-5);
+		min-height: 100%;
+		padding: var(--space-5);
+	}
+	#section > [hidden] {
+		display: none;
+	}
+	.label {
+		display: block;
+		margin-bottom: var(--space-2);
+		font-weight: 600;
+	}
+
+	#icon {
+		flex: none;
+		width: 12rem;
+	}
+	#icon-container {
+		display: block;
+		width: 100%;
+		overflow: hidden;
+		background-color: var(--bg-sidebar);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+	}
+	#icon-container:hover {
+		border-color: var(--border-strong);
+	}
+	#icon-buttons {
+		display: flex;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
+	}
+	#icon-buttons > .btn:not(.icon-only) {
+		flex: 1;
+	}
+	#addon-icon {
+		width: 100%;
+		height: 12rem;
+		position: relative;
+		max-height: 100%;
+	}
+	#addon-icon > img {
+		background-image: url('/img/transparency.svg');
+		margin: auto;
+		inset: 0;
+		max-width: 100%;
+		max-height: 100%;
+		display: block;
+	}
+	#addon-icon > :global(.thumbnail) {
+		height: 100%;
+	}
+	#addon-icon:not(.upscale) > img {
+		position: absolute;
+	}
+	#addon-icon.upscale {
+		width: max-content;
+		margin: auto;
+	}
+	#addon-icon.upscale img {
+		height: 100%;
+	}
+	#addon-icon.upscale > img:first-child {
+		position: absolute;
+		width: 100%;
+	}
+	#addon-icon.upscale > img:last-child {
+		opacity: 0;
+	}
+
+	#icon > p {
+		white-space: pre-line;
+		line-height: 1.5;
+		font-size: .85em;
+		color: var(--text-secondary);
+	}
+	#upscale {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: .9em;
+		cursor: pointer;
+	}
+	#upscale.disabled {
+		color: var(--text-muted);
+		cursor: default;
+	}
+	#upscale > input {
+		margin: 0;
+	}
+
+	#texts {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	#texts > input, #texts > select {
+		margin-bottom: var(--space-4);
+	}
+	textarea {
+		resize: none;
+		line-height: 1.5;
+	}
+	#addon-description {
+		flex: 1;
+		min-height: 12rem;
+	}
+
+	#tags {
+		flex: none;
+		width: 14rem;
+		display: flex;
+		flex-direction: column;
+	}
+	#tags > .panel {
+		flex: 1 0 20rem;
+		height: 0;
+		overflow: auto;
+		padding: var(--space-3);
+	}
+	#tags fieldset {
+		border: none;
+		padding: 0;
+		margin: 0 0 var(--space-3) 0;
+		break-inside: avoid;
+	}
+	#tags legend {
+		color: var(--accent);
+		font-size: .8em;
+		font-weight: 600;
+		margin-bottom: var(--space-1);
+	}
+	#tags fieldset label {
+		display: flex;
+		align-items: center;
+		padding: 3px 0;
+		font-size: .9em;
+		cursor: pointer;
+	}
+	#tags fieldset label:hover {
+		color: var(--accent-hover);
+	}
+	#tags input {
+		margin: 0;
+		margin-inline-end: var(--space-2);
+	}
+
+	#content {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	#path-container {
+		display: flex;
+		gap: var(--space-2);
+	}
+	#path-container > input {
+		flex: 1;
+		width: 0;
+		font-family: var(--font-mono);
+	}
+	#path-error {
+		margin: var(--space-2) 0;
+		font-size: .9em;
+	}
+	#content > :global(#file-browser) {
+		min-height: 14rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+	}
+	#ignored {
+		flex: none;
+		width: 14rem;
+		display: flex;
+		flex-direction: column;
+	}
+	#ignore {
+		flex: 1 0 10rem;
+		height: 0;
+		margin-top: var(--space-2);
+		overflow: auto;
+	}
+	#ignore > * {
+		display: block;
+		width: 100%;
+		padding: 6px var(--space-2);
+		font-family: var(--font-mono);
+		font-size: .8em;
+		text-align: start;
+		word-break: break-all;
+	}
+	#ignore > *:not(:last-child) {
+		border-bottom: 1px solid var(--border);
+	}
+	#ignore > button:hover {
+		background-color: var(--surface-hover);
+	}
+	#ignore > button:focus-visible {
+		outline-offset: -2px;
+	}
+	#ignore > .default {
+		color: var(--text-muted);
+	}
+
+	#section > #release:not([hidden]) {
+		display: block;
+	}
+	#addon-changes {
+		height: 9rem;
+		margin-bottom: var(--space-5);
+	}
+	dl {
+		margin: 0;
+	}
+	dl > div {
+		display: flex;
+		gap: var(--space-4);
+		padding: var(--space-3);
+	}
+	dl > div:not(:last-child) {
+		border-bottom: 1px solid var(--border);
+	}
+	dt {
+		flex: none;
+		width: 7rem;
+		color: var(--text-secondary);
+	}
+	dd {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+	}
+	dd > del, dd > ins {
+		display: block;
+		max-height: 10rem;
+		overflow: auto;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+	dd > del {
+		margin-bottom: var(--space-1);
+		color: var(--text-muted);
+		text-decoration: line-through;
+	}
+
+	footer {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		padding: var(--space-3) var(--space-5);
+		background-color: var(--bg-sidebar);
+		border-top: 1px solid var(--border);
+	}
+	#summary {
+		flex: 1;
+		min-width: 0;
+	}
+	#summary > small {
+		display: block;
+		margin-top: 2px;
+		color: var(--text-secondary);
+	}
+	#publish {
+		min-width: 7rem;
+	}
+
+	@media (max-width: 1000px) {
+		#section > #details:not([hidden]) {
+			flex-wrap: wrap;
+		}
+		#tags {
+			width: 100%;
+		}
+		#tags > .panel {
+			flex: none;
+			height: auto;
+			columns: 3;
+		}
+		#ignored {
+			width: 11rem;
+		}
+	}
+</style>

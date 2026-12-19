@@ -59,3 +59,22 @@ test('every language has all of the settings text', () => {
 		assert.ok(readStrings(language).based_on, `${language} is missing based_on`);
 	}
 });
+
+test('every language has all of the addon page text', () => {
+	const languages = fs.readdirSync(new URL('../i18n/', import.meta.url)).map(file => file.replace('.json', ''));
+	const groups = ['editor', 'fields', 'visibility', 'tag_groups'];
+	const texts = ['publish_new', 'publish_exclamation', 'update_exclamation', 'publish_icon', 'workshop_page', 'browse', 'browse_folder', 'browse_vpk', 'remove_icon', 'icon_instructions', 'upscale_addon_icon', 'ignored_file_patterns', 'ignored_for_convenience', 'add_ellipsis', 'file_browser', 'file_browser_select', 'no_files_found'];
+	const english = readStrings('en');
+	for (const language of languages) {
+		const strings = readStrings(language);
+		for (const group of groups) {
+			const translated = new Map(flatten(strings[group] ?? {}));
+			for (const [key, text] of flatten(english[group])) {
+				assert.ok(translated.get(key), `${language} is missing ${group}/${key}`);
+				assert.deepEqual(placeholders(translated.get(key)), placeholders(text), `${language} ${group}/${key}`);
+			}
+		}
+		for (const key of texts) assert.ok(strings[key], `${language} is missing ${key}`);
+		for (const unused of ['update_warning', 'addon_title', 'addon_path', 'addon_description', 'changelog']) assert.ok(!(unused in strings), `${language} still has ${unused}`);
+	}
+});

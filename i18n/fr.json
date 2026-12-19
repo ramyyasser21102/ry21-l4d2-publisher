@@ -167,8 +167,6 @@
 	"ERR_IMAGE_ERROR": "Erreur d'image : {data}",
 
 	"icon_instructions": "Formats : JPG, PNG, GIF\nTaille max : 1 Mo\nRecommandé : 512x512",
-	"addon_title": "Titre...",
-	"addon_path": "Chemin d'accès de l'addon...",
 	"icon_file_pick": "Icône Workshop",
 	"remove_icon": "Supprimer l'icône",
 
@@ -207,5 +205,49 @@
 
 	"publish_icon": "Publier une nouvelle icône (ne mettra PAS l'addon à jour)",
 
-	"copy_path": "Copier le chemin"
+	"copy_path": "Copier le chemin",
+
+	"fields": {
+		"path": "Fichiers",
+		"preview": "Icône",
+		"title": "Titre",
+		"description": "Description",
+		"visibility": "Visibilité",
+		"tags": "Tags"
+	},
+	"visibility": {
+		"private": "Privé",
+		"unlisted": "Non répertorié",
+		"friends-only": "Amis seulement",
+		"public": "Public"
+	},
+	"tag_groups": {
+		"survivors": "Survivants",
+		"infected": "Infectés",
+		"content": "Contenu",
+		"modes": "Modes de jeu",
+		"weapons": "Armes",
+		"items": "Objets"
+	},
+	"browse_folder": "Choisir un dossier d’addon",
+	"browse_vpk": "Choisir un fichier .vpk",
+	"editor": {
+		"back": "Retour",
+		"new_addon": "Nouvel addon",
+		"details": "Détails",
+		"release": "Publication",
+		"content": "Dossier de l’addon ou fichier VPK",
+		"change_notes": "Notes de version",
+		"what_changes": "Ce qui va changer sur le Workshop",
+		"will_change": "Va changer : {fields}",
+		"rest_unchanged": "Tout le reste ne change pas sur le Workshop.",
+		"nothing_changed": "Rien à mettre à jour pour le moment",
+		"missing": "Il manque : {fields}",
+		"needed": "Manquant",
+		"ready": "Prêt à publier",
+		"discard_title": "Abandonner les modifications ?",
+		"discard_text": "Certaines modifications ne sont pas encore sur le Workshop. Elles seront perdues.",
+		"discard": "Abandonner",
+		"keep_editing": "Continuer la modification"
+	}
 }

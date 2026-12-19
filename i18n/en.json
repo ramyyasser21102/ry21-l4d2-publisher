@@ -189,12 +189,9 @@
 	"ERR_IMAGE_ERROR": "Image Error: {data}",
 
 	"icon_instructions": "Accepted Formats: JPG, PNG, GIF\nMax Size: 1 MB\nRecommended: 512x512",
-	"addon_title": "Title...",
-	"addon_path": "Addon Path...",
 	"icon_file_pick": "Workshop Icon",
 	"remove_icon": "Remove Icon",
 
-	"addon_description": "Description...",
 	"browse_folder": "Choose an addon folder",
 	"browse_vpk": "Choose a .vpk file",
 
@@ -233,8 +230,6 @@
 	"file_browser_select": "Drop a file here or click to browse",
 	"no_files_found": "No files found",
 	"upscale_addon_icon": "Scale to 512x512",
-	"changelog": "Change note...",
-	"update_warning": "You are pushing an UPDATE to {title} ({id})\nChanges: {fields}",
 
 	"PUBLISH_PACKING": "Packing {pct}% ({data} / {dataTotal})",
 	"PUBLISH_STARTING": "Connecting to Steam",
@@ -258,5 +253,25 @@
 
 	"publish_icon": "Publish New Icon (Will NOT update the addon)",
 
-	"copy_path": "Copy Path"
+	"copy_path": "Copy Path",
+
+	"editor": {
+		"back": "Back",
+		"new_addon": "New addon",
+		"details": "Details",
+		"release": "Release",
+		"content": "Addon folder or VPK file",
+		"change_notes": "Change notes",
+		"what_changes": "What will change on the Workshop",
+		"will_change": "Will change: {fields}",
+		"rest_unchanged": "Everything else stays as it is on the Workshop.",
+		"nothing_changed": "Nothing to update yet",
+		"missing": "Still needed: {fields}",
+		"needed": "Still needed",
+		"ready": "Ready to publish",
+		"discard_title": "Discard your changes?",
+		"discard_text": "You have changes that are not on the Workshop yet. They will be lost.",
+		"discard": "Discard changes",
+		"keep_editing": "Keep editing"
+	}
 }

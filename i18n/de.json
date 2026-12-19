@@ -132,5 +132,63 @@
 	"FS_ANALYZER_CACHING": "Zwischenspeichern...",
 	"FS_ANALYZER_SERIALIZING": "Serialisieren...",
 	"FS_ANALYZER_COMPUTING": "Verarbeiten...",
-	"FS_ANALYZER_TAGGIFYING": "Verschlagworten..."
+	"FS_ANALYZER_TAGGIFYING": "Verschlagworten...",
+
+	"fields": {
+		"path": "Dateien",
+		"preview": "Symbol",
+		"title": "Titel",
+		"description": "Beschreibung",
+		"visibility": "Sichtbarkeit",
+		"tags": "Tags"
+	},
+	"visibility": {
+		"private": "Privat",
+		"unlisted": "Nicht gelistet",
+		"friends-only": "Nur Freunde",
+		"public": "Öffentlich"
+	},
+	"tag_groups": {
+		"survivors": "Überlebende",
+		"infected": "Infizierte",
+		"content": "Inhalt",
+		"modes": "Spielmodi",
+		"weapons": "Waffen",
+		"items": "Gegenstände"
+	},
+	"browse_folder": "Addon-Ordner auswählen",
+	"browse_vpk": "VPK-Datei auswählen",
+	"publish_new": "Neu veröffentlichen...",
+	"icon_instructions": "Formate: JPG, PNG, GIF\nMaximale Größe: 1 MB\nEmpfohlen: 512x512",
+	"remove_icon": "Symbol entfernen",
+	"publish_exclamation": "Veröffentlichen!",
+	"update_exclamation": "Aktualisieren!",
+	"add_ellipsis": "Hinzufügen...",
+	"ignored_file_patterns": "Ignorierte Dateimuster",
+	"ignored_for_convenience": "Dieses Dateimuster wird standardmäßig ignoriert.",
+	"file_browser": "Dateibrowser",
+	"file_browser_select": "Klicken, um einen Ordner auszuwählen",
+	"no_files_found": "Keine Dateien gefunden",
+	"upscale_addon_icon": "Auf 512x512 skalieren",
+	"workshop_page": "Workshop-Seite",
+	"publish_icon": "Neues Symbol veröffentlichen (das Addon wird NICHT aktualisiert)",
+	"editor": {
+		"back": "Zurück",
+		"new_addon": "Neues Addon",
+		"details": "Details",
+		"release": "Veröffentlichung",
+		"content": "Addon-Ordner oder VPK-Datei",
+		"change_notes": "Änderungshinweise",
+		"what_changes": "Was sich im Workshop ändert",
+		"will_change": "Wird geändert: {fields}",
+		"rest_unchanged": "Alles andere bleibt im Workshop, wie es ist.",
+		"nothing_changed": "Noch nichts zu aktualisieren",
+		"missing": "Fehlt noch: {fields}",
+		"needed": "Fehlt noch",
+		"ready": "Bereit zum Veröffentlichen",
+		"discard_title": "Änderungen verwerfen?",
+		"discard_text": "Einige Änderungen sind noch nicht im Workshop. Sie gehen verloren.",
+		"discard": "Änderungen verwerfen",
+		"keep_editing": "Weiter bearbeiten"
+	}
 }
