@@ -79,7 +79,7 @@
 	"downloading_empty": "Henüz indirme yok",
 	"downloading_empty_hint": "Bir eklenti veya koleksiyon indirmek için yukarıya bir Atölye bağlantısı yapıştırın.",
 	"extracting_empty": "Çıkarılacak bir şey yok",
-	"extracting_empty_hint": "İndirilen eklentiler burada çıkarılır. Klasör düğmesiyle VPK dosyaları da seçebilirsiniz.",
+	"extracting_empty_hint": "İndirilen eklentiler siz çıkarana kadar burada bekler. Klasör düğmesiyle VPK dosyaları da seçebilirsiniz.",
 	"set_destination": "Hedef Belirle",
 
 	"addon": "Eklenti",
@@ -148,6 +148,10 @@
 	"queued": "Sıraya Alındı",
 	"remove_all": "Hepsini Kaldır",
 	"remove_all_warning": "Bu işlem listeyi temizler ve tamamlanmamış tüm işleri iptal eder.",
+	"waiting_to_start": "Bekliyor",
+	"download_all": "Hepsini İndir",
+	"extract_all": "Hepsini Çıkar",
+	"remove_running_warning": "Bu iş henüz tamamlanmadı. Kaldırırsanız iptal edilir.",
 	"open_all": "Hepsini Aç",
 
 	"ERR_UNKNOWN": "Bilinmeyen Hata",
@@ -201,7 +205,6 @@
 	"download": "İndir",
 	"sent_to_downloader": "İndiriciye Gönderildi",
 
-	"locating": "Bulunuyor",
 	"reading_metadata": "Metadata Okunuyor",
 
 	"publish_icon": "Yeni Resim Yayınla (Eklentiyi Güncellemeyecek)",

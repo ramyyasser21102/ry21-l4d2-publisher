@@ -81,7 +81,7 @@
 	"downloading_empty": "No downloads yet",
 	"downloading_empty_hint": "Paste a Workshop link above to download an addon or a collection.",
 	"extracting_empty": "Nothing to extract",
-	"extracting_empty_hint": "Downloaded addons are extracted here. You can also choose VPK files with the folder button.",
+	"extracting_empty_hint": "Downloaded addons wait here until you extract them. You can also choose VPK files with the folder button.",
 	"set_destination": "Set Destination",
 
 	"addon": "Addon",
@@ -150,6 +150,10 @@
 	"queued": "Queued",
 	"remove_all": "Remove All",
 	"remove_all_warning": "This clears the list and cancels every job that has not finished.",
+	"waiting_to_start": "Waiting",
+	"download_all": "Download All",
+	"extract_all": "Extract All",
+	"remove_running_warning": "This job has not finished. Removing it cancels it.",
 	"open_all": "Open All",
 
 	"ERR_UNKNOWN": "Unknown Error",
@@ -249,7 +253,6 @@
 	"download": "Download",
 	"sent_to_downloader": "Sent to Downloader",
 
-	"locating": "Locating",
 	"reading_metadata": "Reading Metadata",
 
 	"publish_icon": "Publish New Icon (Will NOT update the addon)",

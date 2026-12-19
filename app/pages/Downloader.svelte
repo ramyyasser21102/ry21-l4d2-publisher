@@ -21,6 +21,7 @@
 	import Loading from '../components/Loading.svelte';
 	import { Steam } from '../steam';
 	import { workshopIds } from '../workshop-ids';
+	import { addWaiting, inDisplayOrder, isRunning } from '../downloader-list';
 	import { writable } from 'svelte/store';
 
 	let extractingJobs = [];
@@ -28,6 +29,7 @@
 
 	let extractingWorkers = 0;
 	let downloadingWorkers = 0;
+	let lookups = 0;
 
 	function pushTransaction(jobType, args) {
 		const timestamp = new Date().getTime();
@@ -57,6 +59,7 @@
 						const [tag, data] = event.data;
 						if (tag === 0) {
 							job.ws_id = data;
+							dropWaitingDownload(data);
 							downloadingJobs.push(job);
 						} else if (tag === 1) {
 							job.size = data;
@@ -152,10 +155,35 @@
 		}
 		this.value = '';
 
-		invoke('workshop_download', { ids });
+		findAddons(ids);
 
 		playSound('success');
 	}
+	async function findAddons(ids) {
+		lookups++;
+		try {
+			const found = await invoke('find_workshop_addons', { ids });
+			const additions = found.map(({ id, size }) => ({ type: JOB_TYPE_DOWNLOAD, ws_id: id, size }));
+			downloadingJobs = addWaiting(downloadingJobs, additions, 'ws_id');
+		} finally {
+			lookups--;
+		}
+	}
+	function dropWaitingDownload(id) {
+		downloadingJobs = downloadingJobs.filter(job => !job.waiting || job.ws_id !== id);
+	}
+
+	function startDownloads(jobs) {
+		const started = new Set(jobs);
+		downloadingJobs = downloadingJobs.filter(job => !started.has(job));
+		invoke('workshop_download', { ids: jobs.map(job => job.ws_id) });
+	}
+	function startExtractions(jobs) {
+		const started = new Set(jobs);
+		extractingJobs = extractingJobs.filter(job => !started.has(job));
+		invoke('downloader_extract_vpks', { vpks: jobs.map(job => ({ path: job.srcPath, workshopId: job.downloadedId })) });
+	}
+
 	function checkEmptyInput() {
 		if (this.value.length === 0) hasInvalidInput = false;
 	}
@@ -185,6 +213,11 @@
 		pushTransaction(JOB_TYPE_EXTRACT, [new Transaction(transaction_id), srcPath, fileName, ws_id]);
 	});
 
+	listen('DownloadReady', ({ payload: [srcPath, ws_id, size] }) => {
+		dropWaitingDownload(ws_id);
+		extractingJobs = addWaiting(extractingJobs, [{ type: JOB_TYPE_EXTRACT, srcPath, ws_id, downloadedId: ws_id, size }], 'srcPath');
+	});
+
 	listen('DownloadStarted', ({ payload: transaction_id }) => {
 		pushTransaction(JOB_TYPE_DOWNLOAD, [new Transaction(transaction_id)]);
 	});
@@ -198,29 +231,64 @@
 			}]
 		}).then(files => {
 			if (files && files.length > 0) {
-				invoke('downloader_extract_vpks', { paths: files });
+				addChosenVPKs(files);
 			}
 		});
 	}
 
-	function removeAll(jobs) {
-		while (jobs.length > 0) {
-			const job = jobs[0];
-			if (job.transaction.finished) {
-				job.transaction.emit({ cancelled: true });
+	function addChosenVPKs(paths) {
+		const additions = paths.map(srcPath => ({ type: JOB_TYPE_EXTRACT, srcPath, fileName: srcPath.split(/[\\/]/).pop() }));
+		extractingJobs = addWaiting(extractingJobs, additions, 'srcPath');
+
+		for (const job of extractingJobs.filter(job => job.waiting && paths.includes(job.srcPath))) {
+			Steam.getAddon(job.srcPath).then(vpk => {
+				if (!vpk?.installed) return;
+				job.fileName = vpk.installed.title ?? job.fileName;
+				job.ws_id ??= vpk.installed.id;
+				job.size = vpk.installed.size;
+				extractingJobs = extractingJobs;
+			});
+		}
+	}
+
+	function removeJobs(jobs) {
+		const removed = new Set(jobs);
+		const isKept = job => !job.waiting || !removed.has(job);
+		downloadingJobs = downloadingJobs.filter(isKept);
+		extractingJobs = extractingJobs.filter(isKept);
+
+		for (const { transaction } of jobs.filter(job => !job.waiting)) {
+			if (transaction.finished) {
+				transaction.emit({ cancelled: true });
 			} else {
-				job.transaction.cancel();
+				transaction.cancel();
 			}
 		}
 	}
 
-	let jobsToRemove = null;
-	function cancelRemoveAll() {
-		jobsToRemove = null;
+	let jobsToRemove = [];
+	let isRemovingAll = true;
+	let isConfirmingRemoval = false;
+	function askToRemoveAll(jobs) {
+		jobsToRemove = jobs;
+		isRemovingAll = true;
+		isConfirmingRemoval = true;
 	}
-	function confirmRemoveAll() {
-		removeAll(jobsToRemove);
-		jobsToRemove = null;
+	function askToRemove(job) {
+		if (isRunning(job)) {
+			jobsToRemove = [job];
+			isRemovingAll = false;
+			isConfirmingRemoval = true;
+		} else {
+			removeJobs([job]);
+		}
+	}
+	function cancelRemoval() {
+		isConfirmingRemoval = false;
+	}
+	function confirmRemoval() {
+		removeJobs([...jobsToRemove]);
+		isConfirmingRemoval = false;
 	}
 
 	function openAll() {
@@ -232,6 +300,8 @@
 		}
 	}
 
+	$: waitingDownloads = downloadingJobs.filter(job => job.waiting);
+	$: waitingExtractions = extractingJobs.filter(job => job.waiting);
 	$: {
 		downloaderJobs.set(extractingWorkers + downloadingWorkers);
 	}
@@ -257,7 +327,7 @@
 			<h2>
 				<CloudDownload size="2rem"/>
 				{$_('downloading')}
-				{#if downloadingWorkers > 0}
+				{#if downloadingWorkers > 0 || lookups > 0}
 					<span class="working"><Loading size="1.2rem" inline/></span>
 				{/if}
 			</h2>
@@ -273,20 +343,8 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each downloadingJobs as job}
-							{#if job.transaction.progress > 0 && job.transaction.progress < 100}
-								<DownloaderJob {job}/>
-							{/if}
-						{/each}
-						{#each downloadingJobs as job}
-							{#if job.transaction.progress <= 0 && !('error' in job.transaction)}
-								<DownloaderJob {job}/>
-							{/if}
-						{/each}
-						{#each downloadingJobs as job}
-							{#if 'error' in job.transaction}
-								<DownloaderJob {job}/>
-							{/if}
+						{#each inDisplayOrder(downloadingJobs) as job (job)}
+							<DownloaderJob {job} remove={askToRemove} start={job => startDownloads([job])}/>
 						{/each}
 					</tbody>
 				</table>
@@ -297,7 +355,8 @@
 				{/if}
 			</div>
 			<div class="buttons">
-				<button type="button" class="btn" disabled={downloadingJobs.length === 0} on:click={() => jobsToRemove = downloadingJobs}>{$_('remove_all')}</button>
+				<button type="button" class="btn primary" disabled={waitingDownloads.length === 0} on:click={() => startDownloads(waitingDownloads)}>{$_('download_all')}</button>
+				<button type="button" class="btn" disabled={downloadingJobs.length === 0} on:click={() => askToRemoveAll(downloadingJobs)}>{$_('remove_all')}</button>
 			</div>
 		</div>
 
@@ -321,20 +380,8 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each extractingJobs as job}
-							{#if job.transaction.progress > 0 && job.transaction.progress < 100}
-								<DownloaderJob {job}/>
-							{/if}
-						{/each}
-						{#each extractingJobs as job}
-							{#if job.transaction.progress <= 0 && !('error' in job.transaction)}
-								<DownloaderJob {job}/>
-							{/if}
-						{/each}
-						{#each extractingJobs as job}
-							{#if job.transaction.progress >= 100 || 'error' in job.transaction}
-								<DownloaderJob {job}/>
-							{/if}
+						{#each inDisplayOrder(extractingJobs) as job (job)}
+							<DownloaderJob {job} remove={askToRemove} start={job => startExtractions([job])}/>
 						{/each}
 					</tbody>
 				</table>
@@ -345,21 +392,22 @@
 				{/if}
 			</div>
 			<div class="buttons">
-				<button type="button" class="btn" disabled={extractingJobs.length === 0} on:click={() => jobsToRemove = extractingJobs}>{$_('remove_all')}</button>
+				<button type="button" class="btn primary" disabled={waitingExtractions.length === 0} on:click={() => startExtractions(waitingExtractions)}>{$_('extract_all')}</button>
 				<button type="button" class="btn" disabled={!extractingJobs.some(job => job.path)} on:click={openAll}>{$_('open_all')}</button>
+				<button type="button" class="btn" disabled={extractingJobs.length === 0} on:click={() => askToRemoveAll(extractingJobs)}>{$_('remove_all')}</button>
 			</div>
 		</div>
 	</div>
 
 	<DestinationSelect text={$_('set_destination')} active={destinationModal} callback={setDestination} cancel={cancelDestination} forceCreateFolder={true}/>
 
-	<Modal id="confirm-remove-all" active={jobsToRemove !== null} cancel={cancelRemoveAll} padding="1.5rem">
+	<Modal id="confirm-remove-all" active={isConfirmingRemoval} cancel={cancelRemoval} padding="1.5rem">
 		<div class="confirmation">
-			<h2>{$_('remove_all')}</h2>
-			<p>{$_('remove_all_warning')}</p>
+			<h2>{$_(isRemovingAll ? 'remove_all' : 'editor.remove')}</h2>
+			<p>{$_(isRemovingAll ? 'remove_all_warning' : 'remove_running_warning')}</p>
 			<div class="buttons">
-				<button type="button" class="btn" on:click={cancelRemoveAll}>{$_('cancel')}</button>
-				<button type="button" class="btn danger" on:click={confirmRemoveAll}>{$_('remove_all')}</button>
+				<button type="button" class="btn" on:click={cancelRemoval}>{$_('cancel')}</button>
+				<button type="button" class="btn danger" on:click={confirmRemoval}>{$_(isRemovingAll ? 'remove_all' : 'editor.remove')}</button>
 			</div>
 		</div>
 	</Modal>
@@ -464,6 +512,11 @@
 	#layout .table th.progress {
 		width: 22%;
 	}
+	@media (max-width: 1150px) {
+		#layout .table th.speed, #layout .table th.total {
+			display: none;
+		}
+	}
 	#layout .working {
 		display: flex;
 		margin-inline-start: var(--space-3);
@@ -502,6 +555,7 @@
 	}
 	.buttons .btn {
 		flex: 1;
+		padding-inline: var(--space-1);
 	}
 
 	.confirmation {

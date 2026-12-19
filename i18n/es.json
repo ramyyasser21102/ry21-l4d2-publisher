@@ -79,7 +79,7 @@
 	"downloading_empty": "Aún no hay descargas",
 	"downloading_empty_hint": "Pega arriba un enlace de Workshop para descargar un addon o una colección.",
 	"extracting_empty": "Nada que extraer",
-	"extracting_empty_hint": "Los addons descargados se extraen aquí. También puedes elegir archivos VPK con el botón de carpeta.",
+	"extracting_empty_hint": "Los addons descargados esperan aquí hasta que los extraigas. También puedes elegir archivos VPK con el botón de carpeta.",
 	"set_destination": "Establecer destino",
 
 	"addon": "Addon",
@@ -148,6 +148,10 @@
 	"queued": "En fila",
 	"remove_all": "Quitar todos",
 	"remove_all_warning": "Esto vacía la lista y cancela todas las tareas que no hayan terminado.",
+	"waiting_to_start": "En espera",
+	"download_all": "Descargar todos",
+	"extract_all": "Extraer todos",
+	"remove_running_warning": "Esta tarea no ha terminado. Si la quitas, se cancelará.",
 	"open_all": "Abrir todos",
 
 	"ERR_UNKNOWN": "Error Desconocido",
@@ -200,7 +204,6 @@
 	"download": "Descargar",
 	"sent_to_downloader": "Enviar al descargador",
 
-	"locating": "Localizando",
 	"reading_metadata": "Leyendo metadata",
 
 	"publish_icon": "Publicar nuevo icono (No actualizará el addon)",

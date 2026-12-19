@@ -79,7 +79,7 @@
 	"downloading_empty": "暂无下载",
 	"downloading_empty_hint": "在上方粘贴创意工坊链接，即可下载模组或合集。",
 	"extracting_empty": "没有需要解压的内容",
-	"extracting_empty_hint": "下载的模组会在此处解压。您也可以使用文件夹按钮选择 VPK 文件。",
+	"extracting_empty_hint": "下载的模组会在此处等待您解压。您也可以使用文件夹按钮选择 VPK 文件。",
 	"set_destination": "设置解压位置",
 
 	"addon": "模组",
@@ -148,6 +148,10 @@
 	"queued": "等待",
 	"remove_all": "移除所有",
 	"remove_all_warning": "这将清空列表并取消所有未完成的任务。",
+	"waiting_to_start": "等待开始",
+	"download_all": "下载所有",
+	"extract_all": "解压所有",
+	"remove_running_warning": "此任务尚未完成。移除后将会取消。",
 	"open_all": "打开所有",
 
 	"ERR_UNKNOWN": "未知错误",
@@ -200,7 +204,6 @@
 	"download": "下载",
 	"sent_to_downloader": "添加至下载列表",
 
-	"locating": "正在定位",
 	"reading_metadata": "读取元数据...",
 
 	"publish_icon": "更新图标（不会更新模组）",

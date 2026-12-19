@@ -52,6 +52,18 @@ test('every language explains the empty downloader', () => {
 	}
 });
 
+test('every language explains the waiting downloads and extractions', () => {
+	const english = readStrings('en');
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const language = file.replace('.json', '');
+		const strings = readStrings(language);
+		for (const key of ['download', 'extract', 'waiting_to_start', 'download_all', 'extract_all', 'remove_running_warning']) {
+			assert.ok(strings[key], `${language} is missing ${key}`);
+		}
+		if (language !== 'en') assert.notEqual(strings.remove_running_warning, english.remove_running_warning, language);
+	}
+});
+
 test('every language has all of the settings text', () => {
 	const settingsKeys = language => flatten(readStrings(language).settings).map(([key]) => key).sort();
 	for (const language of ['ar', 'de', 'es', 'fr', 'kr', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'uk', 'zh-cn']) {

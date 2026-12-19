@@ -1,21 +1,16 @@
 use parking_lot::{Condvar, Mutex, MutexGuard};
-use rayon::ThreadPool;
+use serde::Serialize;
 
 use std::{
 	collections::HashSet, path::PathBuf, sync::{atomic::AtomicBool, Arc}
 };
 
-use steamworks::{ClientManager, ItemState, PublishedFileId, QueryResults, UGC};
+use steamworks::{ClientManager, FileType, ItemState, PublishedFileId, QueryResults, UGC};
 
-use crate::{
-	vpk::ExtractDestination,
-	transactions::Transaction,
-	VPKFile, L4D2_APP_ID,
-};
+use crate::{transactions::Transaction, L4D2_APP_ID};
 
 lazy_static! {
 	pub static ref DOWNLOADS: Downloads = Downloads::init();
-	static ref THREAD_POOL: ThreadPool = thread_pool!();
 }
 
 #[derive(Debug)]
@@ -23,7 +18,6 @@ pub struct DownloadInner {
 	item: PublishedFileId,
 	transaction: Transaction,
 	sent_total: AtomicBool,
-	extract_destination: ExtractDestination,
 }
 impl std::hash::Hash for DownloadInner {
 	fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
@@ -43,6 +37,21 @@ impl std::ops::Deref for DownloadInner {
 	}
 }
 pub type Download = Arc<DownloadInner>;
+
+enum QueriedItem {
+	Addon(u32),
+	Collection(Vec<PublishedFileId>),
+}
+
+#[derive(Debug, Serialize)]
+pub struct FoundAddon {
+	id: PublishedFileId,
+	size: u32,
+}
+
+fn downloaded_file(ugc: &UGC<ClientManager>, item: PublishedFileId) -> Option<PathBuf> {
+	ugc.item_install_info(item).map(|info| PathBuf::from(info.folder)).filter(|path| path.is_file())
+}
 
 fn ready_to_start(waiting: &mut Vec<Download>, in_progress: &[Download]) -> Vec<Download> {
 	let mut ready = Vec::new();
@@ -73,28 +82,9 @@ impl Downloads {
 		}
 	}
 
-	fn extract(folder: PathBuf, item: PublishedFileId, extract_destination: ExtractDestination) {
-		THREAD_POOL.spawn(move || {
-			let transaction = transaction!();
-			transaction.status("locating");
-
-			webview_emit!("ExtractionStarted", (transaction.id, turbonone!(), turbonone!(), Some(item)));
-
-			if !folder.is_file() {
-				return transaction.error("ERR_DOWNLOAD_MISSING", turbonone!());
-			}
-			let mut vpk = match VPKFile::open(folder) {
-				Ok(vpk) => vpk,
-				Err(err) => return transaction.error(err.to_string(), turbonone!()),
-			};
-			vpk.set_ws_id(item);
-
-			transaction.status("reading_metadata");
-			let title = vpk.metadata().ok().map(|metadata| metadata.title.to_owned());
-			transaction.data((title, vpk.size));
-
-			vpk.extract(extract_destination, &transaction, false).ok();
-		});
+	fn ready_to_extract(path: PathBuf, item: PublishedFileId) {
+		let size = path.metadata().map(|metadata| metadata.len()).unwrap_or(0);
+		webview_emit!("DownloadReady", (path, item, size));
 	}
 
 	fn fail_download(item: PublishedFileId, error: &'static str) {
@@ -104,16 +94,11 @@ impl Downloads {
 		transaction.error(error, turbonone!());
 	}
 
-	fn push_download(
-		ugc: &UGC<ClientManager>,
-		pending: &mut MutexGuard<Vec<Arc<DownloadInner>>>,
-		extract_destination: &Arc<ExtractDestination>,
-		item: PublishedFileId,
-	) {
+	fn push_download(ugc: &UGC<ClientManager>, pending: &mut MutexGuard<Vec<Download>>, item: PublishedFileId) {
 		let state = ugc.item_state(item);
 		if state.intersects(ItemState::INSTALLED) && !state.intersects(ItemState::NEEDS_UPDATE) {
-			if let Some(info) = ugc.item_install_info(item) {
-				Downloads::extract(PathBuf::from(info.folder), item, (**extract_destination).clone());
+			if let Some(path) = downloaded_file(ugc, item) {
+				Downloads::ready_to_extract(path, item);
 			} else {
 				Downloads::fail_download(item, "ERR_DOWNLOAD_MISSING");
 			}
@@ -122,7 +107,6 @@ impl Downloads {
 				item,
 				sent_total: AtomicBool::new(false),
 				transaction: transaction!(),
-				extract_destination: (**extract_destination).clone(),
 			});
 
 			webview_emit!("DownloadStarted", download.transaction.id);
@@ -132,126 +116,79 @@ impl Downloads {
 		}
 	}
 
-	pub fn download(&self, mut ids: Vec<PublishedFileId>) {
-		let extract_destination = Arc::new(app_data!().settings.read().extract_destination.to_owned());
+	fn find(ids: Vec<PublishedFileId>) -> Vec<FoundAddon> {
+		let mut found = Vec::new();
+		let mut seen: HashSet<PublishedFileId> = ids.iter().copied().collect();
+		let mut unresolved = ids;
 
-		struct PossibleCollectionsState {
-			queue: Vec<PublishedFileId>,
-			downloaded: HashSet<PublishedFileId>,
-		}
-		impl PossibleCollectionsState {
-			fn new(queue: Vec<PublishedFileId>) -> Self {
-				Self {
-					downloaded: HashSet::from_iter(queue.iter().copied()),
-					queue,
+		while !unresolved.is_empty() {
+			let queried = std::mem::take(&mut unresolved);
+			let Some(items) = Downloads::query(&queried) else {
+				for item in queried {
+					Downloads::fail_download(item, "ERR_DOWNLOAD_FAILED");
+				}
+				break;
+			};
+			for (id, item) in queried.into_iter().zip(items) {
+				match item {
+					Some(QueriedItem::Addon(size)) => found.push(FoundAddon { id, size }),
+					Some(QueriedItem::Collection(children)) => unresolved.extend(children.into_iter().filter(|child| seen.insert(*child))),
+					None => Downloads::fail_download(id, "ERR_ITEM_NOT_FOUND"),
 				}
 			}
 		}
 
-		let possible_collections: Arc<Mutex<PossibleCollectionsState>> = Arc::new(Mutex::new(PossibleCollectionsState::new({
-			if let Some(workshop) = steam!().workshop.try_read_for(std::time::Duration::from_millis(51)) {
-				let workshop_cache = &workshop.0;
-				let mut possible_collections = Vec::with_capacity(ids.len());
-				ids.retain(|id| {
-					if workshop_cache.contains(id) {
-						true
-					} else {
-						possible_collections.push(*id);
-						false
-					}
-				});
-				possible_collections
-			} else {
-				std::mem::take(&mut ids)
-			}
-		})));
+		steam!().fetch_workshop_items(found.iter().map(|addon| addon.id).collect());
+		found
+	}
 
-		loop {
-			let possible_collections_len;
-			let possible_collections_query;
-			{
-				let mut possible_collections = possible_collections.lock();
-				if possible_collections.queue.is_empty() || !steam!().connected() {
-					break;
-				}
-
-				possible_collections_len = possible_collections.queue.len();
-				possible_collections_query = core::mem::take(&mut possible_collections.queue);
-			}
-
-			let extract_destination = extract_destination.clone();
-			let possible_collections = possible_collections.clone();
-
-			let done = Arc::new(());
-
-			let done_ref = done.clone();
-			steam!()
-				.client()
-				.ugc()
-				.query_items(possible_collections_query.clone())
-				.unwrap()
-				.include_children(true)
-				.fetch(move |results: Result<QueryResults<'_>, steamworks::SteamError>| {
-					if let Ok(results) = results {
-						let mut possible_collections = possible_collections.lock();
-
-						let mut pending = downloads!().pending.lock();
-						pending.reserve(results.returned_results() as usize);
-
-						let mut not_collections = Vec::with_capacity(possible_collections_len);
-
-						let ugc = steam!().client().ugc();
-						for (i, item) in results.iter().enumerate() {
-							if let Some(item) = item {
-								if item.file_type == steamworks::FileType::Collection {
-									let children = results.get_children(i as u32).unwrap();
-									steam!().fetch_workshop_items(children.clone());
-									for item in children {
-										if possible_collections.downloaded.insert(item) {
-											possible_collections.queue.push(item);
-										}
-									}
-								} else {
-									not_collections.push(item.published_file_id);
-									Downloads::push_download(&ugc, &mut pending, &extract_destination, item.published_file_id);
-								}
-							} else {
-								Downloads::fail_download(possible_collections_query[i], "ERR_ITEM_NOT_FOUND");
-							}
-						}
-
-						if !not_collections.is_empty() {
-							steam!().fetch_workshop_items(not_collections);
-						}
-					} else {
-						for item in possible_collections_query {
-							Downloads::fail_download(item, "ERR_DOWNLOAD_FAILED");
-						}
-					}
-
-					drop(done_ref);
-				});
-
-			while Arc::strong_count(&done) > 1 {
-				sleep_ms!(25);
-			}
+	fn query(ids: &[PublishedFileId]) -> Option<Vec<Option<QueriedItem>>> {
+		if !steam!().connected() {
+			return None;
 		}
 
-		for item in core::mem::take(&mut possible_collections.lock().queue) {
-			Downloads::fail_download(item, "ERR_DOWNLOAD_FAILED");
-		}
+		let response = Arc::new(Mutex::new(None));
+		let response_ref = response.clone();
+		steam!()
+			.client()
+			.ugc()
+			.query_items(ids.to_vec())
+			.ok()?
+			.include_children(true)
+			.fetch(move |results: Result<QueryResults<'_>, steamworks::SteamError>| {
+				*response_ref.lock() = Some(results.ok().map(|results| {
+					results
+						.iter()
+						.enumerate()
+						.map(|(i, item)| {
+							item.map(|item| match item.file_type {
+								FileType::Collection => QueriedItem::Collection(results.get_children(i as u32).unwrap_or_default()),
+								_ => QueriedItem::Addon(item.file_size),
+							})
+						})
+						.collect()
+				}));
+			});
 
-		let mut pending = self.pending.lock();
-		if steam!().connected() {
-			pending.reserve(ids.len());
-			let ugc = steam!().client().ugc();
-			for item in ids {
-				Downloads::push_download(&ugc, &mut pending, &extract_destination, item);
-			}
-		} else {
+		while response.lock().is_none() && steam!().connected() {
+			steam!().run_callbacks();
+		}
+		let items = response.lock().take();
+		items.flatten()
+	}
+
+	pub fn download(&self, ids: Vec<PublishedFileId>) {
+		if !steam!().connected() {
 			for item in ids {
 				Downloads::fail_download(item, "ERR_DOWNLOAD_FAILED");
 			}
+			return;
+		}
+
+		let mut pending = self.pending.lock();
+		let ugc = steam!().client().ugc();
+		for item in ids {
+			Downloads::push_download(&ugc, &mut pending, item);
 		}
 
 		if !pending.is_empty() {
@@ -278,14 +215,10 @@ impl Downloads {
 					if let Some(error) = result.error {
 						dprintln!("ISteamUGC Download ERROR: {:?}", download.item);
 						download.transaction.error("ERR_STEAM_ERROR", error);
-					} else if let Some(info) = steam!().client().ugc().item_install_info(result.published_file_id) {
+					} else if let Some(path) = downloaded_file(&steam!().client().ugc(), download.item) {
 						dprintln!("ISteamUGC Download SUCCESS: {:?}", download.item);
 						download.transaction.finished(turbonone!());
-						Downloads::extract(
-							PathBuf::from(info.folder),
-							download.item,
-							Arc::try_unwrap(download).unwrap().extract_destination,
-						);
+						Downloads::ready_to_extract(path, download.item);
 					} else {
 						dprintln!("ISteamUGC Download MISSING: {:?}", download.item);
 						download.transaction.error("ERR_DOWNLOAD_MISSING", turbonone!());
@@ -345,6 +278,11 @@ pub fn workshop_download(ids: Vec<PublishedFileId>) {
 	downloads!().download(ids);
 }
 
+#[tauri::command]
+pub fn find_workshop_addons(ids: Vec<PublishedFileId>) -> Vec<FoundAddon> {
+	Downloads::find(ids)
+}
+
 #[cfg(test)]
 mod tests {
 	use super::*;
@@ -354,7 +292,6 @@ mod tests {
 			item: PublishedFileId(id),
 			transaction: transaction!(),
 			sent_total: AtomicBool::new(false),
-			extract_destination: ExtractDestination::Temp,
 		})
 	}
 

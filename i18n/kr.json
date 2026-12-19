@@ -79,7 +79,7 @@
 	"downloading_empty": "아직 다운로드가 없습니다",
 	"downloading_empty_hint": "위에 창작마당 링크를 붙여넣어 애드온이나 컬렉션을 다운로드하세요.",
 	"extracting_empty": "추출할 항목이 없습니다",
-	"extracting_empty_hint": "다운로드한 애드온이 여기에서 추출됩니다. 폴더 버튼으로 VPK 파일을 선택할 수도 있습니다.",
+	"extracting_empty_hint": "다운로드한 애드온은 추출할 때까지 여기에서 대기합니다. 폴더 버튼으로 VPK 파일을 선택할 수도 있습니다.",
 	"set_destination": "경로 설정",
 
 	"addon": "애드온",
@@ -148,6 +148,10 @@
 	"queued": "대기중",
 	"remove_all": "전부 지우기",
 	"remove_all_warning": "목록을 비우고 완료되지 않은 모든 작업을 취소합니다.",
+	"waiting_to_start": "시작 대기",
+	"download_all": "전부 다운로드",
+	"extract_all": "전부 추출",
+	"remove_running_warning": "아직 완료되지 않은 작업입니다. 제거하면 취소됩니다.",
 	"open_all": "전부 열기",
 
 	"ERR_UNKNOWN": "알수없는 에러",
@@ -200,7 +204,6 @@
 	"download": "다운로드",
 	"sent_to_downloader": "다운로더로 보내기",
 
-	"locating": "찾는중..",
 	"reading_metadata": "메타데이터 읽는중..",
 
 	"publish_icon": "새로운 아이콘을 업로드 (애드온은 업데이트 되지않습니다)",

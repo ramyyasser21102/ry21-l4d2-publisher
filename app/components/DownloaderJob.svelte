@@ -20,14 +20,8 @@
 	}
 
 	export let job;
-
-	function cancelJob() {
-		if (job.transaction.finished) {
-			job.transaction.emit({ cancelled: true });
-		} else {
-			job.transaction.cancel();
-		}
-	}
+	export let remove;
+	export let start;
 
 	function deadCallback() {
 		if (!job.transaction.error && !job.transaction.finished) {
@@ -38,12 +32,12 @@
 
 <tr>
 	<td class="controls">
-		<button type="button" aria-label={$_('cancel')} on:click={cancelJob}><Cross size="1rem"/></button>
+		<button type="button" aria-label={$_('cancel')} on:click={() => remove(job)}><Cross size="1rem"/></button>
 		<a target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={job.ws_id}"><LinkChain size="1rem"/></a>
 	</td>
 	<td class="details"><bdi>
 		{#if job.ws_id}
-			{#await Steam.getWorkshopAddon(job.ws_id, job.type !== JOB_TYPE_EXTRACT ? deadCallback : undefined)}
+			{#await Steam.getWorkshopAddon(job.ws_id, job.type !== JOB_TYPE_EXTRACT && !job.waiting ? deadCallback : undefined)}
 				{#if job.fileName}
 					{job.fileName}
 				{:else}
@@ -71,7 +65,9 @@
 		{/if}
 	</bdi></td>
 	<td class="speed">
-		{#if !job.transaction.finished && !job.transaction.error && job.transaction.progress > 0 && job.transaction.progress < 100 && !!job.size}
+		{#if job.waiting}
+			<span class="waiting">{$_('waiting_to_start')}</span>
+		{:else if !job.transaction.finished && !job.transaction.error && job.transaction.progress > 0 && job.transaction.progress < 100 && !!job.size}
 			<bdi dir="ltr">{calculateSpeed(job.timestamp, job.transaction.progress, job.size) + '/s'}</bdi>
 		{/if}
 	</td>
@@ -80,7 +76,11 @@
 			<bdi dir="ltr">{filesize(job.size)}</bdi>
 		{/if}
 	</td>
-	{#if job.type === JOB_TYPE_EXTRACT && job.transaction.finished}
+	{#if job.waiting}
+		<td class="progress">
+			<button type="button" class="start" on:click={() => start(job)}>{$_(job.type === JOB_TYPE_EXTRACT ? 'extract' : 'download')}</button>
+		</td>
+	{:else if job.type === JOB_TYPE_EXTRACT && job.transaction.finished}
 		<td class="progress">
 			<button type="button" class="open" on:click={() => invoke('open', { path: job.path })}>{$_('open').toLocaleUpperCase()}</button>
 		</td>
@@ -155,10 +155,25 @@
 		border-radius: var(--radius-sm);
 		background-color: var(--bg);
 	}
-	.open {
+	.open, .start {
 		display: block;
 		width: 100%;
+		padding-inline: var(--space-1);
+		white-space: nowrap;
 		border-radius: var(--radius-sm);
+	}
+	.start {
+		background-color: var(--accent);
+		color: var(--accent-foreground);
+	}
+	.start:hover {
+		background-color: var(--accent-hover);
+	}
+	.waiting {
+		font-family: var(--font-body);
+		color: var(--text-secondary);
+	}
+	.open {
 		background-color: var(--success);
 		color: var(--success-foreground);
 	}
@@ -167,6 +182,11 @@
 		width: 10%;
 		min-width: 5rem;
 		font-family: var(--font-mono);
+	}
+	@media (max-width: 1150px) {
+		.speed, .total {
+			display: none;
+		}
 	}
 	.controls {
 		width: 1px;

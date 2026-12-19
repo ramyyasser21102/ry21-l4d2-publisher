@@ -79,7 +79,7 @@
 	"downloading_empty": "Nog geen downloads",
 	"downloading_empty_hint": "Plak hierboven een Workshop-link om een addon of collectie te downloaden.",
 	"extracting_empty": "Niets om uit te pakken",
-	"extracting_empty_hint": "Gedownloade addons worden hier uitgepakt. Je kunt ook VPK-bestanden kiezen met de mapknop.",
+	"extracting_empty_hint": "Gedownloade addons wachten hier tot je ze uitpakt. Je kunt ook VPK-bestanden kiezen met de mapknop.",
 	"set_destination": "Bestemming instellen",
 
 	"addon": "Addon",
@@ -148,6 +148,10 @@
 	"queued": "In wachtrij",
 	"remove_all": "Verwijder Alles",
 	"remove_all_warning": "Dit maakt de lijst leeg en annuleert elke taak die nog niet klaar is.",
+	"waiting_to_start": "Wacht",
+	"download_all": "Download Alles",
+	"extract_all": "Pak Alles Uit",
+	"remove_running_warning": "Deze taak is nog niet klaar. Als je hem verwijdert, wordt hij geannuleerd.",
 	"open_all": "Open Alles",
 
 	"ERR_UNKNOWN": "Onkebende Fout",
@@ -200,7 +204,6 @@
 	"download": "Download",
 	"sent_to_downloader": "Naar Downloader Gestuurd",
 
-	"locating": "Lokaliseren",
 	"reading_metadata": "Metadata Lezen",
 
 	"publish_icon": "Nieuwe Icoon Publiceren (Zal de addon NIET updaten)",
