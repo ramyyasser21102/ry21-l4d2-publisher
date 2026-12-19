@@ -38,13 +38,35 @@
 	import SidebarItem from './SidebarItem.svelte';
 	import { activeItem } from '../navigation';
 	import Logo from './Logo.svelte';
+	import { invoke } from '@tauri-apps/api/core';
+	import { isPublishing, leaveEditor } from '../addon-editor';
+	import { isTaskRunning, Transaction } from '../transactions';
 
 	function selectPage(page) {
 		$pages[page].created = true;
 	}
+
+	function showError(error) {
+		new Transaction(-1, () => '').setError(error);
+	}
+
+	function chooseGame({ target }) {
+		const id = target.value;
+		target.value = AppData.game.id;
+		if ($isPublishing || $downloaderJobs > 0 || isTaskRunning()) {
+			showError('choose_game_busy');
+			return;
+		}
+		leaveEditor(() => invoke('switch_game', { id }).catch(showError));
+	}
 </script>
 
 <Sidebar id="nav-sidebar">
+	<select id="game" aria-label={$_('game')} value={AppData.game.id} on:change={chooseGame}>
+		{#each AppData.games as { id, name }}
+			<option value={id}>{name}</option>
+		{/each}
+	</select>
 	{#each $pages as choice, i}
 		<SidebarItem {activeItem} id={i} click={selectPage} jobs={choice.jobs}>{$_(choice.name)}</SidebarItem>
 	{/each}
@@ -66,6 +88,12 @@
 		inset-inline-start: 0;
 		background-color: var(--bg-sidebar);
 		border-inline-end: 1px solid var(--border);
+	}
+
+	#game {
+		flex: none;
+		margin-bottom: var(--space-3);
+		font-weight: 600;
 	}
 
 	#credits {

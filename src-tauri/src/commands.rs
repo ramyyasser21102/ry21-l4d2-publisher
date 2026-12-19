@@ -14,6 +14,7 @@ pub fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
 		crate::transactions::websocket,
 		crate::transactions::cancel_transaction,
 		crate::appdata::update_settings,
+		crate::appdata::switch_game,
 		crate::appdata::validate_game_dir,
 		crate::appdata::window_resized,
 		crate::change_notes::change_notes,

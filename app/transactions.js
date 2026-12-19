@@ -21,6 +21,10 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+export function isTaskRunning() {
+	return Object.values(transactions).some(transaction => transaction.isTask);
+}
+
 export function taskMessage(msg) {
 	tasks.update(tasks => { tasks.push([null, msg, null]); return tasks });
 }
@@ -59,6 +63,7 @@ class Transaction {
 		this.finished = false;
 		this.cancelled = false;
 		this.unconsumedEvents = [];
+		this.isTask = TASK_statusTextFn !== undefined;
 
 		transactions[id] = this;
 

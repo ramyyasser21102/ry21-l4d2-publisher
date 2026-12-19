@@ -1,5 +1,5 @@
 <script>
-	const PLACEHOLDER = '/img/addon-placeholder.png';
+	const PLACEHOLDER = `/img/${AppData.game.id}/addon-placeholder.png`;
 
 	export let src = null;
 

@@ -3,12 +3,13 @@ use std::{
 	fs,
 	io::ErrorKind,
 	path::{Path, PathBuf},
+	process::Command,
 	time::{SystemTime, UNIX_EPOCH},
 };
 
 use crate::{
 	game,
-	game::{Game, GAMES},
+	game::{find_game, game_arguments, Game, GAMES},
 	addon_file::{ExtractDestination, ExtractionOverwriteMode},
 	RwLockCow,
 };
@@ -65,6 +66,7 @@ pub struct Settings {
 	#[serde(rename = "game", skip_serializing)]
 	old_game_folder: Option<PathBuf>,
 	pub game_folders: HashMap<String, PathBuf>,
+	pub last_game: Option<String>,
 	pub user_data: Option<PathBuf>,
 	pub downloads: Option<PathBuf>,
 
@@ -94,6 +96,7 @@ impl Default for Settings {
 			temp: None,
 			old_game_folder: None,
 			game_folders: HashMap::new(),
+			last_game: None,
 			user_data: None,
 			downloads: None,
 
@@ -173,6 +176,7 @@ pub struct AppData {
 	pub settings: RwLock<Settings>,
 	pub version: &'static str,
 	game: &'static Game,
+	games: [&'static Game; 2],
 
 	#[serde(serialize_with = "serde_temp_dir")]
 	temp_dir: PathBuf,
@@ -190,6 +194,7 @@ impl AppData {
 			settings: RwLock::new(settings),
 			version: env!("CARGO_PKG_VERSION"),
 			game: game(),
+			games: GAMES,
 
 			// Placeholders
 			temp_dir: PathBuf::new(),
@@ -344,6 +349,19 @@ pub fn update_settings(mut settings: Settings) -> bool {
 	webview_emit!("UpdateAppData", &*crate::APP_DATA);
 
 	true
+}
+
+#[tauri::command]
+pub fn switch_game(app: tauri::AppHandle, id: String) -> Result<(), String> {
+	let game = find_game(&id).ok_or("ERR_UNKNOWN")?;
+	app_data!().settings.write().last_game = Some(id);
+	ignore! { app_data!().settings.read().save() };
+
+	std::env::current_exe()
+		.and_then(|exe| Command::new(exe).args(game_arguments(game)).spawn())
+		.map_err(|error| format!("ERR_IO_ERROR:{error}"))?;
+	app.exit(0);
+	Ok(())
 }
 
 #[tauri::command]

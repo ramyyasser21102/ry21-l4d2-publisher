@@ -450,7 +450,7 @@ pub fn run_upload_process() {
 
 pub fn own_process(arguments: &[&str]) -> std::io::Result<Command> {
 	let mut command = Command::new(std::env::current_exe()?);
-	command.args(arguments).args(game_arguments());
+	command.args(arguments).args(game_arguments(game()));
 	#[cfg(target_os = "windows")]
 	{
 		use std::os::windows::process::CommandExt;

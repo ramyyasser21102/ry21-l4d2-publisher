@@ -60,6 +60,39 @@
 	accent-color: var(--accent);
 }
 
+:root[data-game='garrysmod'] {
+	--bg: #121820;
+	--bg-sidebar: #19222D;
+	--surface: #222E3B;
+	--surface-hover: #2C3C4D;
+	--border: #35495C;
+	--border-strong: #7389A0;
+
+	--text: #E5EDF5;
+	--text-secondary: #9CAFC1;
+	--text-muted: #93A6B8;
+	--text-disabled: #65788B;
+	--text-on-light: #121820;
+
+	--accent: #00AEEF;
+	--accent-hover: #40C4FF;
+	--accent-active: #0097D1;
+	--accent-foreground: #121820;
+
+	--status-success: #57B881;
+	--status-success-text: #7CCB9C;
+	--status-warning: #E2B454;
+	--status-warning-text: #EDC77E;
+	--status-danger: #D95353;
+	--status-danger-hover: #E46A6A;
+	--status-danger-text: #F29090;
+	--status-info: #73B5E8;
+	--error-foreground: var(--text-on-light);
+
+	--backdrop: rgb(9 13 18 / 72%);
+	--row-alt: rgb(18 24 32 / 35%);
+}
+
 :root.color-blind {
 	--neutral: #F0E442;
 	--status-success: #56B4E9;

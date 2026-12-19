@@ -104,6 +104,9 @@ fn main() {
 	#[cfg(debug_assertions)]
 	deadlock_watchdog();
 
+	if let Some(last_game) = appdata::Settings::init().last_game {
+		game::open_with(last_game);
+	}
 	globals::init_globals();
 
 	println!("Starting GUI...");

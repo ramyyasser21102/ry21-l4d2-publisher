@@ -14,6 +14,7 @@ reducedMotion.addEventListener('change', window.applyAccessibility);
 __GMPUBLISHER__(() => {
 	if (AppSettings.language) switchLanguage(AppSettings.language);
 	applyAccessibility();
+	document.documentElement.dataset.game = AppData.game.id;
 });
 
 var app = new App({

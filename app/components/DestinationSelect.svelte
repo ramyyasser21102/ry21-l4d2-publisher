@@ -1,6 +1,7 @@
 <script>
 	import { trimPath } from '../steam.js';
 	import { _ } from 'svelte-i18n';
+	import { gameValues } from '../i18n';
 	import { tippy } from '../tippy.js';
 	import { Box, Folder, Download, FolderAdd } from 'akar-icons-svelte';
 	import { invoke } from '@tauri-apps/api/core';
@@ -127,7 +128,7 @@
 			<div>{$_('browse')}</div>
 		</button>
 
-		<button type="button" class="destination" disabled={!AppData.temp_dir} class:active={extractPath[0] === 'tmp'} use:tippy={$_('extract_open_tip')} on:mouseover={extractDestHover} on:click={updateExtractDest} on:mouseleave={extractDestHoverLeave} data-dest="tmp">
+		<button type="button" class="destination" disabled={!AppData.temp_dir} class:active={extractPath[0] === 'tmp'} use:tippy={$_('extract_open_tip', { values: gameValues() })} on:mouseover={extractDestHover} on:click={updateExtractDest} on:mouseleave={extractDestHoverLeave} data-dest="tmp">
 			<FolderAdd/>
 			<div>{$_('open')}</div>
 		</button>
