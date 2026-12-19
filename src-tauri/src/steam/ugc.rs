@@ -92,11 +92,13 @@ impl SteamSession {
 			(update, sys::SteamAPI_ISteamUGC_SubmitItemUpdate(ugc, update, change_note))
 		};
 
+		let mut last_sent = None;
 		let mut is_committing = false;
 		let mut report_progress = || {
 			let (mut sent, mut total) = (0, 0);
 			match unsafe { sys::SteamAPI_ISteamUGC_GetItemUpdateProgress(ugc, update, &mut sent, &mut total) } {
-				EItemUpdateStatus::k_EItemUpdateStatusUploadingContent if total > 0 => {
+				EItemUpdateStatus::k_EItemUpdateStatusUploadingContent if total > 0 && last_sent != Some(sent) => {
+					last_sent = Some(sent);
 					on_step(UploadStep::Uploading(sent as f64 / total as f64));
 				}
 				EItemUpdateStatus::k_EItemUpdateStatusCommittingChanges if !is_committing => {
