@@ -1,6 +1,6 @@
 [package]
 name = "l4d2-publisher"
-version = "1.0.0"
+version = "1.0.1"
 description = "Left 4 Dead 2 Workshop publisher, based on gmpublisher"
 authors = ["William Venner <william@venner.io>"]
 license = "GPL-3.0"
