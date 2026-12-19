@@ -18,6 +18,7 @@
 	import Modal from '../components/Modal.svelte';
 	import DownloaderEmpty from '../components/DownloaderEmpty.svelte';
 	import DownloaderJob from '../components/DownloaderJob.svelte';
+	import Loading from '../components/Loading.svelte';
 	import { Steam } from '../steam';
 	import { writable } from 'svelte/store';
 
@@ -265,7 +266,7 @@
 				<CloudDownload size="2rem"/>
 				{$_('downloading')}
 				{#if downloadingWorkers > 0}
-					<img src="/img/dog.gif" class="working"/>
+					<span class="working"><Loading size="1.2rem" inline/></span>
 				{/if}
 			</h2>
 			<div class="table hide-scroll panel">
@@ -313,7 +314,7 @@
 				<FolderAdd size="2rem"/>
 				{$_('extracting')}
 				{#if extractingWorkers > 0}
-					<img src="/img/dog.gif" class="working"/>
+					<span class="working"><Loading size="1.2rem" inline/></span>
 				{/if}
 			</h2>
 			<div class="table hide-scroll panel">
@@ -472,8 +473,9 @@
 		width: 22%;
 	}
 	#layout .working {
-		margin-inline-start: var(--space-2);
-		width: 2rem;
+		display: flex;
+		margin-inline-start: var(--space-3);
+		color: var(--text-muted);
 	}
 
 	#top-controls {
