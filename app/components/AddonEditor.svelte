@@ -12,6 +12,7 @@
 	import filesize from 'filesize';
 	import Loading from './Loading.svelte';
 	import AddonPicker from './AddonPicker.svelte';
+	import ShowcaseImages from './ShowcaseImages.svelte';
 	import CopyButton from './CopyButton.svelte';
 	import Timestamp from './Timestamp.svelte';
 	import AddonThumbnail from './AddonThumbnail.svelte';
@@ -20,17 +21,18 @@
 	import { onDestroy, onMount } from 'svelte';
 	import WORKSHOP_TAGS from '../workshop-tags.json';
 	import { addText } from '../addon-text';
-	import { closeEditor, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
+	import { imagesRequest, NO_IMAGE_CHANGES, withKeys, withoutMissing } from '../showcase-images';
+	import { closeEditor, editedAddon, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
 	import { changedFields, editedFields, isComplete, missingFields, publishedAfter, uploadRequest } from '../upload-request';
 
 	export let addon;
 
 	const VISIBILITIES = ['private', 'unlisted', 'friends-only', 'public'];
 	const ALL_TAGS = Object.values(WORKSHOP_TAGS).flat();
-	const SECTIONS = ['details', 'files', 'release'];
-	const SECTION_OF_FIELD = { path: 'files', changes: 'release' };
+	const SECTIONS = ['details', 'images', 'files', 'release'];
+	const SECTION_OF_FIELD = { path: 'files', changes: 'release', images: 'images' };
 
-	let section = 'details';
+	let section = addon?.unsentImages ? 'images' : 'details';
 	let published = addon && { ...addon, tags: addon.tags.filter(tag => ALL_TAGS.includes(tag)) };
 	let start = {
 		path: (addon && AppSettings.my_workshop_local_paths[addon.id]) ?? '',
@@ -103,6 +105,21 @@
 	}
 	if (published) loadEarlierNotes();
 
+	let images = addon ? null : [];
+	let imageChanges = addon?.unsentImages?.changes ?? NO_IMAGE_CHANGES;
+	let imagesError = addon?.unsentImages?.error ?? null;
+	let imagesLoadError = null;
+	let imagesRequested = false;
+	function loadImages() {
+		imagesRequested = true;
+		imagesLoadError = null;
+		invoke('showcase_images', { id: published.id }).then(loaded => {
+			images = withKeys(loaded);
+			imageChanges = withoutMissing(imageChanges, images);
+		}, error => imagesLoadError = translateError(error));
+	}
+	$: if (section === 'images' && published && !imagesRequested) loadImages();
+
 	let latestPathCheck = 0;
 	function checkPath(path, successSound) {
 		const pathCheck = ++latestPathCheck;
@@ -142,19 +159,21 @@
 		visibility,
 		tags,
 		changes,
+		images: imagesRequest(images, imageChanges),
 	};
 	$: request = uploadRequest(form, published);
 	$: missing = missingFields(request);
 	$: changed = changedFields(request);
 	$: canPublish = !$isPublishing && pathFailMessage === null && isComplete(request);
-	$: edited = editedFields(form, start);
+	$: edited = [...editedFields(form, start), ...(form.images ? ['images'] : [])];
 	$: hasUnsavedChanges.set(edited.length > 0);
 	$: editedSections = edited.map(field => SECTION_OF_FIELD[field] ?? 'details');
-	$: sectionNames = { details: $_('editor.details'), files: $_('fields.path'), release: $_('editor.release') };
+	$: sectionNames = { details: $_('editor.details'), images: $_('fields.images'), files: $_('fields.path'), release: $_('editor.release') };
 	$: fieldNames = fields => fields.map(field => $_('fields.' + field)).join(', ');
 	$: fieldText = (field, values) => {
 		if (field === 'visibility') return $_('visibility.' + values.visibility);
 		if (field === 'tags') return values.tags.join(', ');
+		if (field === 'images') return $_('editor.images_summary', { values: { added: values.images.add.length, replaced: values.images.replace.length, removed: values.images.remove.length } });
 		return values[field];
 	};
 
@@ -196,12 +215,19 @@
 	}
 
 	let isOpen = true;
-	function saved(request) {
+	function saved(request, { id, images_error }) {
 		refreshWorkshopList();
 		Steam.MyWorkshop = [];
 		if (request.id) delete Steam.Workshop[request.id];
 		if (!isOpen) return;
-		if (!request.id) return closeEditor();
+
+		const error = images_error && translateError(images_error);
+		if (error) playSound('error');
+		if (!request.id) {
+			if (!error) return closeEditor();
+			$editedAddon = { ...publishedAfter({ id, previewUrl: vpkIconBase64 }, request), unsentImages: { changes: imageChanges, error } };
+			return;
+		}
 
 		published = publishedAfter(published, request);
 		start = { ...start, title: published.title, description: published.description, visibility: published.visibility, tags: published.tags };
@@ -209,6 +235,15 @@
 		if (request.preview) {
 			vpkIconPath = null;
 			canUpscale = false;
+		}
+		if (request.images) {
+			imagesError = error;
+			if (error) {
+				section = 'images';
+			} else {
+				imageChanges = NO_IMAGE_CHANGES;
+			}
+			loadImages();
 		}
 		if (request.changes) {
 			changes = '';
@@ -230,7 +265,8 @@
 			});
 
 			transaction.listen(event => {
-				if (event.finished) saved(request);
+				if (event.finished) saved(request, event.data);
+				if ((event.error || event.cancelled) && isOpen && request.id && request.images) loadImages();
 
 				if (event.finished || event.error || event.cancelled) {
 					$isPublishing = false;
@@ -366,6 +402,10 @@
 			</div>
 		</div>
 
+		<div id="images" hidden={section !== 'images'}>
+			<ShowcaseImages {images} bind:changes={imageChanges} error={imagesError} loadError={imagesLoadError} reload={loadImages}/>
+		</div>
+
 		<div id="files" hidden={section !== 'files'}>
 			<div id="content">
 				<label class="label" for="addon-path">{$_('editor.content')}</label>
@@ -408,7 +448,7 @@
 							{#if missing.includes(field)}
 								<span class="alert"><CircleAlert size="1rem"/> {$_('editor.needed')}</span>
 							{:else}
-								{#if published && field !== 'path' && field !== 'preview'}
+								{#if published && !['path', 'preview', 'images'].includes(field)}
 									<del dir="auto">{fieldText(field, published)}</del>
 								{/if}
 								<ins dir={field === 'path' || field === 'preview' ? 'ltr' : 'auto'}>{fieldText(field, form)}{field === 'path' ? ` (${filesize(vpkSize)})` : ''}</ins>
@@ -786,7 +826,7 @@
 		color: var(--text-muted);
 	}
 
-	#section > #release:not([hidden]) {
+	#section > #release:not([hidden]), #section > #images:not([hidden]) {
 		display: block;
 	}
 	#addon-changes {

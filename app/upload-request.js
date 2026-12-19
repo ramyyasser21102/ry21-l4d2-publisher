@@ -11,6 +11,8 @@ export function uploadRequest(form, published) {
 	}
 	if (published && form.changes.trim()) request.changes = form.changes.trim();
 
+	if (form.images) request.images = form.images;
+
 	const title = form.title.trim();
 	if (!published || title !== published.title) request.title = title;
 	if (!published || !sameText(form.description, published.description)) request.description = form.description;
@@ -20,7 +22,7 @@ export function uploadRequest(form, published) {
 }
 
 export function changedFields(request) {
-	return ['path', 'preview', 'title', 'description', 'visibility', 'tags'].filter(field => field in request);
+	return ['path', 'preview', 'title', 'description', 'visibility', 'tags', 'images'].filter(field => field in request);
 }
 
 export function missingFields(request) {

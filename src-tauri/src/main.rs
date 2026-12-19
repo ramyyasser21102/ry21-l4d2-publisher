@@ -84,8 +84,12 @@ fn main() {
 
 	rayon::ThreadPoolBuilder::new().num_threads(*crate::NUM_THREADS).build_global().unwrap();
 
-	if std::env::args().nth(1).as_deref() == Some(steam::publishing::UPLOAD_PROCESS_ARGUMENT) {
-		return steam::publishing::run_upload_process();
+	match std::env::args().nth(1).as_deref() {
+		Some(steam::publishing::UPLOAD_PROCESS_ARGUMENT) => return steam::publishing::run_upload_process(),
+		Some(steam::showcase_images::IMAGES_PROCESS_ARGUMENT) => {
+			return steam::showcase_images::run_images_process(std::env::args().nth(2).and_then(|id| id.parse().ok()));
+		}
+		_ => {}
 	}
 
 	if let Some(exit_code) = cli::run() {

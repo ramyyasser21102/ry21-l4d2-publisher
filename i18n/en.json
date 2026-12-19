@@ -201,7 +201,8 @@
 		"title": "Title",
 		"description": "Description",
 		"visibility": "Visibility",
-		"tags": "Tags"
+		"tags": "Tags",
+		"images": "Images"
 	},
 
 	"visibility": {
@@ -255,6 +256,8 @@
 
 	"copy_path": "Copy Path",
 
+	"PUBLISH_UPLOADING_IMAGES": "Uploading images",
+	"ERR_IMAGES_CHANGED": "The images changed on Steam",
 	"editor": {
 		"back": "Back",
 		"new_addon": "New addon",
@@ -279,6 +282,20 @@
 		"use_description": "Use from another addon",
 		"pick_addon": "Choose an addon",
 		"earlier_notes": "Earlier notes",
-		"no_notes": "Notes you publish with this app will appear here."
+		"no_notes": "Notes you publish with this app will appear here.",
+		"add_images": "Add images",
+		"replace": "Replace",
+		"remove": "Remove",
+		"undo": "Undo",
+		"will_replace": "Will be replaced",
+		"will_remove": "Will be removed",
+		"new_image": "New",
+		"video": "Video",
+		"no_images": "This addon has no showcase images yet.",
+		"images_hint": "JPG, PNG or GIF, up to 1 MB each. New images go to the end, because Steam does not let apps change the order.",
+		"image_invalid": "{name} is not a JPG, PNG or GIF of up to 1 MB.",
+		"images_failed": "The addon was published, but the images were not: {error}",
+		"images_summary": "Added: {added}, replaced: {replaced}, removed: {removed}",
+		"try_again": "Try again"
 	}
 }

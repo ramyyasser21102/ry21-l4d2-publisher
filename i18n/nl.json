@@ -211,7 +211,8 @@
 		"title": "Titel",
 		"description": "Beschrijving",
 		"visibility": "Zichtbaarheid",
-		"tags": "Tags"
+		"tags": "Tags",
+		"images": "Afbeeldingen"
 	},
 	"visibility": {
 		"private": "Privé",
@@ -229,6 +230,8 @@
 	},
 	"browse_folder": "Kies een addonmap",
 	"browse_vpk": "Kies een .vpk-bestand",
+	"PUBLISH_UPLOADING_IMAGES": "Afbeeldingen uploaden",
+	"ERR_IMAGES_CHANGED": "Afbeeldingen op Steam gewijzigd",
 	"editor": {
 		"back": "Terug",
 		"new_addon": "Nieuwe addon",
@@ -253,6 +256,20 @@
 		"use_description": "Uit andere addon overnemen",
 		"pick_addon": "Kies een addon",
 		"earlier_notes": "Eerdere notities",
-		"no_notes": "Notities die je met deze app publiceert, verschijnen hier."
+		"no_notes": "Notities die je met deze app publiceert, verschijnen hier.",
+		"add_images": "Afbeeldingen toevoegen",
+		"replace": "Vervangen",
+		"remove": "Verwijderen",
+		"undo": "Ongedaan maken",
+		"will_replace": "Wordt vervangen",
+		"will_remove": "Wordt verwijderd",
+		"new_image": "Nieuw",
+		"video": "Video",
+		"no_images": "Deze addon heeft nog geen showcase-afbeeldingen.",
+		"images_hint": "JPG, PNG of GIF, maximaal 1 MB per stuk. Nieuwe afbeeldingen komen achteraan, omdat apps van Steam de volgorde niet mogen wijzigen.",
+		"image_invalid": "{name} is geen JPG, PNG of GIF van maximaal 1 MB.",
+		"images_failed": "De addon is gepubliceerd, maar de afbeeldingen niet: {error}",
+		"images_summary": "Toegevoegd: {added}, vervangen: {replaced}, verwijderd: {removed}",
+		"try_again": "Opnieuw proberen"
 	}
 }

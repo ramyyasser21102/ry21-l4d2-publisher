@@ -213,7 +213,8 @@
 		"title": "Título",
 		"description": "Descripción",
 		"visibility": "Visibilidad",
-		"tags": "Etiquetas"
+		"tags": "Etiquetas",
+		"images": "Imágenes"
 	},
 	"visibility": {
 		"private": "Privado",
@@ -231,6 +232,8 @@
 	},
 	"browse_folder": "Elegir una carpeta de addon",
 	"browse_vpk": "Elegir un archivo .vpk",
+	"PUBLISH_UPLOADING_IMAGES": "Subiendo imágenes",
+	"ERR_IMAGES_CHANGED": "Las imágenes cambiaron en Steam",
 	"editor": {
 		"back": "Volver",
 		"new_addon": "Nuevo addon",
@@ -255,6 +258,20 @@
 		"use_description": "Usar la de otro addon",
 		"pick_addon": "Elige un addon",
 		"earlier_notes": "Notas anteriores",
-		"no_notes": "Aquí aparecerán las notas que publiques con esta aplicación."
+		"no_notes": "Aquí aparecerán las notas que publiques con esta aplicación.",
+		"add_images": "Añadir imágenes",
+		"replace": "Reemplazar",
+		"remove": "Quitar",
+		"undo": "Deshacer",
+		"will_replace": "Se reemplazará",
+		"will_remove": "Se quitará",
+		"new_image": "Nueva",
+		"video": "Vídeo",
+		"no_images": "Este addon aún no tiene imágenes de muestra.",
+		"images_hint": "JPG, PNG o GIF, hasta 1 MB cada una. Las nuevas van al final, porque Steam no permite que las aplicaciones cambien el orden.",
+		"image_invalid": "{name} no es un JPG, PNG o GIF de hasta 1 MB.",
+		"images_failed": "El addon se publicó, pero las imágenes no: {error}",
+		"images_summary": "Añadidas: {added}, reemplazadas: {replaced}, quitadas: {removed}",
+		"try_again": "Reintentar"
 	}
 }

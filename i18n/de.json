@@ -140,7 +140,8 @@
 		"title": "Titel",
 		"description": "Beschreibung",
 		"visibility": "Sichtbarkeit",
-		"tags": "Tags"
+		"tags": "Tags",
+		"images": "Bilder"
 	},
 	"visibility": {
 		"private": "Privat",
@@ -172,6 +173,8 @@
 	"upscale_addon_icon": "Auf 512x512 skalieren",
 	"workshop_page": "Workshop-Seite",
 	"publish_icon": "Neues Symbol veröffentlichen (das Addon wird NICHT aktualisiert)",
+	"PUBLISH_UPLOADING_IMAGES": "Bilder werden hochgeladen",
+	"ERR_IMAGES_CHANGED": "Bilder auf Steam geändert",
 	"editor": {
 		"back": "Zurück",
 		"new_addon": "Neues Addon",
@@ -196,6 +199,20 @@
 		"use_description": "Aus anderem Addon",
 		"pick_addon": "Addon auswählen",
 		"earlier_notes": "Frühere Hinweise",
-		"no_notes": "Hier erscheinen Hinweise, die du mit dieser App veröffentlichst."
+		"no_notes": "Hier erscheinen Hinweise, die du mit dieser App veröffentlichst.",
+		"add_images": "Bilder hinzufügen",
+		"replace": "Ersetzen",
+		"remove": "Entfernen",
+		"undo": "Rückgängig",
+		"will_replace": "Wird ersetzt",
+		"will_remove": "Wird entfernt",
+		"new_image": "Neu",
+		"video": "Video",
+		"no_images": "Dieses Addon hat noch keine Vorschaubilder.",
+		"images_hint": "JPG, PNG oder GIF, je bis zu 1 MB. Neue Bilder kommen ans Ende, weil Steam Apps das Ändern der Reihenfolge nicht erlaubt.",
+		"image_invalid": "{name} ist kein JPG, PNG oder GIF mit bis zu 1 MB.",
+		"images_failed": "Das Addon wurde veröffentlicht, die Bilder aber nicht: {error}",
+		"images_summary": "Hinzugefügt: {added}, ersetzt: {replaced}, entfernt: {removed}",
+		"try_again": "Erneut versuchen"
 	}
 }

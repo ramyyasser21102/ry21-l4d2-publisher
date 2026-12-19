@@ -214,7 +214,8 @@
 		"title": "Başlık",
 		"description": "Açıklama",
 		"visibility": "Görünürlük",
-		"tags": "Etiketler"
+		"tags": "Etiketler",
+		"images": "Görseller"
 	},
 	"visibility": {
 		"private": "Gizli",
@@ -232,6 +233,8 @@
 	},
 	"browse_folder": "Eklenti klasörü seç",
 	"browse_vpk": ".vpk dosyası seç",
+	"PUBLISH_UPLOADING_IMAGES": "Görseller yükleniyor",
+	"ERR_IMAGES_CHANGED": "Görseller Steam’de değişti",
 	"editor": {
 		"back": "Geri",
 		"new_addon": "Yeni eklenti",
@@ -256,6 +259,20 @@
 		"use_description": "Başka eklentiden al",
 		"pick_addon": "Bir eklenti seç",
 		"earlier_notes": "Önceki notlar",
-		"no_notes": "Bu uygulamayla yayınladığınız notlar burada görünür."
+		"no_notes": "Bu uygulamayla yayınladığınız notlar burada görünür.",
+		"add_images": "Görsel ekle",
+		"replace": "Değiştir",
+		"remove": "Kaldır",
+		"undo": "Geri al",
+		"will_replace": "Değiştirilecek",
+		"will_remove": "Kaldırılacak",
+		"new_image": "Yeni",
+		"video": "Video",
+		"no_images": "Bu eklentinin henüz tanıtım görseli yok.",
+		"images_hint": "JPG, PNG veya GIF, her biri en fazla 1 MB. Steam uygulamaların sırayı değiştirmesine izin vermediği için yeni görseller sona eklenir.",
+		"image_invalid": "{name}, en fazla 1 MB boyutunda bir JPG, PNG veya GIF değil.",
+		"images_failed": "Eklenti yayınlandı ama görseller yayınlanmadı: {error}",
+		"images_summary": "Eklenen: {added}, değiştirilen: {replaced}, kaldırılan: {removed}",
+		"try_again": "Tekrar dene"
 	}
 }

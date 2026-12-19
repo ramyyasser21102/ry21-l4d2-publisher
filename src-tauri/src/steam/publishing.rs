@@ -126,6 +126,15 @@ impl WorkshopIcon {
 		})
 	}
 
+	fn data_url(&self) -> std::io::Result<String> {
+		let mime = match self.format {
+			ImageFormat::Png => "png",
+			ImageFormat::Gif => "gif",
+			_ => "jpeg",
+		};
+		Ok(format!("data:image/{mime};base64,{}", base64::encode(fs::read(&self.path)?)))
+	}
+
 	fn can_upscale(&self) -> bool {
 		let (width, height) = self.image.dimensions();
 		!matches!(self.format, ImageFormat::Gif) && (width < 512 || height < 512 || width != height)
@@ -227,6 +236,9 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 	let status = |name: &str| report(UploadEvent::Status(name.to_owned())).then_some(()).ok_or(PublishError::Cancelled);
 
 	request.validate()?;
+	for image in request.images.files() {
+		WorkshopIcon::new(image)?;
+	}
 	let workspace = Workspace::create()?;
 
 	if request.preview.is_some() {
@@ -250,12 +262,19 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 	};
 	session.delete_stale_files();
 
-	status("PUBLISH_UPLOADING_CONTENT")?;
+	if request.changes_item() {
+		status("PUBLISH_UPLOADING_CONTENT")?;
+	}
 	let on_step = |step| match step {
 		UploadStep::Uploading(progress) => report(UploadEvent::Progress(progress)),
 		UploadStep::Committing => report(UploadEvent::Status("PUBLISH_COMMITTING_CHANGES".to_owned())),
 	};
-	let published = match request.id {
+	let mut published = match request.id {
+		Some(id) if !request.changes_item() => Ok(Published {
+			id,
+			needs_legal_agreement: false,
+			images_error: None,
+		}),
 		Some(id) => session.update(
 			id,
 			&ItemChanges {
@@ -282,6 +301,16 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 		),
 	}?;
 
+	if !request.images.is_empty() {
+		let change_note = request.changes.as_deref().filter(|_| !request.changes_item());
+		let sent = status("PUBLISH_UPLOADING_IMAGES")
+			.and_then(|_| Ok(session.change_showcase_images(published.id, &request.images, change_note)?));
+		match sent {
+			Err(error) if request.changes_item() => published.images_error = Some(error.to_string()),
+			sent => sent?,
+		}
+	}
+
 	if request.id.is_none() && status("PUBLISH_FINISHING").is_err() {
 		session.delete(published.id)?;
 		return Err(PublishError::Cancelled);
@@ -306,19 +335,23 @@ pub fn run_upload_process() {
 	});
 }
 
-fn upload_in_own_process(request: &UploadRequest, transaction: &Transaction) -> Result<Published, String> {
-	let io_error = |error: std::io::Error| PublishError::from(error).to_string();
-
-	let mut command = Command::new(std::env::current_exe().map_err(io_error)?);
-	command.arg(UPLOAD_PROCESS_ARGUMENT).stdin(Stdio::piped()).stdout(Stdio::piped());
+pub fn own_process(arguments: &[&str]) -> std::io::Result<Command> {
+	let mut command = Command::new(std::env::current_exe()?);
+	command.args(arguments);
 	#[cfg(target_os = "windows")]
 	{
 		use std::os::windows::process::CommandExt;
 		const CREATE_NO_WINDOW: u32 = 0x08000000;
 		command.creation_flags(CREATE_NO_WINDOW);
 	}
+	Ok(command)
+}
 
-	let mut process = command.spawn().map_err(io_error)?;
+fn upload_in_own_process(request: &UploadRequest, transaction: &Transaction) -> Result<Published, String> {
+	let io_error = |error: std::io::Error| PublishError::from(error).to_string();
+
+	let mut command = own_process(&[UPLOAD_PROCESS_ARGUMENT]).map_err(io_error)?;
+	let mut process = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(io_error)?;
 	let mut replies = process.stdin.take();
 	let mut reply = |line: String, active: bool| {
 		if !active {
@@ -383,7 +416,7 @@ pub fn publish(mut request: UploadRequest) -> u32 {
 				app_data!().send();
 			}
 			if !transaction.aborted() {
-				transaction.finished(turbonone!());
+				transaction.finished(published);
 			}
 		}
 		Err(error) => {
@@ -397,17 +430,14 @@ pub fn publish(mut request: UploadRequest) -> u32 {
 }
 
 #[tauri::command]
+pub fn verify_image(path: PathBuf) -> Result<String, PublishError> {
+	Ok(WorkshopIcon::new(path)?.data_url()?)
+}
+
+#[tauri::command]
 pub fn verify_icon(path: PathBuf) -> Result<(String, bool), Transaction> {
 	WorkshopIcon::new(&path)
-		.and_then(|icon| {
-			let mime = match icon.format {
-				ImageFormat::Png => "png",
-				ImageFormat::Gif => "gif",
-				_ => "jpeg",
-			};
-			let base64 = base64::encode(fs::read(path)?);
-			Ok((format!("data:image/{mime};base64,{base64}"), icon.can_upscale()))
-		})
+		.and_then(|icon| Ok((icon.data_url()?, icon.can_upscale())))
 		.map_err(|error| {
 			let transaction = transaction!();
 			transaction.error(error.to_string(), turbonone!());

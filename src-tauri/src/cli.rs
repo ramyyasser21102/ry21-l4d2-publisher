@@ -85,6 +85,7 @@ fn upload_request(arguments: &ArgMatches) -> Result<UploadRequest, PublishError>
 			.get_many::<String>("tags")
 			.map(|tags| tags.map(|tag| tag.trim().to_owned()).collect()),
 		changes: arguments.try_get_one("changes").ok().flatten().cloned(),
+		images: Default::default(),
 		ignore: app_data!().settings.read().ignore_globs.clone(),
 		upscale: false,
 	})
