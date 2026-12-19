@@ -170,10 +170,8 @@
 	h4 {
 		margin-top: var(--space-2);
 		margin-bottom: var(--space-4);
-		font-family: var(--font-body);
 		font-size: .9em;
 		font-weight: 400;
-		letter-spacing: 0;
 		color: var(--status-warning-text);
 	}
 
