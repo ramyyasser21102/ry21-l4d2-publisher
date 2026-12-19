@@ -207,7 +207,8 @@
 		"title": "Tytuł",
 		"description": "Opis",
 		"visibility": "Widoczność",
-		"tags": "Tagi"
+		"tags": "Tagi",
+		"images": "Obrazy"
 	},
 	"visibility": {
 		"private": "Prywatny",
@@ -227,6 +228,8 @@
 	"browse_vpk": "Wybierz plik .vpk",
 	"ignored_file_patterns": "Ignorowane wzorce plików",
 	"ignored_for_convenience": "Ten wzorzec plików jest domyślnie ignorowany.",
+	"PUBLISH_UPLOADING_IMAGES": "Przesyłanie obrazów",
+	"ERR_IMAGES_CHANGED": "Obrazy zmieniły się na Steam",
 	"editor": {
 		"back": "Wstecz",
 		"new_addon": "Nowy dodatek",
@@ -251,6 +254,20 @@
 		"use_description": "Użyj z innego dodatku",
 		"pick_addon": "Wybierz dodatek",
 		"earlier_notes": "Wcześniejsze listy zmian",
-		"no_notes": "Tutaj pojawią się listy zmian opublikowane w tej aplikacji."
+		"no_notes": "Tutaj pojawią się listy zmian opublikowane w tej aplikacji.",
+		"add_images": "Dodaj obrazy",
+		"replace": "Zamień",
+		"remove": "Usuń",
+		"undo": "Cofnij",
+		"will_replace": "Zostanie zamieniony",
+		"will_remove": "Zostanie usunięty",
+		"new_image": "Nowy",
+		"video": "Wideo",
+		"no_images": "Ten dodatek nie ma jeszcze obrazów prezentacji.",
+		"images_hint": "JPG, PNG lub GIF, do 1 MB każdy. Nowe obrazy trafiają na koniec, bo Steam nie pozwala aplikacjom zmieniać kolejności.",
+		"image_invalid": "{name} nie jest plikiem JPG, PNG ani GIF do 1 MB.",
+		"images_failed": "Dodatek opublikowano, ale bez obrazów: {error}",
+		"images_summary": "Dodane: {added}, zamienione: {replaced}, usunięte: {removed}",
+		"try_again": "Spróbuj ponownie"
 	}
 }

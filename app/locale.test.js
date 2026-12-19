@@ -63,7 +63,7 @@ test('every language has all of the settings text', () => {
 test('every language has all of the addon page text', () => {
 	const languages = fs.readdirSync(new URL('../i18n/', import.meta.url)).map(file => file.replace('.json', ''));
 	const groups = ['editor', 'fields', 'visibility', 'tag_groups'];
-	const texts = ['publish_new', 'publish_exclamation', 'update_exclamation', 'publish_icon', 'workshop_page', 'browse', 'browse_folder', 'browse_vpk', 'remove_icon', 'icon_instructions', 'upscale_addon_icon', 'ignored_file_patterns', 'ignored_for_convenience', 'add_ellipsis', 'file_browser', 'file_browser_select', 'no_files_found'];
+	const texts = ['publish_new', 'publish_exclamation', 'update_exclamation', 'publish_icon', 'workshop_page', 'browse', 'browse_folder', 'browse_vpk', 'remove_icon', 'icon_instructions', 'upscale_addon_icon', 'ignored_file_patterns', 'ignored_for_convenience', 'add_ellipsis', 'file_browser', 'file_browser_select', 'no_files_found', 'PUBLISH_UPLOADING_IMAGES', 'ERR_IMAGES_CHANGED'];
 	const english = readStrings('en');
 	for (const language of languages) {
 		const strings = readStrings(language);
