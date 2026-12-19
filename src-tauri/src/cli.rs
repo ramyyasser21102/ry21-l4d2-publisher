@@ -53,7 +53,7 @@ fn command() -> Command {
 		Arg::new("changes").long("changes").value_name("TEXT").help("Change note"),
 	]);
 
-	Command::new("l4d2-publisher")
+	Command::new("workshop-publisher")
 		.version(env!("CARGO_PKG_VERSION"))
 		.about("Publish, extract and work with Steam Workshop addons")
 		.args_conflicts_with_subcommands(true)

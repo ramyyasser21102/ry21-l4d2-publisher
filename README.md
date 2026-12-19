@@ -1,42 +1,45 @@
-# L4D2 Publisher
+# Workshop Publisher
 
-Publish and manage Left 4 Dead 2 Workshop addons, from a window or the command line.
+Publish and manage Steam Workshop addons for Left 4 Dead 2 and Garry's Mod, from a window or the command line.
 
-This is a modified version of [gmpublisher](https://github.com/WilliamVenner/gmpublisher) by William Venner, changed in 2026 to work with Left 4 Dead 2 instead of Garry's Mod. It is not affiliated with the original project or with Valve.
+This is a modified version of [gmpublisher](https://github.com/WilliamVenner/gmpublisher) by William Venner, changed in 2026 to work with Left 4 Dead 2 as well as Garry's Mod. It is not affiliated with the original project or with Valve.
 
 ## Features
 
-- Publish and update Workshop items from an addon folder or a finished `.vpk`
+- Switch between Left 4 Dead 2 and Garry's Mod in the sidebar. The app restarts for the other game
+- Publish and update Workshop items from an addon folder or a finished `.vpk` or `.gma` file
 - Updates send only the fields you changed
 - Add, replace, remove and reorder the images and YouTube videos of an addon's page
 - Reuse the description of another addon and your earlier change notes
-- Browse, search and extract installed addons and `.vpk` files
+- Browse, search and extract installed addons, `.vpk` and `.gma` files
 - Download and extract Workshop items and collections
 - See which addons take the most disk space
 - 13 languages, with colour-blind and reduced motion modes
 
 ## Requirements
 
-Windows, with Steam running and signed in to an account that owns Left 4 Dead 2. The Linux and macOS code from gmpublisher is still here, but it is not tested.
+Windows, with Steam running and signed in to an account that owns the game. The Linux and macOS code from gmpublisher is still here, but it is not tested.
 
 ## Command line
 
 ```
-l4d2-publisher publish --path <folder|vpk> --title "My Mod" --description-file description.txt --tags "Scripts,Weapons" --preview icon.jpg
-l4d2-publisher update --id <id> --path <folder|vpk> --changes "What changed"
-l4d2-publisher --extract addon.vpk --out folder
+workshop-publisher publish --path <folder|file> --title "My Mod" --description-file description.txt --tags "Scripts,Weapons" --preview icon.jpg
+workshop-publisher update --id <id> --path <folder|file> --changes "What changed"
+workshop-publisher --extract addon.vpk --out folder
+workshop-publisher publish --game garrysmod --path <folder|file> --title "My Tool" --description "What it does" --tags "tool,fun"
 ```
 
+- Commands are for Left 4 Dead 2 unless you add `--game garrysmod`.
 - New items are private unless `--visibility` says otherwise.
 - `publish` and `update` print the item ID. Everything else goes to the error output.
 - A failure returns a non-zero exit code.
 - `cmd` and PowerShell do not wait for a windowed program. Use `start /wait` in `cmd`, `Start-Process -Wait` in PowerShell, or call it from a script.
 
-The addon folder needs `addoninfo.txt` at its top level. File names are stored in lower case.
+A Left 4 Dead 2 addon folder needs `addoninfo.txt` at its top level, and file names are stored in lower case. A Garry's Mod addon folder may only hold the file types that Garry's Mod allows. The `ignore` list of its `addon.json` is followed.
 
 ## Limits
 
-- Uploads go through Steam Cloud, so an addon must fit in the free cloud space of the Left 4 Dead 2 Authoring Tools, about 2 GB.
+- Left 4 Dead 2 uploads go through Steam Cloud, so an addon must fit in the free cloud space of the Left 4 Dead 2 Authoring Tools, about 2 GB.
 - An upload cannot be stopped once Steam has started sending it. If you cancel a new item at that point, it is deleted as soon as Steam confirms it. An update goes through.
 - `.vpk` files split into several parts are not supported.
 

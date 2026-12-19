@@ -170,8 +170,8 @@
             </Component>
 
             <Component Id="AppPaths" Guid="8b73d763-7024-40f1-9a79-0af002dde10f" Win64="$(var.Win64)">
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\l4d2-publisher.exe" Value="[!Path]" Type="string" KeyPath="yes" />
-                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\l4d2-publisher.exe" Name="Path" Value="[INSTALLDIR]" Type="string" />
+                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\workshop-publisher.exe" Value="[!Path]" Type="string" KeyPath="yes" />
+                <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\workshop-publisher.exe" Name="Path" Value="[INSTALLDIR]" Type="string" />
             </Component>
         </DirectoryRef>
 

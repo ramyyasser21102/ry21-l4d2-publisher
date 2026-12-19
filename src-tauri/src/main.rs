@@ -99,7 +99,7 @@ fn main() {
 		std::process::exit(exit_code);
 	}
 
-	println!("L4D2 Publisher v{}", env!("CARGO_PKG_VERSION"));
+	println!("Workshop Publisher v{}", env!("CARGO_PKG_VERSION"));
 
 	#[cfg(debug_assertions)]
 	deadlock_watchdog();
@@ -117,7 +117,7 @@ fn main() {
 
 			let window = app.get_webview_window("main").unwrap();
 
-			window.set_title(&format!("L4D2 Publisher v{}", env!("CARGO_PKG_VERSION"))).ok();
+			window.set_title(&format!("Workshop Publisher v{}", env!("CARGO_PKG_VERSION"))).ok();
 
 			window
 				.set_size(tauri::Size::Logical(tauri::LogicalSize {
