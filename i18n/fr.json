@@ -4,9 +4,6 @@
 
 	"my_workshop": "Mon Workshop",
 	"loading": "Chargement...",
-	"game_dir": {
-		"name": "Répertoire de Left 4 Dead 2"
-	},
 	"greetings": {
 		"morning": "Bonjour, {name} !",
 		"morning.anon": "Bonjour !",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Dossiers",
-			"game": "Dossier de Left 4 Dead 2",
+			"game": "Dossier de {game}",
 			"downloads": "Dossier de téléchargement",
 			"extract_destination": "Dossier des addons extraits",
 			"advanced": "Avancé",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Addon Left 4 Dead 2 compressé",
+	"vpk_type_name": "Addon {game} compressé",
 	"open_workshop": "Ouvrir le Workshop",
 	"bulk_extract_vpks": "Extraction en vrac des VPKs",
 	"error": "Erreur",

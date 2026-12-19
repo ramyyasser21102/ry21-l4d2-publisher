@@ -5,9 +5,6 @@
 	"reset_settings": "Zresetuj ustawienia",
 	"my_workshop": "Mój Warsztat",
 	"loading": "Ładowanie...",
-	"game_dir": {
-		"name": "Folder instalacji Left 4 Dead 2"
-	},
 	"greetings": {
 		"morning": "Dobrego ranka, {name}!",
 		"morning.anon": "Dobrego ranka!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Foldery",
-			"game": "Folder Left 4 Dead 2",
+			"game": "Folder {game}",
 			"downloads": "Folder pobranych plików",
 			"extract_destination": "Folder rozpakowanych dodatków",
 			"advanced": "Zaawansowane",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Zapakowany dodatek do Left 4 Dead 2",
+	"vpk_type_name": "Zapakowany dodatek do {game}",
 	"open_workshop": "Otwórz Warsztat",
 	"error": "Błąd",
 	"remove_all": "Usuń wszystko",

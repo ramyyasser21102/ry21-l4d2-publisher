@@ -4,9 +4,6 @@
 
 	"my_workshop": "Minha Oficina",
 	"loading": "Carregando...",
-	"game_dir": {
-		"name": "Diretório do Left 4 Dead 2"
-	},
 	"greetings": {
 		"morning": "Bom dia, {name}!",
 		"morning.anon": "Bom dia!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Pastas",
-			"game": "Pasta do Left 4 Dead 2",
+			"game": "Pasta do {game}",
 			"downloads": "Pasta de downloads",
 			"extract_destination": "Pasta dos addons extraídos",
 			"advanced": "Avançado",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Left 4 Dead 2 Addon Empacotado",
+	"vpk_type_name": "{game} Addon Empacotado",
 	"open_workshop": "Abrir Oficina",
 	"bulk_extract_vpks": "Extração em massa de VPKs",
 	"error": "Erro",

@@ -4,9 +4,6 @@
 
 	"my_workshop": "Mi Workshop",
 	"loading": "Cargando...",
-	"game_dir": {
-		"name": "Directorio de Left 4 Dead 2"
-	},
 	"greetings": {
 		"morning": "¡Buenos días, {name}!",
 		"morning.anon": "¡Buenos días!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Carpetas",
-			"game": "Carpeta de Left 4 Dead 2",
+			"game": "Carpeta de {game}",
 			"downloads": "Carpeta de descargas",
 			"extract_destination": "Carpeta de addons extraídos",
 			"advanced": "Avanzado",
@@ -141,7 +138,7 @@
 		}
 	},
 
-	"vpk_type_name": "Addon de Left 4 Dead 2 Empaquetado",
+	"vpk_type_name": "Addon de {game} Empaquetado",
 	"open_workshop": "Abrir Workshop",
 	"bulk_extract_vpks": "Extraer varios VPKs",
 	"error": "Error",

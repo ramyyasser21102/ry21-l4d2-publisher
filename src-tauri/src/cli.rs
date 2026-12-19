@@ -95,7 +95,7 @@ fn english(error: &str) -> String {
 	let texts: serde_json::Value = serde_json::from_str(include_str!("../../i18n/en.json")).unwrap();
 	let (key, data) = error.split_once(':').unwrap_or((error, ""));
 	match texts[key].as_str() {
-		Some(text) => text.replace("{data}", data),
+		Some(text) => text.replace("{game}", crate::game().name).replace("{data}", data),
 		None => error.to_owned(),
 	}
 }
@@ -223,6 +223,7 @@ mod tests {
 	fn errors_are_explained_in_english() {
 		assert_eq!(english("ERR_ICON_INVALID_FORMAT"), "Icon must be a JPG, PNG or GIF");
 		assert_eq!(english("ERR_STEAM_ERROR:a: b"), "Steam Error: a: b");
+		assert_eq!(english("ERR_UNKNOWN_TAG:Nope"), "Not a Left 4 Dead 2 Workshop tag: Nope");
 		assert_eq!(english("ERR_NOT_TRANSLATED"), "ERR_NOT_TRANSLATED");
 	}
 }

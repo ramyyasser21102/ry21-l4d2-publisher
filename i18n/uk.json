@@ -4,9 +4,6 @@
 
 	"my_workshop": "Моя майстерня",
 	"loading": "Завантаження...",
-	"game_dir": {
-		"name": "Директорія Left 4 Dead 2"
-	},
 	"greetings": {
 		"morning": "Добрий ранок, {name}!",
 		"morning.anon": "Добрий ранок!",
@@ -113,7 +110,7 @@
 		},
 		"paths": {
 			"paths": "Теки",
-			"game": "Тека Left 4 Dead 2",
+			"game": "Тека {game}",
 			"downloads": "Тека завантажень",
 			"extract_destination": "Тека розпакованих аддонів",
 			"advanced": "Додатково",
