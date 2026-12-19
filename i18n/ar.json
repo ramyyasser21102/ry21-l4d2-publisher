@@ -165,6 +165,7 @@
 	"ERR_VPK_TOO_LARGE": "حجم الإضافة يتجاوز حد صيغة VPK البالغ \u20684 GB\u2069",
 	"ERR_CANCELLED": "أُلغي",
 	"ERR_INVALID_CONTENT_PATH": "اختر مجلد إضافة أو ملف \u2068.vpk\u2069",
+	"ERR_FILES_NOT_ALLOWED": "لا تسمح \u2068{game}\u2069 بهذه الملفات داخل الإضافة: \u2068{data}\u2069",
 	"ERR_DUPLICATE_ENTRIES": "يوجد ملفان لهما المسار نفسه بالأحرف الصغيرة: \u2068{data}\u2069",
 	"ERR_NO_ENTRIES": "لا توجد ملفات للنشر هنا",
 	"ERR_NO_ADDON_INFO": "الملف \u2068addoninfo.txt\u2069 مفقود. يجب أن يكون في المستوى الأعلى من الإضافة",

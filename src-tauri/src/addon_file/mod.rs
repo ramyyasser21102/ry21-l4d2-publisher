@@ -21,6 +21,7 @@ pub use extract::*;
 mod files;
 pub use files::files_to_pack;
 
+pub mod gma;
 pub mod ignore;
 pub mod preview;
 pub mod vpk;
@@ -37,6 +38,7 @@ pub enum AddonError {
 	EntryNotFound,
 	UnsupportedName(String),
 	DuplicateName(String),
+	NotAllowed(Vec<String>),
 	TooLarge,
 	Cancelled,
 }
@@ -51,6 +53,7 @@ impl Display for AddonError {
 			EntryNotFound => write!(f, "ERR_VPK_ENTRY_NOT_FOUND"),
 			UnsupportedName(path) => write!(f, "ERR_VPK_UNSUPPORTED_NAME:{path}"),
 			DuplicateName(path) => write!(f, "ERR_DUPLICATE_ENTRIES:{path}"),
+			NotAllowed(paths) => write!(f, "ERR_FILES_NOT_ALLOWED:{}", paths.join(", ")),
 			TooLarge => write!(f, "ERR_VPK_TOO_LARGE"),
 			Cancelled => write!(f, "ERR_CANCELLED"),
 		}
@@ -80,9 +83,30 @@ pub struct AddonEntry {
 	pub preload: Vec<u8>,
 }
 
+#[derive(Debug, Clone, Copy)]
+enum Format {
+	Vpk,
+	Gma,
+}
+impl Format {
+	fn of(file: &mut File) -> Result<Self, AddonError> {
+		let mut signature = [0; gma::SIGNATURE.len()];
+		file.read_exact(&mut signature).map_err(|_| AddonError::InvalidHeader)?;
+		if &signature == gma::SIGNATURE {
+			return Ok(Self::Gma);
+		}
+		file.rewind()?;
+		vpk::read_header(file)?;
+		Ok(Self::Vpk)
+	}
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AddonFile {
+	#[serde(skip)]
+	format: Format,
+
 	#[serde(serialize_with = "serde_canonicalize")]
 	pub path: PathBuf,
 	pub size: u64,
@@ -106,9 +130,9 @@ impl AddonFile {
 
 		let path = path.as_ref();
 		let mut file = File::open(path)?;
-		vpk::read_header(&mut file)?;
 
 		let mut vpk = AddonFile {
+			format: Format::of(&mut file)?,
 			path: path.to_owned(),
 			size: file.metadata()?.len(),
 			id: GameAddons::get_ws_id(file_stem(path)),
@@ -142,7 +166,10 @@ impl AddonFile {
 		main_thread_forbidden!();
 
 		if self.metadata.is_none() {
-			let mut metadata = self.read_addon_info()?;
+			let mut metadata = match self.format {
+				Format::Vpk => self.read_addon_info()?,
+				Format::Gma => self.read_gma_metadata()?,
+			};
 			if metadata.title.trim().is_empty() {
 				metadata.title = self.id.map_or_else(|| file_stem(&self.path), |id| id.0.to_string());
 			}
@@ -156,7 +183,10 @@ impl AddonFile {
 		main_thread_forbidden!();
 
 		if self.entries.is_none() {
-			self.entries = Some(self.read_tree()?);
+			self.entries = Some(match self.format {
+				Format::Vpk => self.read_tree()?,
+				Format::Gma => self.read_gma_entries()?,
+			});
 			self.metadata()?;
 		}
 		Ok(self.entries.as_ref().unwrap())

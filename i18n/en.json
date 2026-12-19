@@ -165,6 +165,7 @@
 	"ERR_VPK_TOO_LARGE": "The addon is over the VPK format's 4 GB limit",
 	"ERR_CANCELLED": "Cancelled",
 	"ERR_INVALID_CONTENT_PATH": "Choose an addon folder or a .vpk file",
+	"ERR_FILES_NOT_ALLOWED": "{game} does not allow these files in an addon: {data}",
 	"ERR_DUPLICATE_ENTRIES": "Two files have the same lower-case path: {data}",
 	"ERR_NO_ENTRIES": "There are no files to publish here",
 	"ERR_NO_ADDON_INFO": "addoninfo.txt is missing. It must be at the top level of the addon",

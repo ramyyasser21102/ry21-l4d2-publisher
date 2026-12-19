@@ -40,7 +40,7 @@ pub const DEFAULT_IGNORE: &[&str] = &[
 const WILD_BYTE: u8 = b'*';
 const QUESTION_BYTE: u8 = b'?';
 
-fn globber(wild: &str, str: &str) -> bool {
+pub(super) fn globber(wild: &str, str: &str) -> bool {
 	let wild = wild.as_bytes();
 	let path = str.as_bytes();
 

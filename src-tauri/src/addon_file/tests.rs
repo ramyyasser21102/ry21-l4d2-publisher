@@ -11,9 +11,9 @@ use super::{
 	ExtractionOverwriteMode, AddonError, AddonFile,
 };
 
-struct TestFolder(PathBuf);
+pub(super) struct TestFolder(PathBuf);
 impl TestFolder {
-	fn new() -> Self {
+	pub fn new() -> Self {
 		static NEXT: AtomicU32 = AtomicU32::new(0);
 		let name = format!("l4d2publisher_test_{}_{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
 		let path = std::env::temp_dir().join(name);
@@ -21,7 +21,7 @@ impl TestFolder {
 		Self(path)
 	}
 
-	fn with_files(files: &[(&str, &[u8])]) -> Self {
+	pub fn with_files(files: &[(&str, &[u8])]) -> Self {
 		let folder = Self::new();
 		for (path, content) in files {
 			let path = folder.join(path);
@@ -102,7 +102,7 @@ fn raw_vpk(version: u32, entries: &[RawEntry], data: &[u8]) -> Vec<u8> {
 	vpk
 }
 
-fn unpack(path: &Path) -> Result<BTreeMap<String, Vec<u8>>, AddonError> {
+pub(super) fn unpack(path: &Path) -> Result<BTreeMap<String, Vec<u8>>, AddonError> {
 	let mut vpk = AddonFile::open(path)?;
 	vpk.entries()?;
 	let destination = TestFolder::new();
