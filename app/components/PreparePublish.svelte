@@ -468,9 +468,7 @@
 		width: 14rem;
 	}
 	#right-column > .title {
-		font-family: var(--font-heading);
 		font-weight: 600;
-		letter-spacing: .02em;
 		margin-bottom: var(--space-2);
 	}
 	#tags {

@@ -46,9 +46,8 @@
 
 	--selected-marker: inset 3px 0 0 var(--accent);
 
-	--font-body: Inter, Cairo, system-ui, sans-serif;
-	--font-heading: Oswald, Cairo, Inter, system-ui, sans-serif;
-	--font-mono: 'JetBrains Mono', Cairo, Consolas, monospace;
+	--font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', Consolas, monospace;
 
 	--neutral-custom: 71, 38%;
 	--neutral-custom-l: 54%;
@@ -90,14 +89,9 @@
 }
 
 @font-face {
-	font-family: Inter;
-	src: url('/fonts/Inter-VariableFont_slnt,wght.ttf');
-	font-weight: 100 900;
-}
-@font-face {
-	font-family: Oswald;
-	src: url('/fonts/Oswald-VariableFont_wght.ttf');
-	font-weight: 200 700;
+	font-family: 'IBM Plex Sans';
+	src: url('/fonts/IBMPlexSans-VariableFont_wdth,wght.ttf');
+	font-weight: 100 700;
 }
 @font-face {
 	font-family: 'JetBrains Mono';
@@ -105,9 +99,21 @@
 	font-weight: 100 800;
 }
 @font-face {
-	font-family: Cairo;
-	src: url('/fonts/Cairo-VariableFont_slnt,wght.ttf');
-	font-weight: 200 1000;
+	font-family: 'IBM Plex Sans Arabic';
+	src: url('/fonts/IBMPlexSansArabic-Regular.ttf');
+	font-weight: 400;
+	unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+	font-family: 'IBM Plex Sans Arabic';
+	src: url('/fonts/IBMPlexSansArabic-Medium.ttf');
+	font-weight: 500;
+	unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+	font-family: 'IBM Plex Sans Arabic';
+	src: url('/fonts/IBMPlexSansArabic-SemiBold.ttf');
+	font-weight: 600;
 	unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
 }
 
@@ -136,9 +142,7 @@ body {
 }
 
 h1, h2, h3, h4 {
-	font-family: var(--font-heading);
 	font-weight: 600;
-	letter-spacing: .02em;
 }
 
 a {

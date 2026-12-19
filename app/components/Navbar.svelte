@@ -118,7 +118,6 @@
 	}
 
 	#greeting {
-		font-family: var(--font-heading);
 		font-size: 1.2em;
 		font-weight: 500;
 	}
