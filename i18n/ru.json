@@ -214,7 +214,7 @@
 		"description": "Описание",
 		"visibility": "Видимость",
 		"tags": "Метки",
-		"images": "Изображения"
+		"images": "Галерея"
 	},
 	"visibility": {
 		"private": "Скрытый",
@@ -232,8 +232,8 @@
 	},
 	"browse_folder": "Выбрать папку аддона",
 	"browse_vpk": "Выбрать файл .vpk",
-	"PUBLISH_UPLOADING_IMAGES": "Отправка изображений",
-	"ERR_IMAGES_CHANGED": "Изображения в Steam изменились",
+	"PUBLISH_UPLOADING_IMAGES": "Отправка галереи",
+	"ERR_IMAGES_CHANGED": "Галерея в Steam изменилась",
 	"editor": {
 		"back": "Назад",
 		"new_addon": "Новый аддон",
@@ -268,10 +268,20 @@
 		"new_image": "Новое",
 		"video": "Видео",
 		"no_images": "У этого аддона пока нет изображений для показа.",
-		"images_hint": "JPG, PNG или GIF, до 1 МБ каждое. Новые изображения добавляются в конец: Steam не даёт приложениям менять порядок.",
+		"images_hint": "JPG, PNG или GIF, до 1 МБ каждое.",
 		"image_invalid": "{name} — не JPG, PNG или GIF размером до 1 МБ.",
-		"images_failed": "Аддон опубликован, а изображения — нет: {error}",
+		"images_failed": "Аддон опубликован, а галерея — нет: {error}",
 		"images_summary": "Добавлено: {added}, заменено: {replaced}, удалено: {removed}",
-		"try_again": "Повторить"
+		"try_again": "Повторить",
+		"images": "Изображения",
+		"videos": "Видео с YouTube",
+		"add_video": "Добавить видео",
+		"video_link": "Ссылка на YouTube",
+		"video_invalid": "Это не ссылка на видео YouTube.",
+		"no_videos": "У этого аддона пока нет видео для показа.",
+		"move_earlier": "Переместить ближе к началу",
+		"move_later": "Переместить ближе к концу",
+		"new_order": "новый порядок",
+		"order_hint": "У изображений и видео в Steam общий порядок. Его показывают номера, а меняют стрелки."
 	}
 }

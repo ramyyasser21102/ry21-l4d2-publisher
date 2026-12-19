@@ -21,7 +21,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import WORKSHOP_TAGS from '../workshop-tags.json';
 	import { addText } from '../addon-text';
-	import { imagesRequest, NO_IMAGE_CHANGES, withKeys, withoutMissing } from '../showcase-images';
+	import { changeCounts, imagesRequest, mergeLoaded, showcaseItems } from '../showcase-images';
 	import { closeEditor, editedAddon, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
 	import { changedFields, editedFields, isComplete, missingFields, publishedAfter, uploadRequest } from '../upload-request';
 
@@ -106,7 +106,7 @@
 	if (published) loadEarlierNotes();
 
 	let images = addon ? null : [];
-	let imageChanges = addon?.unsentImages?.changes ?? NO_IMAGE_CHANGES;
+	let showcase = addon?.unsentImages?.items ?? [];
 	let imagesError = addon?.unsentImages?.error ?? null;
 	let imagesLoadError = null;
 	let imagesRequested = false;
@@ -114,8 +114,8 @@
 		imagesRequested = true;
 		imagesLoadError = null;
 		invoke('showcase_images', { id: published.id }).then(loaded => {
-			images = withKeys(loaded);
-			imageChanges = withoutMissing(imageChanges, images);
+			images = loaded;
+			showcase = mergeLoaded(showcase, loaded);
 		}, error => imagesLoadError = translateError(error));
 	}
 	$: if (section === 'images' && published && !imagesRequested) loadImages();
@@ -159,7 +159,7 @@
 		visibility,
 		tags,
 		changes,
-		images: imagesRequest(images, imageChanges),
+		images: imagesRequest(images, showcase),
 	};
 	$: request = uploadRequest(form, published);
 	$: missing = missingFields(request);
@@ -170,10 +170,12 @@
 	$: editedSections = edited.map(field => SECTION_OF_FIELD[field] ?? 'details');
 	$: sectionNames = { details: $_('editor.details'), images: $_('fields.images'), files: $_('fields.path'), release: $_('editor.release') };
 	$: fieldNames = fields => fields.map(field => $_('fields.' + field)).join(', ');
+	$: showcaseChanges = changeCounts(showcase);
+	$: imagesSummary = $_('editor.images_summary', { values: showcaseChanges }) + (showcaseChanges.moved ? `, ${$_('editor.new_order')}` : '');
 	$: fieldText = (field, values) => {
 		if (field === 'visibility') return $_('visibility.' + values.visibility);
 		if (field === 'tags') return values.tags.join(', ');
-		if (field === 'images') return $_('editor.images_summary', { values: { added: values.images.add.length, replaced: values.images.replace.length, removed: values.images.remove.length } });
+		if (field === 'images') return imagesSummary;
 		return values[field];
 	};
 
@@ -225,7 +227,7 @@
 		if (error) playSound('error');
 		if (!request.id) {
 			if (!error) return closeEditor();
-			$editedAddon = { ...publishedAfter({ id, previewUrl: vpkIconBase64 }, request), unsentImages: { changes: imageChanges, error } };
+			$editedAddon = { ...publishedAfter({ id, previewUrl: vpkIconBase64 }, request), unsentImages: { items: showcase, error } };
 			return;
 		}
 
@@ -241,7 +243,7 @@
 			if (error) {
 				section = 'images';
 			} else {
-				imageChanges = NO_IMAGE_CHANGES;
+				showcase = showcaseItems(images ?? []);
 			}
 			loadImages();
 		}
@@ -403,7 +405,7 @@
 		</div>
 
 		<div id="images" hidden={section !== 'images'}>
-			<ShowcaseImages {images} bind:changes={imageChanges} error={imagesError} loadError={imagesLoadError} reload={loadImages}/>
+			<ShowcaseImages isLoaded={images !== null} bind:items={showcase} error={imagesError} loadError={imagesLoadError} reload={loadImages}/>
 		</div>
 
 		<div id="files" hidden={section !== 'files'}>

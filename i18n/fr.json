@@ -214,7 +214,7 @@
 		"description": "Description",
 		"visibility": "Visibilité",
 		"tags": "Tags",
-		"images": "Images"
+		"images": "Galerie"
 	},
 	"visibility": {
 		"private": "Privé",
@@ -232,8 +232,8 @@
 	},
 	"browse_folder": "Choisir un dossier d’addon",
 	"browse_vpk": "Choisir un fichier .vpk",
-	"PUBLISH_UPLOADING_IMAGES": "Envoi des images",
-	"ERR_IMAGES_CHANGED": "Les images ont changé sur Steam",
+	"PUBLISH_UPLOADING_IMAGES": "Envoi de la galerie",
+	"ERR_IMAGES_CHANGED": "La galerie a changé sur Steam",
 	"editor": {
 		"back": "Retour",
 		"new_addon": "Nouvel addon",
@@ -268,10 +268,20 @@
 		"new_image": "Nouvelle",
 		"video": "Vidéo",
 		"no_images": "Cet addon n’a pas encore d’images de présentation.",
-		"images_hint": "JPG, PNG ou GIF, 1 Mo maximum chacune. Les nouvelles images vont à la fin, car Steam ne permet pas aux applications de changer l’ordre.",
+		"images_hint": "JPG, PNG ou GIF, 1 Mo maximum chacune.",
 		"image_invalid": "{name} n’est pas un JPG, PNG ou GIF de 1 Mo maximum.",
-		"images_failed": "L’addon a été publié, mais pas les images : {error}",
+		"images_failed": "L’addon a été publié, mais pas la galerie : {error}",
 		"images_summary": "Ajoutées : {added}, remplacées : {replaced}, retirées : {removed}",
-		"try_again": "Réessayer"
+		"try_again": "Réessayer",
+		"images": "Images",
+		"videos": "Vidéos YouTube",
+		"add_video": "Ajouter une vidéo",
+		"video_link": "Lien YouTube",
+		"video_invalid": "Ce n’est pas un lien vers une vidéo YouTube.",
+		"no_videos": "Cet addon n’a pas encore de vidéos de présentation.",
+		"move_earlier": "Déplacer avant",
+		"move_later": "Déplacer après",
+		"new_order": "nouvel ordre",
+		"order_hint": "Les images et les vidéos partagent un seul ordre sur Steam. Les numéros l’indiquent et les flèches le changent."
 	}
 }

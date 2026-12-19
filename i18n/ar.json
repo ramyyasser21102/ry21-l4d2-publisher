@@ -203,7 +203,7 @@
 		"description": "الوصف",
 		"visibility": "الظهور",
 		"tags": "الوسوم",
-		"images": "الصور"
+		"images": "المعرض"
 	},
 
 	"visibility": {
@@ -257,8 +257,8 @@
 
 	"copy_path": "نسخ المسار",
 
-	"PUBLISH_UPLOADING_IMAGES": "جارٍ رفع الصور",
-	"ERR_IMAGES_CHANGED": "تغيرت الصور على Steam",
+	"PUBLISH_UPLOADING_IMAGES": "جارٍ رفع المعرض",
+	"ERR_IMAGES_CHANGED": "تغير المعرض على Steam",
 	"editor": {
 		"back": "رجوع",
 		"new_addon": "إضافة جديدة",
@@ -293,10 +293,20 @@
 		"new_image": "جديدة",
 		"video": "فيديو",
 		"no_images": "لا توجد صور عرض لهذه الإضافة بعد.",
-		"images_hint": "صور JPG أو PNG أو GIF بحجم يصل إلى 1 ميغابايت لكل صورة. تُضاف الصور الجديدة في النهاية، لأن Steam لا يسمح للتطبيقات بتغيير الترتيب.",
+		"images_hint": "صور JPG أو PNG أو GIF بحجم يصل إلى 1 ميغابايت لكل صورة.",
 		"image_invalid": "{name} ليس صورة JPG أو PNG أو GIF بحجم يصل إلى 1 ميغابايت.",
-		"images_failed": "نُشرت الإضافة، لكن لم تُنشر الصور: {error}",
+		"images_failed": "نُشرت الإضافة، لكن لم يُنشر المعرض: {error}",
 		"images_summary": "مضافة: {added}، مستبدلة: {replaced}، محذوفة: {removed}",
-		"try_again": "إعادة المحاولة"
+		"try_again": "إعادة المحاولة",
+		"images": "الصور",
+		"videos": "فيديوهات YouTube",
+		"add_video": "إضافة فيديو",
+		"video_link": "رابط YouTube",
+		"video_invalid": "هذا ليس رابط فيديو على YouTube.",
+		"no_videos": "لا توجد فيديوهات عرض لهذه الإضافة بعد.",
+		"move_earlier": "نقل إلى الأمام",
+		"move_later": "نقل إلى الخلف",
+		"new_order": "ترتيب جديد",
+		"order_hint": "للصور والفيديوهات ترتيب واحد مشترك على Steam. توضحه الأرقام، وتغيره الأسهم."
 	}
 }

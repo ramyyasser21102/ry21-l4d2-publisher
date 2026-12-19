@@ -1,27 +1,80 @@
-export const NO_IMAGE_CHANGES = { added: [], replaced: {}, removed: [] };
+const VIDEO_ID = /^[\w-]{11}$/;
+const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'];
 
-export function withKeys(images) {
-	return images.map((image, position) => {
-		const earlierCopies = images.slice(0, position).filter(({ url }) => url === image.url).length;
-		return { ...image, key: `${image.url}#${earlierCopies}` };
+export function showcaseItems(loaded) {
+	return loaded.map((item, position) => {
+		const earlierCopies = loaded.slice(0, position).filter(({ url }) => url === item.url).length;
+		return { ...item, key: `${item.url}#${earlierCopies}` };
 	});
 }
 
-export function imagesRequest(images, { added, replaced, removed }) {
-	const existing = images ?? [];
-	const request = {
-		add: added.map(({ path }) => path),
-		replace: existing.filter(({ key }) => key in replaced).map(({ index, url, key }) => ({ index, url, path: replaced[key].path })),
-		remove: existing.filter(({ key }) => removed.includes(key)).map(({ index, url }) => ({ index, url })),
-	};
-	return Object.values(request).some(changes => changes.length > 0) ? request : undefined;
+let newItems = 0;
+export function newItem(kind, content) {
+	return { key: `new#${++newItems}`, kind, content };
 }
 
-export function withoutMissing({ added, replaced, removed }, images) {
-	const exists = key => images.some(image => image.key === key);
+const isNew = ({ index }) => index === undefined;
+const remaining = items => items.filter(({ removed }) => !removed);
+
+export function imagesRequest(loaded, items) {
+	const wanted = remaining(items);
+	const isSame = wanted.length === (loaded?.length ?? 0) && wanted.every(({ index, content }, position) => index === position && !content);
+	if (isSame) return undefined;
 	return {
-		added,
-		replaced: Object.fromEntries(Object.entries(replaced).filter(([key]) => exists(key))),
-		removed: removed.filter(exists),
+		expected: loaded?.map(({ url }) => url) ?? null,
+		items: wanted.map(({ index, content }) => ({
+			...(index !== undefined && { index }),
+			...(content?.path && { path: content.path }),
+			...(content?.video && { video: content.video }),
+		})),
 	};
+}
+
+export function changeCounts(items) {
+	const wanted = remaining(items);
+	const order = wanted.map(({ index }) => index ?? Infinity);
+	return {
+		added: wanted.filter(isNew).length,
+		replaced: wanted.filter(item => !isNew(item) && item.content).length,
+		removed: items.length - wanted.length,
+		moved: order.some((index, position) => index < order[position - 1]),
+	};
+}
+
+export function moveItem(items, key, step) {
+	const from = items.findIndex(item => item.key === key);
+	let to = from + step;
+	while (items[to]?.removed) to += step;
+	if (!items[to]) return items;
+	const moved = [...items];
+	[moved[from], moved[to]] = [moved[to], moved[from]];
+	return moved;
+}
+
+export function mergeLoaded(items, loaded) {
+	const existing = items.filter(item => !isNew(item));
+	const merged = showcaseItems(loaded).map(item => {
+		const { removed, content } = existing.find(({ key }) => key === item.key) ?? {};
+		return { ...item, ...(removed && { removed }), ...(content && { content }) };
+	});
+	const isSameList = existing.length === merged.length && existing.every(({ key, index }) => merged[index]?.key === key);
+	return isSameList
+		? items.map(item => isNew(item) ? item : merged[item.index])
+		: [...merged, ...items.filter(isNew)];
+}
+
+export function videoId(link) {
+	const text = link.trim();
+	if (VIDEO_ID.test(text)) return text;
+	let url;
+	try {
+		url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+	} catch {
+		return null;
+	}
+	const [first, second] = url.pathname.split('/').filter(Boolean);
+	let id = null;
+	if (url.hostname === 'youtu.be') id = first;
+	else if (YOUTUBE_HOSTS.includes(url.hostname)) id = ['shorts', 'live', 'embed'].includes(first) ? second : url.searchParams.get('v');
+	return VIDEO_ID.test(id ?? '') ? id : null;
 }

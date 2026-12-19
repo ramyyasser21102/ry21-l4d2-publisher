@@ -141,7 +141,7 @@
 		"description": "Beschreibung",
 		"visibility": "Sichtbarkeit",
 		"tags": "Tags",
-		"images": "Bilder"
+		"images": "Galerie"
 	},
 	"visibility": {
 		"private": "Privat",
@@ -173,8 +173,8 @@
 	"upscale_addon_icon": "Auf 512x512 skalieren",
 	"workshop_page": "Workshop-Seite",
 	"publish_icon": "Neues Symbol veröffentlichen (das Addon wird NICHT aktualisiert)",
-	"PUBLISH_UPLOADING_IMAGES": "Bilder werden hochgeladen",
-	"ERR_IMAGES_CHANGED": "Bilder auf Steam geändert",
+	"PUBLISH_UPLOADING_IMAGES": "Galerie wird hochgeladen",
+	"ERR_IMAGES_CHANGED": "Galerie auf Steam geändert",
 	"editor": {
 		"back": "Zurück",
 		"new_addon": "Neues Addon",
@@ -209,10 +209,20 @@
 		"new_image": "Neu",
 		"video": "Video",
 		"no_images": "Dieses Addon hat noch keine Vorschaubilder.",
-		"images_hint": "JPG, PNG oder GIF, je bis zu 1 MB. Neue Bilder kommen ans Ende, weil Steam Apps das Ändern der Reihenfolge nicht erlaubt.",
+		"images_hint": "JPG, PNG oder GIF, je bis zu 1 MB.",
 		"image_invalid": "{name} ist kein JPG, PNG oder GIF mit bis zu 1 MB.",
-		"images_failed": "Das Addon wurde veröffentlicht, die Bilder aber nicht: {error}",
+		"images_failed": "Das Addon wurde veröffentlicht, die Galerie aber nicht: {error}",
 		"images_summary": "Hinzugefügt: {added}, ersetzt: {replaced}, entfernt: {removed}",
-		"try_again": "Erneut versuchen"
+		"try_again": "Erneut versuchen",
+		"images": "Bilder",
+		"videos": "YouTube-Videos",
+		"add_video": "Video hinzufügen",
+		"video_link": "YouTube-Link",
+		"video_invalid": "Das ist kein Link zu einem YouTube-Video.",
+		"no_videos": "Dieses Addon hat noch keine Videos.",
+		"move_earlier": "Nach vorne verschieben",
+		"move_later": "Nach hinten verschieben",
+		"new_order": "neue Reihenfolge",
+		"order_hint": "Bilder und Videos haben auf Steam eine gemeinsame Reihenfolge. Die Zahlen zeigen sie, die Pfeile ändern sie."
 	}
 }

@@ -202,7 +202,7 @@
 		"description": "Description",
 		"visibility": "Visibility",
 		"tags": "Tags",
-		"images": "Images"
+		"images": "Showcase"
 	},
 
 	"visibility": {
@@ -256,8 +256,8 @@
 
 	"copy_path": "Copy Path",
 
-	"PUBLISH_UPLOADING_IMAGES": "Uploading images",
-	"ERR_IMAGES_CHANGED": "The images changed on Steam",
+	"PUBLISH_UPLOADING_IMAGES": "Uploading showcase",
+	"ERR_IMAGES_CHANGED": "The showcase changed on Steam",
 	"editor": {
 		"back": "Back",
 		"new_addon": "New addon",
@@ -292,10 +292,20 @@
 		"new_image": "New",
 		"video": "Video",
 		"no_images": "This addon has no showcase images yet.",
-		"images_hint": "JPG, PNG or GIF, up to 1 MB each. New images go to the end, because Steam does not let apps change the order.",
+		"images_hint": "JPG, PNG or GIF, up to 1 MB each.",
 		"image_invalid": "{name} is not a JPG, PNG or GIF of up to 1 MB.",
-		"images_failed": "The addon was published, but the images were not: {error}",
+		"images_failed": "The addon was published, but the showcase was not: {error}",
 		"images_summary": "Added: {added}, replaced: {replaced}, removed: {removed}",
-		"try_again": "Try again"
+		"try_again": "Try again",
+		"images": "Images",
+		"videos": "YouTube videos",
+		"add_video": "Add video",
+		"video_link": "YouTube link",
+		"video_invalid": "This is not a link to a YouTube video.",
+		"no_videos": "This addon has no showcase videos yet.",
+		"move_earlier": "Move earlier",
+		"move_later": "Move later",
+		"new_order": "new order",
+		"order_hint": "Images and videos share one order on Steam. The numbers show it, and the arrows change it."
 	}
 }

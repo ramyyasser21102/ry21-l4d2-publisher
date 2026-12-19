@@ -236,8 +236,8 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 	let status = |name: &str| report(UploadEvent::Status(name.to_owned())).then_some(()).ok_or(PublishError::Cancelled);
 
 	request.validate()?;
-	for image in request.images.files() {
-		WorkshopIcon::new(image)?;
+	if let Some(images) = &request.images {
+		images.validate()?;
 	}
 	let workspace = Workspace::create()?;
 
@@ -301,10 +301,10 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 		),
 	}?;
 
-	if !request.images.is_empty() {
+	if let Some(images) = &request.images {
 		let change_note = request.changes.as_deref().filter(|_| !request.changes_item());
 		let sent = status("PUBLISH_UPLOADING_IMAGES")
-			.and_then(|_| Ok(session.change_showcase_images(published.id, &request.images, change_note)?));
+			.and_then(|_| session.change_showcase(published.id, images, change_note, &workspace.0));
 		match sent {
 			Err(error) if request.changes_item() => published.images_error = Some(error.to_string()),
 			sent => sent?,
