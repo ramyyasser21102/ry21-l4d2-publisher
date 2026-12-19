@@ -23,8 +23,27 @@ export function changedFields(request) {
 	return ['path', 'preview', 'title', 'description', 'visibility', 'tags'].filter(field => field in request);
 }
 
+export function missingFields(request) {
+	const missing = {
+		path: !request.id && !request.path,
+		title: request.title === '',
+		description: !request.id && !request.description?.trim(),
+		tags: request.tags?.length === 0,
+	};
+	return Object.keys(missing).filter(field => missing[field]);
+}
+
 export function isComplete(request) {
-	if (request.title === '' || request.tags?.length === 0) return false;
-	if (request.id) return changedFields(request).length > 0;
-	return Boolean(request.path && request.description?.trim());
+	return missingFields(request).length === 0 && changedFields(request).length > 0;
+}
+
+export function editedFields(form, start) {
+	return Object.keys(start).filter(field => Array.isArray(start[field])
+		? !sameTags(form[field], start[field])
+		: !sameText(form[field] ?? '', start[field]));
+}
+
+export function publishedAfter(published, request) {
+	const sent = ['title', 'description', 'visibility', 'tags'].filter(field => field in request);
+	return { ...published, ...Object.fromEntries(sent.map(field => [field, request[field]])) };
 }

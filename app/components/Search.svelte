@@ -8,7 +8,7 @@
 	import { clickOnEnter } from '../keyboard';
 	import AddonThumbnail from './AddonThumbnail.svelte';
 	import PreviewVPK from './PreviewVPK.svelte';
-	import PreparePublish from './PreparePublish.svelte';
+	import { openAddon } from '../addon-editor';
 	import { writable } from 'svelte/store';
 
 	function getRandomInt(min, max) {
@@ -96,21 +96,13 @@
 		$promises = [workshop, installed];
 	}
 
-	let updatingAddon = writable(null);
-	let preparePublish = writable(false);
-
 	async function editPublishedAddon(addon) {
-		const addonAwaited = await addon;
-		if (addonAwaited != $updatingAddon) {
-			$updatingAddon = addonAwaited;
-		}
-		$preparePublish = !$preparePublish;
+		clearSearch();
+		openAddon(await addon);
 	}
 </script>
 
 <PreviewVPK active={previewingVPK} {promises} cancel={() => previewingVPK = false}/>
-
-<PreparePublish {preparePublish} {updatingAddon}/>
 
 <main class:results={searchResults.length > 0}>
 	<div id="input-container">

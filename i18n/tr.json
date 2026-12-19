@@ -167,8 +167,6 @@
 	"ERR_IMAGE_ERROR": "Resim Hatası: {data}",
 
 	"icon_instructions": "Kabul Edilen Dosya Türleri: JPG, PNG, GIF\nMaksimum Boyut: 1 MB\nTavsiye Edilen: 512x512",
-	"addon_title": "Başlık...",
-	"addon_path": "Eklenti Dosya Yolu...",
 	"icon_file_pick": "Atölye Resmi",
 	"remove_icon": "Resmi Kaldır",
     "update_addon_title_via_steam": "Eklentinizi yayınlandıktan sonra, eklentinizin başlığını Atölye sayfasından güncelleyebilirsiniz.",
@@ -208,5 +206,49 @@
 
 	"publish_icon": "Yeni Resim Yayınla (Eklentiyi Güncellemeyecek)",
 
-	"copy_path": "Dosya Yolunu Kopyala"
+	"copy_path": "Dosya Yolunu Kopyala",
+
+	"fields": {
+		"path": "Dosyalar",
+		"preview": "Simge",
+		"title": "Başlık",
+		"description": "Açıklama",
+		"visibility": "Görünürlük",
+		"tags": "Etiketler"
+	},
+	"visibility": {
+		"private": "Gizli",
+		"unlisted": "Liste dışı",
+		"friends-only": "Yalnızca arkadaşlar",
+		"public": "Herkese açık"
+	},
+	"tag_groups": {
+		"survivors": "Hayatta kalanlar",
+		"infected": "Enfekteler",
+		"content": "İçerik",
+		"modes": "Oyun modları",
+		"weapons": "Silahlar",
+		"items": "Eşyalar"
+	},
+	"browse_folder": "Eklenti klasörü seç",
+	"browse_vpk": ".vpk dosyası seç",
+	"editor": {
+		"back": "Geri",
+		"new_addon": "Yeni eklenti",
+		"details": "Ayrıntılar",
+		"release": "Yayın",
+		"content": "Eklenti klasörü veya VPK dosyası",
+		"change_notes": "Değişiklik notları",
+		"what_changes": "Atölyede neler değişecek",
+		"will_change": "Değişecek: {fields}",
+		"rest_unchanged": "Diğer her şey Atölyede olduğu gibi kalır.",
+		"nothing_changed": "Henüz güncellenecek bir şey yok",
+		"missing": "Eksik: {fields}",
+		"needed": "Eksik",
+		"ready": "Yayınlamaya hazır",
+		"discard_title": "Değişiklikler silinsin mi?",
+		"discard_text": "Henüz Atölyede olmayan değişiklikleriniz var. Bunlar kaybolacak.",
+		"discard": "Değişiklikleri sil",
+		"keep_editing": "Düzenlemeye devam et"
+	}
 }

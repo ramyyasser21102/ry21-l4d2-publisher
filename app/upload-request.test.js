@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isComplete, uploadRequest } from './upload-request.js';
+import { editedFields, isComplete, missingFields, publishedAfter, uploadRequest } from './upload-request.js';
 
 const published = { id: 5, title: 'Mod', description: 'Text', visibility: 'public', tags: ['Scripts', 'Weapons'] };
 const unchanged = { ...published, path: '', preview: null, upscale: false, changes: '' };
@@ -43,4 +43,22 @@ test('required fields cannot be empty', () => {
 	assert.equal(isComplete({ id: 5, title: '' }), false);
 	assert.equal(isComplete({ id: 5, tags: [] }), false);
 	assert.equal(isComplete({ id: 5, changes: 'note only' }), false);
+});
+
+test('missing fields are named', () => {
+	const empty = uploadRequest({ ...unchanged, title: ' ', description: '', tags: [] }, null);
+	assert.deepEqual(missingFields(empty), ['path', 'title', 'description', 'tags']);
+	assert.deepEqual(missingFields({ id: 5, title: '' }), ['title']);
+	assert.deepEqual(missingFields({ id: 5 }), []);
+});
+
+test('only fields that differ from the start count as edited', () => {
+	const start = { title: 'Mod', description: 'One\r\nTwo', tags: ['Scripts', 'Weapons'], path: 'C:/addon', preview: null, changes: '' };
+	assert.deepEqual(editedFields({ ...start, description: 'One\nTwo', tags: ['Weapons', 'Scripts'], upscale: true }, start), []);
+	assert.deepEqual(editedFields({ ...start, title: 'New', preview: 'icon.png', changes: 'Fixes' }, start), ['title', 'preview', 'changes']);
+});
+
+test('after an update the sent values become the published ones', () => {
+	const request = { id: 5, title: 'New', tags: ['UI'], path: 'C:/addon', preview: 'icon.png', changes: 'Fixes' };
+	assert.deepEqual(publishedAfter(published, request), { ...published, title: 'New', tags: ['UI'] });
 });

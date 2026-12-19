@@ -190,12 +190,9 @@
 	"ERR_IMAGE_ERROR": "خطأ في الصورة: \u2068{data}\u2069",
 
 	"icon_instructions": "الصيغ المقبولة: \u2068JPG, PNG, GIF\u2069\nالحجم الأقصى: \u20681 MB\u2069\nالمقاس الموصى به: \u2068512x512\u2069",
-	"addon_title": "العنوان...",
-	"addon_path": "مسار الإضافة...",
 	"icon_file_pick": "أيقونة الورشة",
 	"remove_icon": "إزالة الأيقونة",
 
-	"addon_description": "الوصف...",
 	"browse_folder": "اختر مجلد إضافة",
 	"browse_vpk": "اختر ملف \u2068.vpk\u2069",
 
@@ -234,8 +231,6 @@
 	"file_browser_select": "أفلت ملفًا هنا أو انقر للاستعراض",
 	"no_files_found": "لم يُعثر على ملفات",
 	"upscale_addon_icon": "تغيير المقاس إلى \u2068512x512\u2069",
-	"changelog": "ملاحظات التغيير...",
-	"update_warning": "أنت على وشك نشر تحديث لـ \u2068{title}\u2069 ({id})\nالتغييرات: {fields}",
 
 	"PUBLISH_PACKING": "جارٍ التحزيم {pct}% (\u2068{data}\u2069 / \u2068{dataTotal}\u2069)",
 	"PUBLISH_STARTING": "جارٍ الاتصال بـ Steam",
@@ -259,5 +254,25 @@
 
 	"publish_icon": "نشر أيقونة جديدة (لن يُحدّث ملفات الإضافة)",
 
-	"copy_path": "نسخ المسار"
+	"copy_path": "نسخ المسار",
+
+	"editor": {
+		"back": "رجوع",
+		"new_addon": "إضافة جديدة",
+		"details": "التفاصيل",
+		"release": "الإصدار",
+		"content": "مجلد الإضافة أو ملف VPK",
+		"change_notes": "ملاحظات التغيير",
+		"what_changes": "ما سيتغير في الورشة",
+		"will_change": "سيتغير: {fields}",
+		"rest_unchanged": "يبقى كل شيء آخر في الورشة كما هو.",
+		"nothing_changed": "لا يوجد ما يُحدَّث بعد",
+		"missing": "ما زال مطلوبًا: {fields}",
+		"needed": "ما زال مطلوبًا",
+		"ready": "جاهزة للنشر",
+		"discard_title": "هل تريد تجاهل التغييرات؟",
+		"discard_text": "لديك تغييرات لم تُنشر في الورشة بعد. ستفقدها.",
+		"discard": "تجاهل التغييرات",
+		"keep_editing": "متابعة التعديل"
+	}
 }

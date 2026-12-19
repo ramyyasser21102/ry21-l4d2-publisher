@@ -167,8 +167,6 @@
 	"ERR_IMAGE_ERROR": "Erro de imagem: {data}",
 
 	"icon_instructions": "Formatos aceitos: JPG, PNG, GIF\nTamanho máximo: 1 MB\nRecomendado: 512x512",
-	"addon_title": "Título...",
-	"addon_path": "Caminho do addon...",
 	"icon_file_pick": "Ícone da oficina",
 	"remove_icon": "Remover ícone",
 
@@ -205,5 +203,49 @@
 	"locating": "Localização",
 	"reading_metadata": "Lendo metadados",
 
-	"publish_icon": "Publicar novo ícone (NÃO atualizará o addon)"
+	"publish_icon": "Publicar novo ícone (NÃO atualizará o addon)",
+
+	"fields": {
+		"path": "Arquivos",
+		"preview": "Ícone",
+		"title": "Título",
+		"description": "Descrição",
+		"visibility": "Visibilidade",
+		"tags": "Marcadores"
+	},
+	"visibility": {
+		"private": "Privado",
+		"unlisted": "Não listado",
+		"friends-only": "Somente amigos",
+		"public": "Público"
+	},
+	"tag_groups": {
+		"survivors": "Sobreviventes",
+		"infected": "Infectados",
+		"content": "Conteúdo",
+		"modes": "Modos de jogo",
+		"weapons": "Armas",
+		"items": "Itens"
+	},
+	"browse_folder": "Escolher uma pasta de addon",
+	"browse_vpk": "Escolher um arquivo .vpk",
+	"editor": {
+		"back": "Voltar",
+		"new_addon": "Novo addon",
+		"details": "Detalhes",
+		"release": "Publicação",
+		"content": "Pasta do addon ou arquivo VPK",
+		"change_notes": "Notas de alteração",
+		"what_changes": "O que vai mudar na Oficina",
+		"will_change": "Vai mudar: {fields}",
+		"rest_unchanged": "Todo o resto continua como está na Oficina.",
+		"nothing_changed": "Ainda não há nada para atualizar",
+		"missing": "Ainda falta: {fields}",
+		"needed": "Ainda falta",
+		"ready": "Pronto para publicar",
+		"discard_title": "Descartar as alterações?",
+		"discard_text": "Você tem alterações que ainda não estão na Oficina. Elas serão perdidas.",
+		"discard": "Descartar alterações",
+		"keep_editing": "Continuar editando"
+	}
 }
