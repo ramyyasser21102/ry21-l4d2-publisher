@@ -282,6 +282,6 @@
 		"move_earlier": "Mover antes",
 		"move_later": "Mover después",
 		"new_order": "nuevo orden",
-		"order_hint": "Las imágenes y los vídeos comparten un mismo orden en Steam. Los números lo muestran y las flechas lo cambian."
+		"order_hint": "Steam siempre muestra los vídeos antes que las imágenes. Las flechas cambian el orden dentro de cada sección."
 	}
 }

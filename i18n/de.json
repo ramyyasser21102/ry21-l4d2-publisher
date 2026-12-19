@@ -223,6 +223,6 @@
 		"move_earlier": "Nach vorne verschieben",
 		"move_later": "Nach hinten verschieben",
 		"new_order": "neue Reihenfolge",
-		"order_hint": "Bilder und Videos haben auf Steam eine gemeinsame Reihenfolge. Die Zahlen zeigen sie, die Pfeile ändern sie."
+		"order_hint": "Steam zeigt Videos immer vor Bildern. Die Pfeile ändern die Reihenfolge innerhalb eines Abschnitts."
 	}
 }

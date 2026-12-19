@@ -278,6 +278,6 @@
 		"move_earlier": "Przesuń wcześniej",
 		"move_later": "Przesuń dalej",
 		"new_order": "nowa kolejność",
-		"order_hint": "Obrazy i filmy mają na Steam jedną wspólną kolejność. Pokazują ją numery, a zmieniają strzałki."
+		"order_hint": "Steam zawsze pokazuje filmy przed obrazami. Strzałki zmieniają kolejność w obrębie każdej sekcji."
 	}
 }

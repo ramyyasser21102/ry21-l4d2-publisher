@@ -282,6 +282,6 @@
 		"move_earlier": "前移",
 		"move_later": "后移",
 		"new_order": "新顺序",
-		"order_hint": "图片和视频在 Steam 上共用一个顺序。数字表示顺序，箭头可以更改顺序。"
+		"order_hint": "Steam 始终将视频显示在图片之前。箭头可更改各部分内的顺序。"
 	}
 }

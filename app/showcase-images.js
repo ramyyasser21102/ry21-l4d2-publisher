@@ -14,10 +14,19 @@ export function newItem(kind, content) {
 }
 
 const isNew = ({ index }) => index === undefined;
+const isImage = ({ kind }) => kind === 'image';
 const remaining = items => items.filter(({ removed }) => !removed);
 
-export function imagesRequest(loaded, items) {
+function inSteamOrder(items) {
 	const wanted = remaining(items);
+	const images = wanted.filter(isImage);
+	const videos = wanted.filter(item => !isImage(item));
+	const places = wanted.filter(item => !isNew(item)).sort((a, b) => a.index - b.index);
+	return [...places.map(place => (isImage(place) ? images : videos).shift()), ...images, ...videos];
+}
+
+export function imagesRequest(loaded, items) {
+	const wanted = inSteamOrder(items);
 	const isSame = wanted.length === (loaded?.length ?? 0) && wanted.every(({ index, content }, position) => index === position && !content);
 	if (isSame) return undefined;
 	return {
@@ -31,7 +40,7 @@ export function imagesRequest(loaded, items) {
 }
 
 export function changeCounts(items) {
-	const wanted = remaining(items);
+	const wanted = inSteamOrder(items);
 	const order = wanted.map(({ index }) => index ?? Infinity);
 	return {
 		added: wanted.filter(isNew).length,
@@ -44,7 +53,7 @@ export function changeCounts(items) {
 export function moveItem(items, key, step) {
 	const from = items.findIndex(item => item.key === key);
 	let to = from + step;
-	while (items[to]?.removed) to += step;
+	while (items[to] && (items[to].removed || isImage(items[to]) !== isImage(items[from]))) to += step;
 	if (!items[to]) return items;
 	const moved = [...items];
 	[moved[from], moved[to]] = [moved[to], moved[from]];

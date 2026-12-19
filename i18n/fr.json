@@ -282,6 +282,6 @@
 		"move_earlier": "Déplacer avant",
 		"move_later": "Déplacer après",
 		"new_order": "nouvel ordre",
-		"order_hint": "Les images et les vidéos partagent un seul ordre sur Steam. Les numéros l’indiquent et les flèches le changent."
+		"order_hint": "Steam affiche toujours les vidéos avant les images. Les flèches changent l’ordre dans chaque section."
 	}
 }

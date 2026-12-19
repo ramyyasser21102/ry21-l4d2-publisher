@@ -280,6 +280,6 @@
 		"move_earlier": "Mover para antes",
 		"move_later": "Mover para depois",
 		"new_order": "nova ordem",
-		"order_hint": "Imagens e vídeos têm uma única ordem no Steam. Os números mostram a ordem e as setas mudam."
+		"order_hint": "O Steam sempre mostra os vídeos antes das imagens. As setas mudam a ordem dentro de cada seção."
 	}
 }

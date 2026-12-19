@@ -27,13 +27,31 @@ test('items can be added before the list is known', () => {
 	assert.deepEqual(imagesRequest(null, [newItem('image', picture)]), { expected: null, items: [{ path: 'new.png' }] });
 });
 
-test('items move past their neighbour, also one of the other kind', () => {
-	const mixed = [...listOf(['a', 'b']), { index: 2, url: 'v', name: '', kind: 'video' }];
+const mixed = [{ index: 0, url: 'a', name: '', kind: 'image' }, { index: 1, url: 'v', name: '', kind: 'video' }, { index: 2, url: 'b', name: '', kind: 'image' }];
+
+test('items move only among items of their own kind', () => {
 	const items = showcaseItems(mixed);
-	const moved = moveItem(items, items[2].key, -1);
-	assert.deepEqual(imagesRequest(mixed, moved).items, kept(0, 2, 1));
+	const [image, video] = items;
+	assert.equal(moveItem(items, video.key, 1), items);
+	assert.equal(moveItem(items, video.key, -1), items);
+	const moved = moveItem(items, image.key, 1);
+	assert.deepEqual(imagesRequest(mixed, moved).items, kept(2, 1, 0));
 	assert.deepEqual(changeCounts(moved), { added: 0, replaced: 0, removed: 0, moved: true });
-	assert.equal(imagesRequest(mixed, moveItem(moved, items[2].key, 1)), undefined);
+});
+
+test('moving back leaves nothing to send, whatever happened to the other kind', () => {
+	const items = showcaseItems(mixed);
+	const added = newItem('video', { video: 'jHgZh4GV9G0' });
+	const withVideoFirst = moveItem([...items, added], added.key, -1);
+	const withoutIt = withVideoFirst.filter(({ key }) => key !== added.key);
+	assert.equal(imagesRequest(mixed, withoutIt), undefined);
+	assert.equal(changeCounts(withoutIt).moved, false);
+});
+
+test('items that keep their place are sent at their place', () => {
+	const added = newItem('image', picture);
+	const items = moveItem([...showcaseItems(mixed), added], added.key, -1);
+	assert.deepEqual(imagesRequest(mixed, items).items, [{ index: 0 }, { index: 1 }, { path: 'new.png' }, { index: 2 }]);
 });
 
 test('moving skips removed items and stops at the ends', () => {

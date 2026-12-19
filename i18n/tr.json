@@ -283,6 +283,6 @@
 		"move_earlier": "Öne taşı",
 		"move_later": "Arkaya taşı",
 		"new_order": "yeni sıra",
-		"order_hint": "Görseller ve videolar Steam’de tek bir sırayı paylaşır. Sayılar sırayı gösterir, oklar değiştirir."
+		"order_hint": "Steam videoları her zaman görsellerden önce gösterir. Oklar her bölümün kendi sırasını değiştirir."
 	}
 }

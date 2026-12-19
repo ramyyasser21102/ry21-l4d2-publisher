@@ -280,6 +280,6 @@
 		"move_earlier": "Naar voren verplaatsen",
 		"move_later": "Naar achteren verplaatsen",
 		"new_order": "nieuwe volgorde",
-		"order_hint": "Afbeeldingen en video’s delen één volgorde op Steam. De nummers tonen die en de pijlen veranderen die."
+		"order_hint": "Steam toont video’s altijd vóór afbeeldingen. De pijlen veranderen de volgorde binnen elk onderdeel."
 	}
 }

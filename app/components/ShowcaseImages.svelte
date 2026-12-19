@@ -21,11 +21,10 @@
 	let replacingVideo = null;
 	let replacementLink = '';
 
-	$: remaining = items.filter(({ removed }) => !removed);
-	$: canMove = remaining.length > 1 && items.every(({ kind }) => kind !== 'other');
+	$: canMove = items.every(({ kind }) => kind !== 'other');
 	$: sections = [
-		{ id: 'image-list', title: $_('editor.images'), empty: $_('editor.no_images'), items: items.filter(({ kind }) => kind === 'image') },
-		{ id: 'video-list', title: $_('editor.videos'), empty: $_('editor.no_videos'), items: items.filter(({ kind }) => kind !== 'image') },
+		{ id: 'video-list', title: $_('editor.videos'), empty: $_('editor.no_videos'), hint: $_('editor.order_hint'), items: items.filter(({ kind }) => kind !== 'image') },
+		{ id: 'image-list', title: $_('editor.images'), empty: $_('editor.no_images'), hint: $_('editor.images_hint'), items: items.filter(({ kind }) => kind === 'image') },
 	];
 
 	const thumbnail = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
@@ -135,6 +134,7 @@
 	{/if}
 
 	{#each sections as section (section.id)}
+		{@const remaining = section.items.filter(({ removed }) => !removed)}
 		<section>
 			<div class="heading">
 				<h3>{section.title}</h3>
@@ -162,11 +162,11 @@
 						{/if}
 						{#if !item.removed}
 							<div class="order panel">
-								{#if canMove}
+								{#if canMove && remaining.length > 1}
 									<button type="button" aria-label={$_('editor.move_earlier')} aria-disabled={position === 0} use:tippy={$_('editor.move_earlier')} on:click={event => move(item, -1, event.currentTarget)}><ChevronLeft size="1rem"/></button>
 								{/if}
 								<span>{position + 1}</span>
-								{#if canMove}
+								{#if canMove && remaining.length > 1}
 									<button type="button" aria-label={$_('editor.move_later')} aria-disabled={position === remaining.length - 1} use:tippy={$_('editor.move_later')} on:click={event => move(item, 1, event.currentTarget)}><ChevronRight size="1rem"/></button>
 								{/if}
 							</div>
@@ -195,12 +195,9 @@
 			{#if isLoaded && section.items.length === 0}
 				<p>{section.empty}</p>
 			{/if}
-			{#if section.id === 'image-list'}
-				<p>{$_('editor.images_hint')}</p>
-			{/if}
+			<p>{section.hint}</p>
 		</section>
 	{/each}
-	<p>{$_('editor.order_hint')}</p>
 </div>
 
 <style>
