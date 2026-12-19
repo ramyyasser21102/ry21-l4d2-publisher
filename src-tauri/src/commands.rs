@@ -15,6 +15,7 @@ pub fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
 		crate::appdata::update_settings,
 		crate::appdata::validate_game_dir,
 		crate::appdata::window_resized,
+		crate::change_notes::change_notes,
 		crate::game_addons::browse_installed_addons,
 		crate::game_addons::get_installed_addon,
 		crate::game_addons::downloader_extract_vpks,

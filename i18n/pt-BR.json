@@ -246,6 +246,13 @@
 		"discard_title": "Descartar as alterações?",
 		"discard_text": "Você tem alterações que ainda não estão na Oficina. Elas serão perdidas.",
 		"discard": "Descartar alterações",
-		"keep_editing": "Continuar editando"
+		"keep_editing": "Continuar editando",
+		"copy": "Copiar",
+		"copied": "Copiado",
+		"use": "Usar",
+		"use_description": "Usar de outro addon",
+		"pick_addon": "Escolha um addon",
+		"earlier_notes": "Notas anteriores",
+		"no_notes": "As notas publicadas com este aplicativo aparecerão aqui."
 	}
 }

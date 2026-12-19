@@ -248,6 +248,13 @@
 		"discard_title": "Abandonner les modifications ?",
 		"discard_text": "Certaines modifications ne sont pas encore sur le Workshop. Elles seront perdues.",
 		"discard": "Abandonner",
-		"keep_editing": "Continuer la modification"
+		"keep_editing": "Continuer la modification",
+		"copy": "Copier",
+		"copied": "Copié",
+		"use": "Utiliser",
+		"use_description": "Reprendre d’un autre addon",
+		"pick_addon": "Choisir un addon",
+		"earlier_notes": "Notes précédentes",
+		"no_notes": "Les notes publiées avec cette application apparaîtront ici."
 	}
 }

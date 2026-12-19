@@ -246,6 +246,13 @@
 		"discard_title": "Wijzigingen weggooien?",
 		"discard_text": "Je hebt wijzigingen die nog niet in de Workshop staan. Ze gaan verloren.",
 		"discard": "Wijzigingen weggooien",
-		"keep_editing": "Verder bewerken"
+		"keep_editing": "Verder bewerken",
+		"copy": "Kopiëren",
+		"copied": "Gekopieerd",
+		"use": "Gebruiken",
+		"use_description": "Uit andere addon overnemen",
+		"pick_addon": "Kies een addon",
+		"earlier_notes": "Eerdere notities",
+		"no_notes": "Notities die je met deze app publiceert, verschijnen hier."
 	}
 }

@@ -248,6 +248,13 @@
 		"discard_title": "¿Descartar los cambios?",
 		"discard_text": "Tienes cambios que aún no están en el Workshop. Se perderán.",
 		"discard": "Descartar cambios",
-		"keep_editing": "Seguir editando"
+		"keep_editing": "Seguir editando",
+		"copy": "Copiar",
+		"copied": "Copiado",
+		"use": "Usar",
+		"use_description": "Usar la de otro addon",
+		"pick_addon": "Elige un addon",
+		"earlier_notes": "Notas anteriores",
+		"no_notes": "Aquí aparecerán las notas que publiques con esta aplicación."
 	}
 }

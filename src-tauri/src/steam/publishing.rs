@@ -369,6 +369,9 @@ pub fn publish(mut request: UploadRequest) -> u32 {
 
 	rayon::spawn(move || match upload_in_own_process(&request, &transaction) {
 		Ok(published) => {
+			if let Some(changes) = &request.changes {
+				crate::change_notes::remember(PublishedFileId(published.id), changes);
+			}
 			if published.needs_legal_agreement {
 				crate::path::open("https://steamcommunity.com/workshop/workshoplegalagreement");
 			}

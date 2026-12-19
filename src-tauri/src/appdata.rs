@@ -26,6 +26,18 @@ lazy_static! {
 	static ref DOWNLOADS_DIR: Option<PathBuf> = dirs_next::download_dir();
 }
 
+pub fn save_json(path: &Path, value: &impl Serialize) -> Result<(), anyhow::Error> {
+	if let Some(parent) = path.parent() {
+		fs::create_dir_all(parent)?;
+	}
+
+	static SAVING: Mutex<()> = parking_lot::const_mutex(());
+	let _saving = SAVING.lock();
+	let temporary = path.with_extension("json.tmp");
+	fs::write(&temporary, serde_json::to_vec(value)?)?;
+	Ok(fs::rename(temporary, path)?)
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(default)]
 pub struct Settings {
@@ -108,15 +120,7 @@ impl Settings {
 	}
 
 	fn save_to(&self, path: &Path) -> Result<(), anyhow::Error> {
-		if let Some(parent) = path.parent() {
-			std::fs::create_dir_all(parent)?;
-		}
-
-		static SAVING: Mutex<()> = parking_lot::const_mutex(());
-		let _saving = SAVING.lock();
-		let temporary = path.with_extension("json.tmp");
-		fs::write(&temporary, serde_json::to_vec(self)?)?;
-		Ok(fs::rename(temporary, path)?)
+		save_json(path, self)
 	}
 
 	fn keep_window(&mut self, current: &Settings) {
