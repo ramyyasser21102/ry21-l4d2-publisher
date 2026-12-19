@@ -4,7 +4,7 @@ use std::{collections::VecDeque, sync::Arc};
 
 use atomic_refcell::AtomicRef;
 
-use parking_lot::{Condvar, Mutex, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use parking_lot::{Condvar, Mutex, RwLock, RwLockWriteGuard};
 
 pub struct AtomicRefSome<'a, V> {
 	inner: AtomicRef<'a, Option<V>>,
@@ -83,10 +83,6 @@ impl<V: Send + Sync + 'static> RelaxedRwLock<V> {
 
 	pub fn write_sync(&'static self) -> RwLockWriteGuard<'static, V> {
 		self.inner.write()
-	}
-
-	pub fn read_sync(&'static self) -> RwLockReadGuard<'static, V> {
-		self.inner.read()
 	}
 }
 impl<V: Send + Sync + 'static> Drop for RelaxedRwLock<V> {

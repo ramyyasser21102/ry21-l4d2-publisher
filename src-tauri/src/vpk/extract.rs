@@ -1,6 +1,6 @@
 use std::{
 	fs::{self, File},
-	io::{BufWriter, Write},
+	io::{BufWriter, ErrorKind, Write},
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicUsize, Ordering},
 };
@@ -45,7 +45,7 @@ pub enum ExtractDestination {
 	NamedDirectory(PathBuf),
 }
 impl ExtractDestination {
-	fn prepare<S: AsRef<str>>(self, extracted_name: S) -> PathBuf {
+	fn path<S: AsRef<str>>(self, extracted_name: S) -> PathBuf {
 		use ExtractDestination::*;
 
 		let push_extracted_name = |mut path: PathBuf| {
@@ -53,9 +53,7 @@ impl ExtractDestination {
 			Some(path)
 		};
 
-		let recycle_existing = !matches!(self, Directory(_));
-
-		let path = match self {
+		match self {
 			Temp => None,
 
 			Directory(path) => Some(path),
@@ -71,14 +69,27 @@ impl ExtractDestination {
 
 			NamedDirectory(path) => push_extracted_name(path),
 		}
-		.unwrap_or_else(|| push_extracted_name(app_data!().temp_dir().to_owned()).unwrap());
+		.unwrap_or_else(|| push_extracted_name(app_data!().temp_dir().to_owned()).unwrap())
+	}
+}
 
-		if recycle_existing {
-			clear_existing(path, &app_data!().settings.read().extract_overwrite_mode)
-		} else {
-			path
+fn numbered_neighbours(path: &Path) -> impl Iterator<Item = PathBuf> + '_ {
+	let name = path.file_name().unwrap().to_string_lossy();
+	(1u32..).map(move |number| path.with_file_name(format!("{name} ({number})")))
+}
+
+fn create_neighbour(path: &Path) -> Result<PathBuf, VPKError> {
+	if let Some(folder) = path.parent() {
+		fs::create_dir_all(folder)?;
+	}
+	for neighbour in numbered_neighbours(path) {
+		match fs::create_dir(&neighbour) {
+			Ok(()) => return Ok(neighbour),
+			Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
+			Err(error) => return Err(error.into()),
 		}
 	}
+	Err(VPKError::IOError)
 }
 
 pub(super) fn clear_existing(path: PathBuf, mode: &ExtractionOverwriteMode) -> PathBuf {
@@ -89,11 +100,7 @@ pub(super) fn clear_existing(path: PathBuf, mode: &ExtractionOverwriteMode) -> P
 			ExtractionOverwriteMode::Delete => fs::remove_dir_all(&path).is_ok(),
 		};
 		if !success {
-			let name = path.file_name().unwrap().to_string_lossy();
-			return (1u32..)
-				.map(|number| path.with_file_name(format!("{name} ({number})")))
-				.find(|numbered| !numbered.exists())
-				.unwrap();
+			return numbered_neighbours(&path).find(|numbered| !numbered.exists()).unwrap();
 		}
 	}
 	path
@@ -130,17 +137,39 @@ impl VPKFile {
 		})
 	}
 
+	pub(super) fn unpack_replacing(
+		&self,
+		path: PathBuf,
+		mode: &ExtractionOverwriteMode,
+		on_progress: &(dyn Fn(f64) -> bool + Sync),
+	) -> Result<PathBuf, VPKError> {
+		if path.exists() && matches!(mode, ExtractionOverwriteMode::Overwrite) {
+			return self.unpack(&path, on_progress).map(|_| path);
+		}
+
+		let unpacked = create_neighbour(&path)?;
+		if let Err(error) = self.unpack(&unpacked, on_progress) {
+			fs::remove_dir_all(&unpacked).ok();
+			return Err(error);
+		}
+		let destination = clear_existing(path, mode);
+		Ok(if fs::rename(&unpacked, &destination).is_ok() { destination } else { unpacked })
+	}
+
 	pub fn extract(&mut self, destination: ExtractDestination, transaction: &Transaction, open_after_extract: bool) -> Result<PathBuf, VPKError> {
 		let result = self.entries().map(|_| ()).and_then(|_| {
-			let destination = destination.prepare(&self.extracted_name);
-			self.unpack(&destination, &|progress| {
+			let on_progress = |progress| {
 				let active = !transaction.aborted();
 				if active {
 					transaction.progress(progress);
 				}
 				active
-			})?;
-			Ok(destination)
+			};
+			if let ExtractDestination::Directory(path) = destination {
+				return self.unpack(&path, &on_progress).map(|_| path);
+			}
+			let mode = app_data!().settings.read().extract_overwrite_mode.clone();
+			self.unpack_replacing(destination.path(&self.extracted_name), &mode, &on_progress)
 		});
 		finish(&result, transaction);
 		if let (Ok(destination), true) = (&result, open_after_extract) {

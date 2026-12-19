@@ -306,3 +306,47 @@ fn a_folder_that_cannot_be_cleared_gets_a_numbered_neighbour() {
 	assert_eq!(clear_existing(folder.join("addon"), &ExtractionOverwriteMode::Delete), folder.join("addon (256)"));
 	assert!(folder.join("addon").exists());
 }
+
+fn opened(path: &Path) -> VPKFile {
+	let mut vpk = VPKFile::open(path).unwrap();
+	vpk.entries().unwrap();
+	vpk
+}
+
+#[test]
+fn a_failed_or_cancelled_extraction_keeps_the_old_folder() {
+	let entries = [RawEntry { length: 4, ..Default::default() }, RawEntry { name: "b", offset: 4, length: 4, ..Default::default() }];
+	let content = raw_vpk(1, &entries, b"datadata");
+
+	for (readable, keep_going) in [(content.len() - 4, true), (content.len(), false)] {
+		let (_package, package) = TestFolder::vpk(&content);
+		let vpk = opened(&package);
+		fs::write(&package, &content[..readable]).unwrap();
+		let folder = TestFolder::with_files(&[("addon/old.txt", b"old")]);
+		let result = vpk.unpack_replacing(folder.join("addon"), &ExtractionOverwriteMode::Delete, &|_| keep_going);
+		assert!(result.is_err());
+		assert_eq!(fs::read(folder.join("addon/old.txt")).unwrap(), b"old");
+		assert_eq!(folder.read_dir().unwrap().count(), 1);
+	}
+}
+
+#[test]
+fn a_finished_extraction_replaces_the_old_folder() {
+	let (_package, package) = TestFolder::vpk(&raw_vpk(1, &[RawEntry { length: 4, ..Default::default() }], b"data"));
+	let folder = TestFolder::with_files(&[("addon/old.txt", b"old")]);
+	let destination = opened(&package).unpack_replacing(folder.join("addon"), &ExtractionOverwriteMode::Delete, &|_| true).unwrap();
+	assert_eq!(destination, folder.join("addon"));
+	assert!(!destination.join("old.txt").exists());
+	assert_eq!(fs::read(destination.join("scripts/a.txt")).unwrap(), b"data");
+	assert_eq!(folder.read_dir().unwrap().count(), 1);
+}
+
+#[test]
+fn overwriting_mixes_the_new_files_into_the_old_folder() {
+	let (_package, package) = TestFolder::vpk(&raw_vpk(1, &[RawEntry { length: 4, ..Default::default() }], b"data"));
+	let folder = TestFolder::with_files(&[("addon/old.txt", b"old")]);
+	let destination = opened(&package).unpack_replacing(folder.join("addon"), &ExtractionOverwriteMode::Overwrite, &|_| true).unwrap();
+	assert_eq!(destination, folder.join("addon"));
+	assert!(destination.join("old.txt").exists());
+	assert!(destination.join("scripts/a.txt").exists());
+}

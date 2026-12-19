@@ -106,7 +106,6 @@
 						} else if (srcPath) {
 							Steam.getAddon(srcPath).then(vpk => {
 								if (vpk?.installed?.title) {
-									if (vpk.installed.ws_id && !job.ws_id) job.ws_id = vpk.installed.ws_id;
 									job.fileName = vpk.installed.title;
 									extractingJobs = extractingJobs;
 								}
@@ -237,6 +236,7 @@
 	}
 
 	function addChosenVPKs(paths) {
+		for (const path of paths) delete Steam.Addons[path];
 		const additions = paths.map(srcPath => ({ type: JOB_TYPE_EXTRACT, srcPath, fileName: srcPath.split(/[\\/]/).pop() }));
 		extractingJobs = addWaiting(extractingJobs, additions, 'srcPath');
 

@@ -1,6 +1,6 @@
 use std::{
 	cmp::Reverse,
-	collections::HashMap,
+	collections::{HashMap, HashSet},
 	path::{Path, PathBuf},
 	sync::{
 		atomic::{AtomicU8, Ordering},
@@ -48,7 +48,6 @@ pub struct GameAddons {
 	discovered: AtomicU8,
 	paths: RwLock<HashMap<PathBuf, Arc<Addon>>>,
 	pages: RwLock<Vec<Arc<Addon>>>,
-	external: RwLock<HashMap<PathBuf, Option<Arc<Addon>>>>,
 }
 
 impl GameAddons {
@@ -57,7 +56,6 @@ impl GameAddons {
 			discovered: AtomicU8::new(Discovered::No.into()),
 			paths: RwLock::new(HashMap::new()),
 			pages: RwLock::new(Vec::new()),
-			external: RwLock::new(HashMap::new()),
 		}
 	}
 
@@ -221,30 +219,24 @@ pub fn browse_installed_addons(page: u32) -> InstalledAddonsPage {
 }
 
 #[tauri::command]
-pub fn get_installed_addon(path: PathBuf) -> Option<Arc<Addon>> {
-	game_addons!().discover_addons();
-
-	if let Some(cached) = game_addons!().external.read().get(&path) {
-		return cached.clone();
+pub fn get_installed_addon(path: PathBuf) -> Option<Addon> {
+	if !path.is_absolute() || !path.is_file() || !crate::path::has_extension(&path, "vpk") {
+		return None;
 	}
 
-	if path.is_absolute() && path.is_file() && crate::path::has_extension(&path, "vpk") {
-		match VPKFile::open(&path) {
-			Ok(mut vpk) => {
-				ignore! { vpk.metadata() };
+	let mut vpk = VPKFile::open(&path).ok()?;
+	ignore! { vpk.metadata() };
+	Some(Addon::Installed(vpk))
+}
 
-				let vpk = Arc::new(Addon::Installed(vpk));
-				game_addons!().external.write().insert(path, Some(vpk.clone()));
-				Some(vpk)
-			}
-			Err(_) => {
-				game_addons!().external.write().insert(path, None);
-				None
-			}
-		}
-	} else {
-		None
+fn unused_name(used: &mut HashSet<String>, name: &str) -> String {
+	let mut unused = name.to_owned();
+	let mut number = 2;
+	while !used.insert(unused.clone()) {
+		unused = format!("{name} ({number})");
+		number += 1;
 	}
+	unused
 }
 
 #[derive(Deserialize)]
@@ -268,6 +260,7 @@ pub fn downloader_extract_vpks(vpks: Vec<VPKToExtract>) {
 		})
 		.collect();
 
+	let mut used_names = HashSet::new();
 	for (transaction, path, workshop_id) in queued {
 		if transaction.aborted() {
 			continue;
@@ -280,6 +273,9 @@ pub fn downloader_extract_vpks(vpks: Vec<VPKToExtract>) {
 					vpk.metadata().ok().map(|metadata| metadata.title.to_owned())
 				});
 				transaction.data((title, vpk.size));
+				if vpk.entries().is_ok() {
+					vpk.extracted_name = unused_name(&mut used_names, &vpk.extracted_name);
+				}
 				vpk.extract(destination.clone(), &transaction, false).ok();
 			}
 			Err(error) => transaction.error(error.to_string(), turbonone!()),
@@ -315,6 +311,13 @@ mod tests {
 		assert!(rx.recv_timeout(Duration::from_millis(200)).is_err());
 		addons.discovered.store(Discovered::Yes.into(), Ordering::Release);
 		assert!(rx.recv_timeout(Duration::from_secs(5)).is_ok());
+	}
+
+	#[test]
+	fn addons_with_the_same_title_get_their_own_folders() {
+		let mut used = HashSet::new();
+		let names = ["my_mod", "other", "my_mod", "my_mod"].map(|name| unused_name(&mut used, name));
+		assert_eq!(names, ["my_mod", "other", "my_mod (2)", "my_mod (3)"]);
 	}
 
 	#[test]

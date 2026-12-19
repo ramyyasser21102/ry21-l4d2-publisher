@@ -1,7 +1,9 @@
 use std::{
 	collections::HashMap,
 	fs,
+	io::ErrorKind,
 	path::{Path, PathBuf},
+	time::{SystemTime, UNIX_EPOCH},
 };
 
 use crate::{
@@ -12,7 +14,7 @@ use crate::{
 use crate::L4D2_APP_ID;
 use lazy_static::lazy_static;
 use parking_lot::{Mutex, RwLock, RwLockReadGuard};
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use steamworks::PublishedFileId;
 
 lazy_static! {
@@ -26,6 +28,10 @@ lazy_static! {
 	static ref DOWNLOADS_DIR: Option<PathBuf> = dirs_next::download_dir();
 }
 
+pub fn now_in_seconds() -> u64 {
+	SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_secs())
+}
+
 pub fn save_json(path: &Path, value: &impl Serialize) -> Result<(), anyhow::Error> {
 	if let Some(parent) = path.parent() {
 		fs::create_dir_all(parent)?;
@@ -36,6 +42,19 @@ pub fn save_json(path: &Path, value: &impl Serialize) -> Result<(), anyhow::Erro
 	let temporary = path.with_extension("json.tmp");
 	fs::write(&temporary, serde_json::to_vec(value)?)?;
 	Ok(fs::rename(temporary, path)?)
+}
+
+pub fn load_json<T: DeserializeOwned + Default>(path: &Path) -> Result<T, anyhow::Error> {
+	let contents = match fs::read(path) {
+		Ok(contents) => contents,
+		Err(error) if error.kind() == ErrorKind::NotFound => return Ok(T::default()),
+		Err(error) => return Err(error.into()),
+	};
+	if let Ok(value) = serde_json::from_slice(&contents) {
+		return Ok(value);
+	}
+	fs::rename(path, path.with_extension(format!("damaged-{}.json", now_in_seconds())))?;
+	Ok(T::default())
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -98,19 +117,7 @@ impl Default for Settings {
 impl Settings {
 	pub fn init() -> Settings {
 		println!("Initializing Settings...");
-		match Settings::load(false) {
-			Ok(settings) => settings,
-			Err(_) => Settings::default(),
-		}
-	}
-
-	fn load(sanitize: bool) -> Result<Settings, anyhow::Error> {
-		let contents = fs::read_to_string(&*APP_SETTINGS_PATH)?;
-		let mut settings: Settings = serde_json::de::from_str(&contents)?;
-		if sanitize {
-			settings.sanitize();
-		}
-		Ok(settings)
+		load_json(&APP_SETTINGS_PATH).unwrap_or_default()
 	}
 
 	pub fn save(&self) -> Result<(), anyhow::Error> {
@@ -400,6 +407,23 @@ mod tests {
 		assert!(seen_by_reader.contains(r#""language":"en""#));
 		assert_eq!(saved.language.as_deref(), Some("ar"));
 		assert_eq!(files, 1);
+	}
+
+	#[test]
+	fn damaged_settings_are_kept_beside_the_new_ones() {
+		let folder = std::env::temp_dir().join(format!("l4d2publisher_damaged_settings_{}", std::process::id()));
+		let path = folder.join("settings.json");
+		fs::create_dir_all(&folder).unwrap();
+		fs::write(&path, r#"{"language":"ar","temp":"C:\\half"#).unwrap();
+
+		let settings: Settings = load_json(&path).unwrap();
+		settings.save_to(&path).unwrap();
+		let contents: Vec<String> = folder.read_dir().unwrap().map(|file| fs::read_to_string(file.unwrap().path()).unwrap()).collect();
+		fs::remove_dir_all(&folder).unwrap();
+
+		assert_eq!(settings.language, None);
+		assert_eq!(contents.len(), 2);
+		assert!(contents.iter().any(|text| text.starts_with(r#"{"language":"ar""#)));
 	}
 
 	#[test]

@@ -30,7 +30,6 @@ window.__WS_DEAD__.dead = true;
 delete window.__WS_DEAD__.id;
 delete window.__WS_DEAD__.title;
 delete window.__WS_DEAD__.searchTitle;
-delete window.__WS_DEAD__.localFile;
 
 window.PATH_SEPARATOR = {$_PATH_SEPARATOR_$};
 
