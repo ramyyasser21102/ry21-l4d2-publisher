@@ -4,15 +4,16 @@ macro_rules! ignore {
 		#[cfg(debug_assertions)]
 		$x.unwrap();
 		#[cfg(not(debug_assertions))]
-		$x
+		let _ = $x;
 	};
 }
 
 #[macro_export]
 macro_rules! dprintln {
 	($($x:expr),+) => {
-		#[cfg(debug_assertions)]
-		println!($($x),+)
+		if cfg!(debug_assertions) {
+			println!($($x),+);
+		}
 	};
 }
 

@@ -154,10 +154,7 @@ impl TransactionServer {
 						}
 
 						Message::Text(text) => {
-							#[cfg(debug_assertions)]
-							println!("WebSocket Message: {}", text);
-							#[cfg(not(debug_assertions))]
-							unreachable!();
+							dprintln!("WebSocket Message: {}", text);
 						}
 
 						_ => {}
