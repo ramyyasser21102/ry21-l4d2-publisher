@@ -79,7 +79,7 @@
 	"downloading_empty": "Aucun téléchargement pour le moment",
 	"downloading_empty_hint": "Collez un lien Workshop ci-dessus pour télécharger un addon ou une collection.",
 	"extracting_empty": "Rien à extraire",
-	"extracting_empty_hint": "Les addons téléchargés sont extraits ici. Vous pouvez aussi choisir des fichiers VPK avec le bouton dossier.",
+	"extracting_empty_hint": "Les addons téléchargés attendent ici que vous les extrayiez. Vous pouvez aussi choisir des fichiers VPK avec le bouton dossier.",
 	"set_destination": "Définir la destination",
 
 	"addon": "Addon",
@@ -148,6 +148,10 @@
 	"queued": "En attente",
 	"remove_all": "Tout retirer",
 	"remove_all_warning": "Cela vide la liste et annule toutes les tâches non terminées.",
+	"waiting_to_start": "En attente",
+	"download_all": "Tout télécharger",
+	"extract_all": "Tout extraire",
+	"remove_running_warning": "Cette tâche n'est pas terminée. La retirer l'annulera.",
 	"open_all": "Tout ouvrir",
 
 	"ERR_UNKNOWN": "Erreur inconnue",
@@ -200,7 +204,6 @@
 	"download": "Télécharger",
 	"sent_to_downloader": "Envoyé au téléchargeur",
 
-	"locating": "Localisation",
 	"reading_metadata": "Lecture des métadonnées",
 
 	"publish_icon": "Publier une nouvelle icône (ne mettra PAS l'addon à jour)",

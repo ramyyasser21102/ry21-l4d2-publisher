@@ -15,7 +15,7 @@ use rayon::{
 	iter::{IntoParallelIterator, ParallelIterator},
 	ThreadPool,
 };
-use serde::ser::SerializeTuple;
+use serde::{ser::SerializeTuple, Deserialize};
 use steamworks::PublishedFileId;
 
 use crate::{webview::Addon, VPKFile};
@@ -247,18 +247,39 @@ pub fn get_installed_addon(path: PathBuf) -> Option<Arc<Addon>> {
 	}
 }
 
-#[tauri::command]
-pub fn downloader_extract_vpks(paths: Vec<PathBuf>) {
-	let destination = app_data!().settings.read().extract_destination.to_owned();
-	for path in paths.into_iter().filter(|path| crate::path::has_extension(path, "vpk") && path.is_file()) {
-		let transaction = transaction!();
-		let file_name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-		let id = GameAddons::get_ws_id(path.file_stem().unwrap_or_default().to_string_lossy());
-		webview_emit!("ExtractionStarted", (transaction.id, Some(path.clone()), file_name, id));
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VPKToExtract {
+	path: PathBuf,
+	workshop_id: Option<PublishedFileId>,
+}
 
+#[tauri::command]
+pub fn downloader_extract_vpks(vpks: Vec<VPKToExtract>) {
+	let destination = app_data!().settings.read().extract_destination.to_owned();
+	let queued: Vec<_> = vpks
+		.into_iter()
+		.map(|VPKToExtract { path, workshop_id }| {
+			let transaction = transaction!();
+			let file_name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+			let shown_id = workshop_id.or_else(|| GameAddons::get_ws_id(path.file_stem().unwrap_or_default().to_string_lossy()));
+			webview_emit!("ExtractionStarted", (transaction.id, path.clone(), file_name, shown_id));
+			(transaction, path, workshop_id)
+		})
+		.collect();
+
+	for (transaction, path, workshop_id) in queued {
+		if transaction.aborted() {
+			continue;
+		}
 		match VPKFile::open(&path) {
 			Ok(mut vpk) => {
-				transaction.data((turbonone!(), vpk.size));
+				let title = workshop_id.and_then(|id| {
+					transaction.status("reading_metadata");
+					vpk.set_ws_id(id);
+					vpk.metadata().ok().map(|metadata| metadata.title.to_owned())
+				});
+				transaction.data((title, vpk.size));
 				vpk.extract(destination.clone(), &transaction, false).ok();
 			}
 			Err(error) => transaction.error(error.to_string(), turbonone!()),

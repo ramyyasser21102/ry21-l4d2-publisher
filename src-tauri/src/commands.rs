@@ -27,6 +27,7 @@ pub fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
 		crate::steam::workshop::fetch_workshop_item,
 		crate::steam::workshop::browse_my_workshop,
 		crate::steam::workshop::workshop_item_channel,
+		crate::steam::downloads::find_workshop_addons,
 		crate::steam::downloads::workshop_download,
 		crate::steam::publishing::check_addon,
 		crate::steam::publishing::publish,

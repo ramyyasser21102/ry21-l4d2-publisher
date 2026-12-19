@@ -80,7 +80,7 @@
 	"downloading_empty": "Brak pobrań",
 	"downloading_empty_hint": "Wklej powyżej link z Warsztatu, aby pobrać dodatek lub kolekcję.",
 	"extracting_empty": "Nie ma nic do rozpakowania",
-	"extracting_empty_hint": "Pobrane dodatki są rozpakowywane tutaj. Możesz też wybrać pliki VPK przyciskiem folderu.",
+	"extracting_empty_hint": "Pobrane dodatki czekają tutaj, aż je rozpakujesz. Możesz też wybrać pliki VPK przyciskiem folderu.",
 	"set_destination": "Ustaw Folder Docelowy",
 
 	"addon": "Addon",
@@ -146,6 +146,10 @@
 	"error": "Błąd",
 	"remove_all": "Usuń wszystko",
 	"remove_all_warning": "To wyczyści listę i anuluje wszystkie niezakończone zadania.",
+	"waiting_to_start": "Oczekuje",
+	"download_all": "Pobierz wszystko",
+	"extract_all": "Rozpakuj wszystko",
+	"remove_running_warning": "To zadanie nie zostało zakończone. Usunięcie go spowoduje anulowanie.",
 	"open_all": "Otwórz wszystko",
 
 	"ERR_UNKNOWN": "Nieznany błąd",
@@ -194,7 +198,6 @@
 	"download": "Pobierz",
 	"sent_to_downloader": "Dodano do kolejki",
 
-	"locating": "Lokalizowanie",
 	"reading_metadata": "Czytanie Metadaty",
 
 	"publish_icon": "Opublikuj nową ikonę (Ta czynność NIE aktualizuje dodatku)",
