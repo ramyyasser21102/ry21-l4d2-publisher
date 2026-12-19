@@ -2,7 +2,7 @@ use std::{collections::HashMap, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use super::{publishing::PublishError, remote_storage::Visibility, showcase_images::ImageChanges};
+use super::{publishing::PublishError, remote_storage::Visibility, showcase_images::ShowcaseChanges};
 
 const MAX_TITLE_BYTES: usize = 128;
 const MAX_TEXT_BYTES: usize = 7999;
@@ -27,7 +27,7 @@ pub struct UploadRequest {
 	pub visibility: Option<Visibility>,
 	pub tags: Option<Vec<String>>,
 	pub changes: Option<String>,
-	pub images: ImageChanges,
+	pub images: Option<ShowcaseChanges>,
 	pub ignore: Vec<String>,
 	pub upscale: bool,
 }
@@ -62,7 +62,7 @@ impl UploadRequest {
 			}
 		}
 
-		let has_changes = self.changes_item() || !self.images.is_empty();
+		let has_changes = self.changes_item() || self.images.is_some();
 		has_changes.then_some(()).ok_or(PublishError::NoChanges)
 	}
 
@@ -122,8 +122,7 @@ mod tests {
 
 	#[test]
 	fn images_alone_are_an_update() {
-		let images = ImageChanges { add: vec!["new.png".into()], ..Default::default() };
-		let request = UploadRequest { id: Some(1), images, ..Default::default() };
+		let request = UploadRequest { id: Some(1), images: Some(Default::default()), ..Default::default() };
 		assert!(request.validate().is_ok());
 		assert!(!request.changes_item());
 		assert!(UploadRequest { title: Some("New".into()), ..request }.changes_item());

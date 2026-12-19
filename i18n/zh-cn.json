@@ -214,7 +214,7 @@
 		"description": "描述",
 		"visibility": "可见性",
 		"tags": "标签",
-		"images": "图片"
+		"images": "展示"
 	},
 	"visibility": {
 		"private": "私密",
@@ -232,8 +232,8 @@
 	},
 	"browse_folder": "选择模组文件夹",
 	"browse_vpk": "选择 .vpk 文件",
-	"PUBLISH_UPLOADING_IMAGES": "正在上传图片",
-	"ERR_IMAGES_CHANGED": "图片已在 Steam 上更改",
+	"PUBLISH_UPLOADING_IMAGES": "正在上传展示内容",
+	"ERR_IMAGES_CHANGED": "展示内容已在 Steam 上更改",
 	"editor": {
 		"back": "返回",
 		"new_addon": "新模组",
@@ -268,10 +268,20 @@
 		"new_image": "新图片",
 		"video": "视频",
 		"no_images": "此模组还没有展示图片。",
-		"images_hint": "JPG、PNG 或 GIF，每张不超过 1 MB。新图片会排在最后，因为 Steam 不允许应用更改顺序。",
+		"images_hint": "JPG、PNG 或 GIF，每张不超过 1 MB。",
 		"image_invalid": "{name} 不是 1 MB 以内的 JPG、PNG 或 GIF。",
-		"images_failed": "模组已发布，但图片未发布：{error}",
+		"images_failed": "模组已发布，但展示内容未发布：{error}",
 		"images_summary": "添加：{added}，替换：{replaced}，移除：{removed}",
-		"try_again": "重试"
+		"try_again": "重试",
+		"images": "图片",
+		"videos": "YouTube 视频",
+		"add_video": "添加视频",
+		"video_link": "YouTube 链接",
+		"video_invalid": "这不是 YouTube 视频链接。",
+		"no_videos": "此模组还没有展示视频。",
+		"move_earlier": "前移",
+		"move_later": "后移",
+		"new_order": "新顺序",
+		"order_hint": "Steam 始终将视频显示在图片之前。箭头可更改各部分内的顺序。"
 	}
 }

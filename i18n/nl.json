@@ -212,7 +212,7 @@
 		"description": "Beschrijving",
 		"visibility": "Zichtbaarheid",
 		"tags": "Tags",
-		"images": "Afbeeldingen"
+		"images": "Showcase"
 	},
 	"visibility": {
 		"private": "Privé",
@@ -230,8 +230,8 @@
 	},
 	"browse_folder": "Kies een addonmap",
 	"browse_vpk": "Kies een .vpk-bestand",
-	"PUBLISH_UPLOADING_IMAGES": "Afbeeldingen uploaden",
-	"ERR_IMAGES_CHANGED": "Afbeeldingen op Steam gewijzigd",
+	"PUBLISH_UPLOADING_IMAGES": "Showcase uploaden",
+	"ERR_IMAGES_CHANGED": "De showcase is op Steam gewijzigd",
 	"editor": {
 		"back": "Terug",
 		"new_addon": "Nieuwe addon",
@@ -266,10 +266,20 @@
 		"new_image": "Nieuw",
 		"video": "Video",
 		"no_images": "Deze addon heeft nog geen showcase-afbeeldingen.",
-		"images_hint": "JPG, PNG of GIF, maximaal 1 MB per stuk. Nieuwe afbeeldingen komen achteraan, omdat apps van Steam de volgorde niet mogen wijzigen.",
+		"images_hint": "JPG, PNG of GIF, maximaal 1 MB per stuk.",
 		"image_invalid": "{name} is geen JPG, PNG of GIF van maximaal 1 MB.",
-		"images_failed": "De addon is gepubliceerd, maar de afbeeldingen niet: {error}",
+		"images_failed": "De addon is gepubliceerd, maar de showcase niet: {error}",
 		"images_summary": "Toegevoegd: {added}, vervangen: {replaced}, verwijderd: {removed}",
-		"try_again": "Opnieuw proberen"
+		"try_again": "Opnieuw proberen",
+		"images": "Afbeeldingen",
+		"videos": "YouTube-video’s",
+		"add_video": "Video toevoegen",
+		"video_link": "YouTube-link",
+		"video_invalid": "Dit is geen link naar een YouTube-video.",
+		"no_videos": "Deze addon heeft nog geen showcase-video’s.",
+		"move_earlier": "Naar voren verplaatsen",
+		"move_later": "Naar achteren verplaatsen",
+		"new_order": "nieuwe volgorde",
+		"order_hint": "Steam toont video’s altijd vóór afbeeldingen. De pijlen veranderen de volgorde binnen elk onderdeel."
 	}
 }

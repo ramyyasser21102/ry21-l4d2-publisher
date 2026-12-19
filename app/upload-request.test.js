@@ -64,7 +64,7 @@ test('after an update the sent values become the published ones', () => {
 });
 
 test('images alone are an update', () => {
-	const images = { add: ['new.png'], replace: [], remove: [] };
+	const images = { expected: [], items: [{ path: 'new.png' }] };
 	const request = uploadRequest({ ...unchanged, images }, published);
 	assert.deepEqual(request, { id: 5, images });
 	assert.equal(isComplete(request), true);

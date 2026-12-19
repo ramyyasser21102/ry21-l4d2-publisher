@@ -208,7 +208,7 @@
 		"description": "Opis",
 		"visibility": "Widoczność",
 		"tags": "Tagi",
-		"images": "Obrazy"
+		"images": "Galeria"
 	},
 	"visibility": {
 		"private": "Prywatny",
@@ -228,8 +228,8 @@
 	"browse_vpk": "Wybierz plik .vpk",
 	"ignored_file_patterns": "Ignorowane wzorce plików",
 	"ignored_for_convenience": "Ten wzorzec plików jest domyślnie ignorowany.",
-	"PUBLISH_UPLOADING_IMAGES": "Przesyłanie obrazów",
-	"ERR_IMAGES_CHANGED": "Obrazy zmieniły się na Steam",
+	"PUBLISH_UPLOADING_IMAGES": "Przesyłanie galerii",
+	"ERR_IMAGES_CHANGED": "Galeria zmieniła się na Steam",
 	"editor": {
 		"back": "Wstecz",
 		"new_addon": "Nowy dodatek",
@@ -264,10 +264,20 @@
 		"new_image": "Nowy",
 		"video": "Wideo",
 		"no_images": "Ten dodatek nie ma jeszcze obrazów prezentacji.",
-		"images_hint": "JPG, PNG lub GIF, do 1 MB każdy. Nowe obrazy trafiają na koniec, bo Steam nie pozwala aplikacjom zmieniać kolejności.",
+		"images_hint": "JPG, PNG lub GIF, do 1 MB każdy.",
 		"image_invalid": "{name} nie jest plikiem JPG, PNG ani GIF do 1 MB.",
-		"images_failed": "Dodatek opublikowano, ale bez obrazów: {error}",
+		"images_failed": "Dodatek opublikowano, ale bez galerii: {error}",
 		"images_summary": "Dodane: {added}, zamienione: {replaced}, usunięte: {removed}",
-		"try_again": "Spróbuj ponownie"
+		"try_again": "Spróbuj ponownie",
+		"images": "Obrazy",
+		"videos": "Filmy z YouTube",
+		"add_video": "Dodaj film",
+		"video_link": "Link YouTube",
+		"video_invalid": "To nie jest link do filmu na YouTube.",
+		"no_videos": "Ten dodatek nie ma jeszcze filmów.",
+		"move_earlier": "Przesuń wcześniej",
+		"move_later": "Przesuń dalej",
+		"new_order": "nowa kolejność",
+		"order_hint": "Steam zawsze pokazuje filmy przed obrazami. Strzałki zmieniają kolejność w obrębie każdej sekcji."
 	}
 }

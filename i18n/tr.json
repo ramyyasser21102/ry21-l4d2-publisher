@@ -215,7 +215,7 @@
 		"description": "Açıklama",
 		"visibility": "Görünürlük",
 		"tags": "Etiketler",
-		"images": "Görseller"
+		"images": "Vitrin"
 	},
 	"visibility": {
 		"private": "Gizli",
@@ -233,8 +233,8 @@
 	},
 	"browse_folder": "Eklenti klasörü seç",
 	"browse_vpk": ".vpk dosyası seç",
-	"PUBLISH_UPLOADING_IMAGES": "Görseller yükleniyor",
-	"ERR_IMAGES_CHANGED": "Görseller Steam’de değişti",
+	"PUBLISH_UPLOADING_IMAGES": "Vitrin yükleniyor",
+	"ERR_IMAGES_CHANGED": "Vitrin Steam’de değişti",
 	"editor": {
 		"back": "Geri",
 		"new_addon": "Yeni eklenti",
@@ -269,10 +269,20 @@
 		"new_image": "Yeni",
 		"video": "Video",
 		"no_images": "Bu eklentinin henüz tanıtım görseli yok.",
-		"images_hint": "JPG, PNG veya GIF, her biri en fazla 1 MB. Steam uygulamaların sırayı değiştirmesine izin vermediği için yeni görseller sona eklenir.",
+		"images_hint": "JPG, PNG veya GIF, her biri en fazla 1 MB.",
 		"image_invalid": "{name}, en fazla 1 MB boyutunda bir JPG, PNG veya GIF değil.",
-		"images_failed": "Eklenti yayınlandı ama görseller yayınlanmadı: {error}",
+		"images_failed": "Eklenti yayınlandı ama vitrin yayınlanmadı: {error}",
 		"images_summary": "Eklenen: {added}, değiştirilen: {replaced}, kaldırılan: {removed}",
-		"try_again": "Tekrar dene"
+		"try_again": "Tekrar dene",
+		"images": "Görseller",
+		"videos": "YouTube videoları",
+		"add_video": "Video ekle",
+		"video_link": "YouTube bağlantısı",
+		"video_invalid": "Bu bir YouTube videosu bağlantısı değil.",
+		"no_videos": "Bu eklentinin henüz tanıtım videosu yok.",
+		"move_earlier": "Öne taşı",
+		"move_later": "Arkaya taşı",
+		"new_order": "yeni sıra",
+		"order_hint": "Steam videoları her zaman görsellerden önce gösterir. Oklar her bölümün kendi sırasını değiştirir."
 	}
 }
