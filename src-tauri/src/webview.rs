@@ -1,41 +1,20 @@
-use std::{cell::RefCell, mem::MaybeUninit, sync::atomic::AtomicBool};
+use std::sync::{atomic::AtomicBool, OnceLock};
 
-use crossbeam::channel::Sender;
 use serde::Serialize;
 use tauri::{Emitter, WebviewWindow, Wry};
 
 use crate::{VPKFile, WorkshopItem};
 
 pub struct WrappedWebview {
-	pub window: RefCell<MaybeUninit<WebviewWindow<Wry>>>,
-	pending: AtomicBool,
-	tx: Sender<WebviewWindow<Wry>>,
+	window: OnceLock<WebviewWindow<Wry>>,
 }
-unsafe impl Send for WrappedWebview {}
-unsafe impl Sync for WrappedWebview {}
 impl WrappedWebview {
 	pub fn pending() -> Self {
-		Self {
-			window: RefCell::new(MaybeUninit::uninit()),
-			tx: WrappedWebview::channel(),
-			pending: AtomicBool::new(true),
-		}
-	}
-
-	fn channel() -> Sender<WebviewWindow<Wry>> {
-		let (tx, rx) = crossbeam::channel::bounded(1);
-
-		std::thread::spawn(move || {
-			let window = rx.recv().unwrap();
-			unsafe { webview!().window.borrow_mut().as_mut_ptr().write(window) };
-			webview!().pending.store(false, std::sync::atomic::Ordering::Release);
-		});
-
-		tx
+		Self { window: OnceLock::new() }
 	}
 
 	pub fn init(&self, window: WebviewWindow<Wry>) {
-		self.tx.send(window).unwrap();
+		self.window.set(window).ok();
 	}
 
 	pub fn emit<D: Serialize + Clone + Send + 'static>(&self, event: &'static str, payload: Option<D>) {
@@ -43,10 +22,7 @@ impl WrappedWebview {
 	}
 
 	pub fn window(&self) -> &WebviewWindow<Wry> {
-		while self.pending.load(std::sync::atomic::Ordering::Relaxed) {
-			sleep_ms!(50);
-		}
-		unsafe { &*self.window.borrow().as_ptr() }
+		self.window.wait()
 	}
 }
 
