@@ -51,6 +51,7 @@
 		"evening.anon": "Guten Abend!"
 	},
 	"game": "Spiel",
+	"choose_game_busy": "Warte, bis die laufenden Aufgaben fertig sind, bevor du das Spiel wechselst",
 	"search": "Suchen...",
 	"showing_num_addons": "{total} Addons von {num} angezeigt",
 	"extract_where_to": "Wohin?",

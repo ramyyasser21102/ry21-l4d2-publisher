@@ -13,6 +13,7 @@
 		"evening.anon": "Good evening!"
 	},
 	"game": "Game",
+	"choose_game_busy": "Wait for the running tasks to finish before you change the game",
 	"search": "Search...",
 	"showing_num_addons": "Showing {num} of {total} addons",
 	"extract_where_to": "Where to?",

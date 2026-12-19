@@ -109,3 +109,13 @@ test('texts name a file format only when the error belongs to it', () => {
 		}
 	}
 });
+
+test('every language explains the game picker', () => {
+	const english = readStrings('en');
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const strings = readStrings(file.replace('.json', ''));
+		assert.ok(strings.game, `${file} is missing game`);
+		assert.ok(strings.choose_game_busy, `${file} is missing choose_game_busy`);
+		if (file !== 'en.json') assert.notEqual(strings.choose_game_busy, english.choose_game_busy, file);
+	}
+});

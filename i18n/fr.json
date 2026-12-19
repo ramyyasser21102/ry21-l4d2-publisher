@@ -13,6 +13,7 @@
 		"evening.anon": "Bonsoir !"
 	},
 	"game": "Jeu",
+	"choose_game_busy": "Attendez la fin des tâches en cours avant de changer de jeu",
 	"search": "Recherche...",
 	"showing_num_addons": "Affichage de {num} sur {total} addons",
 	"extract_where_to": "Destination",

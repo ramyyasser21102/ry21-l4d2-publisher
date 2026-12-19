@@ -14,6 +14,7 @@
 		"evening.anon": "Добрый вечер!"
 	},
 	"game": "Игра",
+	"choose_game_busy": "Дождитесь завершения текущих задач, прежде чем менять игру",
 	"search": "Поиск...",
 	"showing_num_addons": "Показано {num} из {total} дополнений",
 	"extract_where_to": "Куда?",

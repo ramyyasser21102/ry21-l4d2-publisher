@@ -1,4 +1,7 @@
-use std::path::{Path, PathBuf};
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
 
 use serde::Serialize;
 use steamworks::AppId;
@@ -197,36 +200,49 @@ pub static GARRYS_MOD: Game = Game {
 pub static GAMES: [&Game; 2] = [&LEFT_4_DEAD_2, &GARRYS_MOD];
 
 lazy_static! {
-	static ref SELECTED: (&'static Game, Vec<String>) =
+	static ref ARGUMENTS: (Option<&'static Game>, Vec<String>) =
 		take_game(std::env::args_os().skip(1).map(|argument| argument.to_string_lossy().into_owned()).collect());
 }
 
+static LAST_GAME: OnceLock<String> = OnceLock::new();
+
 pub fn game() -> &'static Game {
-	SELECTED.0
+	first_choice(ARGUMENTS.0, LAST_GAME.get().map(String::as_str))
+}
+
+pub fn open_with(last_game: String) {
+	LAST_GAME.set(last_game).ok();
+}
+
+pub fn find_game(id: &str) -> Option<&'static Game> {
+	GAMES.into_iter().find(|game| game.id == id)
+}
+
+fn first_choice(asked_for: Option<&'static Game>, last_game: Option<&str>) -> &'static Game {
+	asked_for.or_else(|| find_game(last_game?)).unwrap_or(GAMES[0])
 }
 
 pub fn has_other_arguments() -> bool {
-	!SELECTED.1.is_empty()
+	!ARGUMENTS.1.is_empty()
 }
 
-pub fn game_arguments() -> [&'static str; 2] {
-	[GAME_ARGUMENT, game().id]
+pub fn game_arguments(game: &Game) -> [&'static str; 2] {
+	[GAME_ARGUMENT, game.id]
 }
 
-fn take_game(mut arguments: Vec<String>) -> (&'static Game, Vec<String>) {
+fn take_game(mut arguments: Vec<String>) -> (Option<&'static Game>, Vec<String>) {
 	let chosen = arguments.iter().enumerate().find_map(|(position, argument)| {
 		let (id, length) = match argument.strip_prefix(GAME_ARGUMENT)? {
 			"" => (arguments.get(position + 1)?.as_str(), 2),
 			value => (value.strip_prefix('=')?, 1),
 		};
-		let game = GAMES.into_iter().find(|game| game.id == id)?;
-		Some((game, position..position + length))
+		Some((find_game(id)?, position..position + length))
 	});
 	let Some((game, range)) = chosen else {
-		return (GAMES[0], arguments);
+		return (None, arguments);
 	};
 	arguments.drain(range);
-	(game, arguments)
+	(Some(game), arguments)
 }
 
 #[cfg(test)]
@@ -278,18 +294,27 @@ mod tests {
 	fn the_game_is_taken_out_of_the_arguments() {
 		for arguments in [&["publish", "--game", "garrysmod", "--path", "addon"][..], &["publish", "--game=garrysmod", "--path", "addon"]] {
 			let (game, others) = take_game(texts(arguments));
-			assert_eq!((game.id, others), ("garrysmod", texts(&["publish", "--path", "addon"])));
+			assert_eq!((game.unwrap().id, others), ("garrysmod", texts(&["publish", "--path", "addon"])));
 		}
 		assert!(take_game(texts(&["--game", "garrysmod"])).1.is_empty());
-		assert_eq!(take_game(vec![]).0.id, "left4dead2");
+		assert!(take_game(vec![]).0.is_none());
 	}
 
 	#[test]
 	fn an_unknown_game_stays_in_the_arguments() {
 		for arguments in [&["--game", "tf2"][..], &["--game=tf2"], &["--game"], &["--games", "garrysmod"]] {
 			let (game, others) = take_game(texts(arguments));
-			assert_eq!((game.id, others), ("left4dead2", texts(arguments)));
+			assert!(game.is_none());
+			assert_eq!(others, texts(arguments));
 		}
+	}
+
+	#[test]
+	fn the_window_opens_with_the_last_game_unless_another_one_is_asked_for() {
+		assert_eq!(first_choice(None, Some("garrysmod")).id, "garrysmod");
+		assert_eq!(first_choice(Some(&LEFT_4_DEAD_2), Some("garrysmod")).id, "left4dead2");
+		assert_eq!(first_choice(None, Some("tf2")).id, "left4dead2");
+		assert_eq!(first_choice(None, None).id, "left4dead2");
 	}
 
 	#[test]

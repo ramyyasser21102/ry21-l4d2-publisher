@@ -14,6 +14,7 @@
 		"evening.anon": "Dobry wieczór!"
 	},
 	"game": "Gra",
+	"choose_game_busy": "Zanim zmienisz grę, poczekaj na zakończenie trwających zadań",
 	"search": "Wyszukaj...",
 	"showing_num_addons": "Pokazywanie {num} z {total} addonów",
 	"extract_where_to": "Gdzie?",

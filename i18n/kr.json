@@ -13,6 +13,7 @@
 		"evening.anon": "좋은 하루 되세요!"
 	},
 	"game": "게임",
+	"choose_game_busy": "게임을 바꾸기 전에 실행 중인 작업이 끝날 때까지 기다려 주세요",
 	"search": "검색...",
 	"showing_num_addons": "{total}개의 애드온 중 {num}개를 표시",
 	"extract_where_to": "어디로?",

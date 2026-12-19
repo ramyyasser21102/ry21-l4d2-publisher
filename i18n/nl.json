@@ -13,6 +13,7 @@
 		"evening.anon": "Goede avond!"
 	},
 	"game": "Spel",
+	"choose_game_busy": "Wacht tot de lopende taken klaar zijn voordat je van spel wisselt",
 	"search": "Zoeken...",
 	"showing_num_addons": "Geeft {num} van de {total} addons weer",
 	"extract_where_to": "Waarheen?",

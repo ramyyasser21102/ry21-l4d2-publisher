@@ -13,6 +13,7 @@
 		"evening.anon": "İyi akşamlar!"
 	},
 	"game": "Oyun",
+	"choose_game_busy": "Oyunu değiştirmeden önce çalışan görevlerin bitmesini bekleyin",
 	"search": "Ara...",
 	"showing_num_addons": "{total} eklentinin {num} kadarı gösteriliyor",
 	"extract_where_to": "Nereye çıkarılsın?",

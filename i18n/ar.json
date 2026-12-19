@@ -13,6 +13,7 @@
 		"evening.anon": "مساء الخير!"
 	},
 	"game": "اللعبة",
+	"choose_game_busy": "انتظر حتى تنتهي المهام الجارية قبل تغيير اللعبة",
 	"search": "بحث...",
 	"showing_num_addons": "عرض {num} من أصل {total} من الإضافات",
 	"extract_where_to": "إلى أين؟",
