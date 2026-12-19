@@ -6,7 +6,7 @@ use std::{
 
 use crate::{
 	vpk::{ExtractDestination, ExtractionOverwriteMode},
-	webview_emit, RwLockCow,
+	RwLockCow,
 };
 
 use crate::L4D2_APP_ID;
@@ -52,7 +52,6 @@ pub struct Settings {
 	pub window_maximized: bool,
 
 	pub extract_destination: ExtractDestination,
-	pub destinations: Vec<PathBuf>,
 	pub create_folder_on_extract: bool,
 
 	pub ignore_globs: Vec<String>,
@@ -81,7 +80,6 @@ impl Default for Settings {
 			window_size: (800., 600.),
 			window_maximized: false,
 
-			destinations: Vec::new(),
 			create_folder_on_extract: true,
 
 			ignore_globs: Vec::new(),
@@ -129,7 +127,6 @@ impl Settings {
 	}
 
 	pub fn sanitize(&mut self) {
-		self.destinations.retain(|dir| dir.is_absolute() && dir.is_dir());
 		self.my_workshop_local_paths.retain(|_, path| path.is_absolute());
 
 		match &self.extract_destination {
@@ -145,8 +142,6 @@ impl Settings {
 			}
 			_ => {}
 		}
-
-		self.destinations.truncate(20);
 	}
 }
 

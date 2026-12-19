@@ -8,9 +8,12 @@ This is a modified version of [gmpublisher](https://github.com/WilliamVenner/gmp
 
 - Publish and update Workshop items from an addon folder or a finished `.vpk`
 - Updates send only the fields you changed
+- Add, replace, remove and reorder the images and YouTube videos of an addon's page
+- Reuse the description of another addon and your earlier change notes
 - Browse, search and extract installed addons and `.vpk` files
 - Download and extract Workshop items and collections
 - See which addons take the most disk space
+- 13 languages, with colour-blind and reduced motion modes
 
 ## Requirements
 

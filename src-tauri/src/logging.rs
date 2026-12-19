@@ -1,6 +1,9 @@
-use std::{fs::OpenOptions, panic::PanicInfo};
-
-use crossbeam::channel::Sender;
+use std::{
+	backtrace::Backtrace,
+	fs::OpenOptions,
+	panic::PanicHookInfo,
+	sync::mpsc::{self, Sender},
+};
 
 use crate::{app_data, ignore};
 
@@ -19,7 +22,7 @@ lazy_static! {
 
 lazy_static! {
 	pub static ref LOG_CHANNEL: Sender<LogMessage> = {
-		let (tx, rx) = crossbeam::channel::unbounded();
+		let (tx, rx) = mpsc::channel();
 		std::thread::spawn(move || {
 			use std::{fs::File, io::Write};
 
@@ -79,15 +82,15 @@ macro_rules! eprintln {
 	};
 }
 
-pub fn panic(panic: &PanicInfo) {
+pub fn panic(panic: &PanicHookInfo) {
 	use std::io::Write;
 
-	let backtrace = backtrace::Backtrace::new();
+	let backtrace = Backtrace::force_capture();
 
 	if let Ok(mut f) = OpenOptions::new().append(true).create(true).open(LOGS_DIR.join("stderr.log")) {
 		f.sync_data().ok();
-		write!(f, "\n\n!!!!!!!!!!!!! PANIC !!!!!!!!!!!!!\n{}\n{:#?}\n\n", panic, &backtrace).ok();
+		write!(f, "\n\n!!!!!!!!!!!!! PANIC !!!!!!!!!!!!!\n{}\n{}\n\n", panic, &backtrace).ok();
 	}
 
-	std::eprintln!("{}\n{:#?}", panic, backtrace);
+	std::eprintln!("{}\n{}", panic, backtrace);
 }

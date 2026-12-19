@@ -1,5 +1,6 @@
 use std::{
-	collections::{BinaryHeap, HashMap},
+	cmp::Reverse,
+	collections::HashMap,
 	path::{Path, PathBuf},
 	sync::{
 		atomic::{AtomicU8, Ordering},
@@ -17,7 +18,7 @@ use rayon::{
 use serde::ser::SerializeTuple;
 use steamworks::PublishedFileId;
 
-use crate::{game_addons, webview::Addon, VPKFile};
+use crate::{webview::Addon, VPKFile};
 
 lazy_static! {
 	static ref DISCOVERY_POOL: ThreadPool = thread_pool!(4);
@@ -113,8 +114,6 @@ impl GameAddons {
 			let mut paths = self.paths.write();
 			*paths = HashMap::new();
 
-			let mut pages_heap = BinaryHeap::new();
-
 			while let Ok(mut vpk) = rx.recv() {
 				let modified = vpk
 					.path
@@ -134,11 +133,11 @@ impl GameAddons {
 				let path = vpk.path.to_owned();
 				let vpk: Arc<Addon> = Arc::new(vpk.into());
 
-				pages_heap.push(vpk.clone());
+				pages.push(vpk.clone());
 				paths.insert(path, vpk);
 			}
 
-			*pages = pages_heap.into_sorted_vec();
+			pages.sort_by_key(|addon| Reverse(addon.installed().modified));
 
 			search!().replace_installed(&pages);
 
@@ -177,7 +176,7 @@ impl GameAddons {
 		self.paths.read().get(path.as_ref()).cloned()
 	}
 
-	pub fn get_addons(&self) -> RwLockReadGuard<Vec<Arc<Addon>>> {
+	pub fn get_addons(&self) -> RwLockReadGuard<'_, Vec<Arc<Addon>>> {
 		self.discover_addons();
 		self.pages.read()
 	}

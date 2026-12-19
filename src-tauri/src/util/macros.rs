@@ -4,15 +4,16 @@ macro_rules! ignore {
 		#[cfg(debug_assertions)]
 		$x.unwrap();
 		#[cfg(not(debug_assertions))]
-		$x
+		let _ = $x;
 	};
 }
 
 #[macro_export]
 macro_rules! dprintln {
 	($($x:expr),+) => {
-		#[cfg(debug_assertions)]
-		println!($($x),+)
+		if cfg!(debug_assertions) {
+			println!($($x),+);
+		}
 	};
 }
 
@@ -66,13 +67,13 @@ macro_rules! mutex_wait {
 }
 
 lazy_static! {
-	pub static ref NUM_THREADS: usize = usize::max(num_cpus::get().saturating_sub(2), 2);
+	pub static ref NUM_THREADS: usize = usize::max(std::thread::available_parallelism().map_or(1, usize::from).saturating_sub(2), 2);
 }
 #[macro_export]
 macro_rules! thread_pool {
 	( $n:expr ) => {
 		rayon::ThreadPoolBuilder::new()
-			.num_threads(isize::max(isize::min($n - 2, num_cpus::get() as isize), 2) as usize)
+			.num_threads(isize::max(isize::min($n - 2, *crate::NUM_THREADS as isize), 2) as usize)
 			.build()
 			.unwrap()
 	};

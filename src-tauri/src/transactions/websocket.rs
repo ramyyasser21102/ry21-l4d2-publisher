@@ -1,8 +1,8 @@
 use crate::NTStringWriter;
 use byteorder::{BigEndian, WriteBytesExt};
-use crossbeam::channel::{Receiver, Sender};
 use std::{
 	net::{TcpListener, TcpStream},
+	sync::mpsc::{self, Receiver, Sender},
 	time::Duration,
 };
 use tungstenite::{
@@ -80,7 +80,7 @@ impl TransactionServer {
 		let listener = TcpListener::bind("127.0.0.1:0")?;
 		let addr = listener.local_addr()?;
 
-		let (tx, rx) = crossbeam::channel::unbounded::<TransactionMessage>();
+		let (tx, rx) = mpsc::channel::<TransactionMessage>();
 
 		std::thread::spawn(move || TransactionServer::accept(listener, rx));
 
@@ -154,10 +154,7 @@ impl TransactionServer {
 						}
 
 						Message::Text(text) => {
-							#[cfg(debug_assertions)]
-							println!("WebSocket Message: {}", text);
-							#[cfg(not(debug_assertions))]
-							unreachable!();
+							dprintln!("WebSocket Message: {}", text);
 						}
 
 						_ => {}
@@ -183,7 +180,7 @@ impl TransactionServer {
 
 	pub fn send(&'static self, message: TransactionMessage) {
 		if let Err(err) = self.tx.send(message) {
-			TransactionServer::send_tauri_event(err.into_inner());
+			TransactionServer::send_tauri_event(err.0);
 		}
 	}
 

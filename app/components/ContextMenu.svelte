@@ -5,20 +5,6 @@
 
 	const contextRegistry = new WeakMap();
 
-	new MutationObserver(mutations => {
-		for (let x = 0; x < mutations.length; x++) {
-			const mutation = mutations[x];
-			if (mutation.removedNodes) {
-				for (let i = 0; i < mutation.removedNodes; i++) {
-					const node = mutation[i];
-					if (contextRegistry.has(node)) {
-						contextRegistry.delete(node);
-					}
-				}
-			}
-		}
-	}).observe(document.body, { subtree: true, childList: true });
-
 	export function registerContext(node, ...data) {
 		contextRegistry.set(node, data);
 	}

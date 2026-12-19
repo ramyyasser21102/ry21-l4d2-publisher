@@ -88,15 +88,11 @@
 			extractPath = [null, null, AppSettings.create_folder_on_extract];
 		} else {
 			dialog.open({
-				defaultPath: AppSettings.destinations[0],
 				directory: true,
 			}).then(path => {
 				if (!!path) extractPath = ['browse', trimPath(path), AppSettings.create_folder_on_extract]
 			});
 		}
-	}
-	function extractableHistoryPath() {
-		extractPath = ['browse', trimPath(this.textContent), AppSettings.create_folder_on_extract];
 	}
 	function createFolderUpdated() {
 		AppSettings.create_folder_on_extract = this.checked;
@@ -146,14 +142,6 @@
 			<div>{$_('downloads_folder')}</div>
 		</button>
 	</div>
-
-	{#if AppSettings.destinations.length > 0}
-		<div id="history" class="panel" dir="ltr">
-			{#each AppSettings.destinations as path}
-				<button type="button" on:click={extractableHistoryPath} class:active={extractPath[0] === 'browse' && extractPath[1] === path}>{path}</button>
-			{/each}
-		</div>
-	{/if}
 
 	<button type="button" class="btn primary extract" on:click={doCallback} disabled={!extractPath[0]}>{text}</button>
 </Modal>
@@ -221,34 +209,6 @@
 	}
 	input[type='text']:placeholder-shown {
 		text-align: center;
-	}
-	#history {
-		max-height: 12rem;
-		overflow: auto;
-		margin-top: var(--space-4);
-	}
-	#history > button {
-		display: block;
-		width: 100%;
-		padding: 6px var(--space-2);
-		font-family: var(--font-mono);
-		font-size: .8em;
-		text-align: start;
-		word-break: break-all;
-	}
-	#history > button:not(:last-child) {
-		border-bottom: 1px solid var(--border);
-	}
-	#history > button:hover {
-		background-color: var(--surface-hover);
-	}
-	#history > button:focus-visible {
-		outline-offset: -2px;
-	}
-	#history > button.active {
-		background-color: var(--surface);
-		box-shadow: var(--selected-marker);
-		color: var(--accent);
 	}
 	#checkbox {
 		margin-bottom: var(--space-3);
