@@ -48,8 +48,8 @@ fn paths_in(folder: &Path) -> impl Iterator<Item = PathBuf> {
 }
 
 pub fn addon_files(game: &Game, folder: &Path) -> impl Iterator<Item = PathBuf> {
-	let extension = game.format.extension();
-	paths_in(folder).filter(move |path| crate::path::has_extension(path, extension) && path.is_file())
+	let format = game.format;
+	paths_in(folder).filter(move |path| format.is_addon_file(path))
 }
 
 fn installed_files(game: &Game, game_dir: &Path) -> Vec<PathBuf> {
@@ -233,7 +233,7 @@ pub fn browse_installed_addons(page: u32) -> InstalledAddonsPage {
 
 #[tauri::command]
 pub fn get_installed_addon(path: PathBuf) -> Option<Addon> {
-	if !path.is_absolute() || !path.is_file() || !crate::path::has_extension(&path, game().format.extension()) {
+	if !path.is_absolute() || !game().format.is_addon_file(&path) {
 		return None;
 	}
 
@@ -350,12 +350,13 @@ mod tests {
 				"steamapps/workshop/content/4000/104691717/pac3.gma",
 				"steamapps/workshop/content/4000/220336312/2016.gma",
 				"steamapps/workshop/content/4000/220336312/notes.txt",
+				"steamapps/workshop/content/4000/279079869/9405_legacy.bin",
 				"steamapps/workshop/content/550/5/other_game.gma",
 				"steamapps/common/GarrysMod/garrysmod/addons/mine.gma",
 				"steamapps/common/GarrysMod/garrysmod/addons/unpacked/lua/a.lua",
 			],
 		);
-		let expected = [("2016.gma", Some(220336312)), ("mine.gma", None), ("pac3.gma", Some(104691717))];
+		let expected = [("2016.gma", Some(220336312)), ("9405_legacy.bin", Some(279079869)), ("mine.gma", None), ("pac3.gma", Some(104691717))];
 		assert_eq!(found, expected.map(|(name, id)| (name.to_owned(), id)));
 	}
 

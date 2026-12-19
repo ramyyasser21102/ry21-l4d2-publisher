@@ -11,7 +11,7 @@ use serde::Serialize;
 use steamworks::PublishedFileId;
 use thiserror::Error;
 
-use crate::game_addons::GameAddons;
+use crate::{game_addons::GameAddons, path::has_extension};
 
 mod entry_path;
 
@@ -85,6 +85,8 @@ pub struct AddonEntry {
 	pub preload: Vec<u8>,
 }
 
+const COMPRESSED_GMA_ENDING: &str = "_legacy.bin";
+
 #[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Format {
@@ -92,6 +94,11 @@ pub enum Format {
 	Gma,
 }
 impl Format {
+	pub fn is_addon_file(self, path: &Path) -> bool {
+		let is_compressed = || path.to_string_lossy().ends_with(COMPRESSED_GMA_ENDING);
+		path.is_file() && (has_extension(path, self.extension()) || (matches!(self, Self::Gma) && is_compressed()))
+	}
+
 	pub fn extension(self) -> &'static str {
 		match self {
 			Self::Vpk => "vpk",
@@ -116,6 +123,8 @@ impl Format {
 pub struct AddonFile {
 	#[serde(skip)]
 	format: Format,
+	#[serde(skip)]
+	is_compressed: bool,
 
 	#[serde(serialize_with = "serde_canonicalize")]
 	pub path: PathBuf,
@@ -134,15 +143,35 @@ pub struct AddonFile {
 	pub modified: Option<u64>,
 }
 
+enum Content<'a> {
+	Original(&'a Path),
+	Unpacked(gma::Unpacked),
+}
+impl std::ops::Deref for Content<'_> {
+	type Target = Path;
+	fn deref(&self) -> &Path {
+		match self {
+			Self::Original(path) => path,
+			Self::Unpacked(path) => path,
+		}
+	}
+}
+
 impl AddonFile {
 	pub fn open<P: AsRef<Path>>(path: P) -> Result<AddonFile, AddonError> {
 		main_thread_forbidden!();
 
 		let path = path.as_ref();
 		let mut file = File::open(path)?;
+		let (format, is_compressed) = match Format::of(&mut file) {
+			Ok(format) => (format, false),
+			Err(_) if gma::is_compressed_gma(path) => (Format::Gma, true),
+			Err(error) => return Err(error),
+		};
 
 		let mut vpk = AddonFile {
-			format: Format::of(&mut file)?,
+			format,
+			is_compressed,
 			path: path.to_owned(),
 			size: file.metadata()?.len(),
 			id: GameAddons::workshop_id(path),
@@ -160,11 +189,19 @@ impl AddonFile {
 		self.compute_extracted_name();
 	}
 
-	fn copy_entry(&self, entry: &AddonEntry, output: &mut impl Write) -> Result<(), AddonError> {
+	fn content(&self) -> Result<Content<'_>, AddonError> {
+		Ok(if self.is_compressed {
+			Content::Unpacked(gma::Unpacked::create(&self.path)?)
+		} else {
+			Content::Original(&self.path)
+		})
+	}
+
+	fn copy_entry(content: &Path, entry: &AddonEntry, output: &mut impl Write) -> Result<(), AddonError> {
 		output.write_all(&entry.preload)?;
 
 		let length = entry.size - entry.preload.len() as u64;
-		let mut file = BufReader::new(File::open(&self.path)?);
+		let mut file = BufReader::new(File::open(content)?);
 		file.seek(SeekFrom::Start(entry.offset))?;
 		if std::io::copy(&mut file.take(length), output)? != length {
 			return Err(AddonError::FormatError);

@@ -3,9 +3,9 @@ use std::{collections::BTreeMap, fs, path::Path};
 use super::{
 	super::{
 		tests::{unpack, TestFolder},
-		AddonError, AddonFile,
+		AddonError, AddonFile, Format,
 	},
-	files_to_pack, pack, whitelist, Description,
+	files_to_pack, pack, whitelist, Description, Unpacked,
 };
 
 const DESCRIPTION: Description = Description {
@@ -193,4 +193,43 @@ fn the_ignore_list_of_addon_json_is_followed() {
 
 	fs::write(source.join("addon.json"), "{ ignore").unwrap();
 	assert!(matches!(files_to_pack(&source, &[]), Err(AddonError::InvalidAddonJson(_))));
+}
+
+const COMPRESSED_GMA: &[u8] = &[
+	0x5d, 0x00, 0x00, 0x01, 0x00, 0x68, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x23, 0x93, 0x44, 0x25, 0xc8, 0xa5,
+	0xba, 0xe3, 0xce, 0xd1, 0xcd, 0x22, 0xaa, 0xc7, 0x43, 0xa3, 0xf0, 0x79, 0xbc, 0xbc, 0x42, 0xae, 0xba, 0xf0, 0xdb, 0x03,
+	0x5a, 0xc7, 0x98, 0x11, 0x21, 0x40, 0x48, 0xd1, 0x1a, 0x86, 0xaa, 0x1a, 0x16, 0x7a, 0x50, 0xe7, 0x8f, 0x64, 0x0c, 0x93,
+	0x5f, 0xc1, 0x70, 0x58, 0xd1, 0x2b, 0x02, 0xb7, 0xde, 0xc1, 0x53, 0xd4, 0xb4, 0xb9, 0xe3, 0x1b, 0x3c, 0x05, 0x01, 0x78,
+	0x7f, 0x7d, 0x7f, 0x7a, 0xa8, 0x8a, 0xb4, 0xbf, 0xff, 0x78, 0xf0, 0x00, 0x00,
+];
+
+#[test]
+fn reads_compressed_gmas_from_old_workshop_items() {
+	let folder = TestFolder::with_files(&[("123_legacy.bin", COMPRESSED_GMA)]);
+	let path = folder.join("123_legacy.bin");
+	let mut addon = AddonFile::open(&path).unwrap();
+	assert_eq!(addon.metadata().unwrap().title, "Old Title");
+	assert_eq!(addon.entries().unwrap()["lua/a.lua"].size, 4);
+	assert_eq!(unpack(&path).unwrap(), BTreeMap::from([("lua/a.lua".to_owned(), b"data".to_vec())]));
+	assert!(Format::Gma.is_addon_file(&path));
+	assert!(!Format::Vpk.is_addon_file(&path));
+}
+
+#[test]
+fn unpacked_content_is_removed_after_use() {
+	let folder = TestFolder::with_files(&[("old.bin", COMPRESSED_GMA)]);
+	let unpacked = Unpacked::create(&folder.join("old.bin")).unwrap();
+	let path = unpacked.to_path_buf();
+	assert!(path.is_file());
+	drop(unpacked);
+	assert!(!path.exists());
+}
+
+#[test]
+fn rejects_damaged_compressed_gmas() {
+	let with_size = |size: u64| [&COMPRESSED_GMA[..5], &size.to_le_bytes(), &COMPRESSED_GMA[13..]].concat();
+	for (index, content) in [COMPRESSED_GMA[..60].to_vec(), with_size(u64::MAX), with_size(1 << 40), with_size(5000), with_size(60)].iter().enumerate() {
+		let folder = gma_file(content);
+		assert!(unpack(&folder.join("addon.gma")).is_err(), "{index}");
+	}
 }

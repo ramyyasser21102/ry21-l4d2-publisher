@@ -159,7 +159,7 @@ impl AddonFile {
 
 		let mut text = Vec::new();
 		if let Some(entry) = entries.values().find(|entry| entry.path.eq_ignore_ascii_case(ADDON_INFO)) {
-			self.copy_entry(entry, &mut text)?;
+			Self::copy_entry(&self.path, entry, &mut text)?;
 		}
 
 		let mut info = addon_info::parse(&decode_text(&text));

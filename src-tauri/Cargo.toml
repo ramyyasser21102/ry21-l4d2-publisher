@@ -48,6 +48,7 @@ clap = "4.5.4"
 trash = "2.0.1"
 steamworks = { version = "0.11.0", features = ["serde", "raw-bindings"] }
 tungstenite = "0.30.0"
+lzma-rust2 = { version = "0.26.1", default-features = false, features = ["std"] }
 
 
 [features]
