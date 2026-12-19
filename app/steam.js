@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event';
+import { writable } from 'svelte/store';
 import { Transaction } from './transactions';
 import { cachedPage } from './page-cache';
 
@@ -205,9 +206,11 @@ function getFileTypeInfo(path) {
 }
 
 const steam = new Steam();
+const installedAddonsRefreshes = writable(0);
 
 listen('InstalledAddonsRefreshed', () => {
 	steam.InstalledAddons = [];
+	installedAddonsRefreshes.update(count => count + 1);
 });
 
 invoke('workshop_item_channel').then(transaction_id => {
@@ -219,4 +222,4 @@ invoke('workshop_item_channel').then(transaction_id => {
 	});
 });
 
-export { steam as Steam, getFileTypeInfo, trimPath }
+export { steam as Steam, installedAddonsRefreshes, getFileTypeInfo, trimPath }
