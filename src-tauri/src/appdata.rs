@@ -175,7 +175,8 @@ impl Settings {
 pub struct AppData {
 	pub settings: RwLock<Settings>,
 	pub version: &'static str,
-	game: &'static Game,
+	#[serde(serialize_with = "serde_game")]
+	game: (),
 	games: [&'static Game; 2],
 
 	#[serde(serialize_with = "serde_temp_dir")]
@@ -193,10 +194,10 @@ impl AppData {
 		Self {
 			settings: RwLock::new(settings),
 			version: env!("CARGO_PKG_VERSION"),
-			game: game(),
 			games: GAMES,
 
 			// Placeholders
+			game: (),
 			temp_dir: PathBuf::new(),
 			user_data_dir: PathBuf::new(),
 			game_dir: None,
@@ -383,6 +384,13 @@ pub fn window_resized(window: tauri::WebviewWindow, width: f64, height: f64) {
 		settings.window_maximized = webview!().window().is_maximized().unwrap_or(false);
 	}
 	ignore! { app_data!().settings.read().save() };
+}
+
+fn serde_game<S>(_: &(), serializer: S) -> Result<S::Ok, S::Error>
+where
+	S: serde::Serializer,
+{
+	game().serialize(serializer)
 }
 
 fn serde_game_dir<S>(_: &Option<PathBuf>, serializer: S) -> Result<S::Ok, S::Error>
