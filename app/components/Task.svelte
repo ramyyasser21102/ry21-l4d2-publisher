@@ -93,7 +93,6 @@
 		}
 	});
 
-	// FIXME errors that are long overflow and cause bad things!
 	// TODO internationalize error strings
 </script>
 
@@ -108,19 +107,21 @@
 				<Check id="finished" stroke-width="3"/>
 				<CircleAlert id="error" stroke-width="3"/>
 			</div>
-			{#if error}
-				{translateError(...error)}
-			{:else if cancelled}
-				{$_('cancelled')}
-			{:else if finished}
-				{#if transaction}
-					{$_('done')}
-				{:else}
-					{statusTextFn}
+			<div id="message">
+				{#if error}
+					{translateError(...error)}
+				{:else if cancelled}
+					{$_('cancelled')}
+				{:else if finished}
+					{#if transaction}
+						{$_('done')}
+					{:else}
+						{statusTextFn}
+					{/if}
+				{:else if transaction}
+					<span bind:this={statusText}>{statusTextFn({ progress: 0 })}</span>
 				{/if}
-			{:else if transaction}
-				<span bind:this={statusText}>{statusTextFn({ progress: 0 })}</span>
-			{/if}
+			</div>
 		</div>
 		{#if transaction && !finished && !cancelled && !expired}
 			<button type="button" class="cancel" aria-label={$_('cancel')} use:tippyFollow={$_('cancel')} on:click={cancel}><Cross stroke-width="3"/></button>
@@ -132,6 +133,8 @@
 	.task {
 		z-index: 1;
 		height: 49px;
+		display: grid;
+		align-items: center;
 
 		grid-row: 1;
 		grid-column: 1;
@@ -147,6 +150,7 @@
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow);
 		overflow: hidden;
+		min-height: 49px;
 		background-color: var(--neutral);
 		color: var(--neutral-foreground);
 
@@ -183,12 +187,21 @@
 		width: 1rem;
 	}
 	.task #content {
-		padding: 1rem;
+		padding: var(--space-2) 1rem;
+		min-width: 0;
 		flex: 1;
 		display: flex;
 		justify-content: center;
 		align-items: center;
 		font-weight: 600;
+	}
+	.task #message {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+		line-height: 1.2;
 	}
 	.task .cancel {
 		padding: 1rem;
