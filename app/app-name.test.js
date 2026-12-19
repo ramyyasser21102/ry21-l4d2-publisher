@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+
+const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('no file that shows the app name still has the old one', () => {
+	const files = [
+		'README.md', 'package.json', 'app/index.html', 'app/components/NavSidebar.svelte', 'app/components/Settings.svelte',
+		'src-tauri/Cargo.toml', 'src-tauri/tauri.conf.json', 'src-tauri/msi/msi.wxs', 'src-tauri/src/cli.rs', 'src-tauri/src/main.rs',
+		'src-tauri/src/steam/mod.rs', '.github/workflows/release.yml',
+	];
+	for (const file of files) assert.doesNotMatch(read(file), /(?<!ry21-)l4d2[ -]publisher/i, file);
+});
+
+test('updates still replace version 1 and find its settings', () => {
+	const config = JSON.parse(read('src-tauri/tauri.conf.json'));
+	assert.equal(config.productName, 'Workshop Publisher');
+	assert.equal(config.identifier, 'com.ry21.l4d2publisher');
+	assert.equal(config.bundle.windows.wix.upgradeCode, 'B1D488BC-D416-4610-9814-EC70B5E630D7');
+	assert.match(read('src-tauri/src/appdata.rs'), /l4d2publisher\/settings\.json/);
+});

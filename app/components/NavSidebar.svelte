@@ -73,7 +73,7 @@
 
 	<div id="credits" slot="footer">
 		<Logo/><br>
-		L4D2 Publisher v{AppData.version}<br>
+		Workshop Publisher v{AppData.version}<br>
 		<a tabindex="-1" href="https://github.com/WilliamVenner/gmpublisher/" target="_blank">{$_('based_on')}</a>
 	</div>
 </Sidebar>

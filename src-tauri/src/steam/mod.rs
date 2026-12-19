@@ -116,7 +116,7 @@ impl Steam {
 		std::thread::spawn(Downloads::watchdog);
 
 		steam!().client().friends().set_rich_presence("steam_display", Some("#Status_Generic"));
-		steam!().client().friends().set_rich_presence("generic", Some("In L4D2 Publisher"));
+		steam!().client().friends().set_rich_presence("generic", Some("In Workshop Publisher"));
 
 		if app_data!().settings.read().game_folder().is_none() {
 			app_data!().send();

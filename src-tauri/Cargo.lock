@@ -2267,46 +2267,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "l4d2-publisher"
-version = "1.0.1"
-dependencies = [
- "anyhow",
- "atomic_refcell",
- "base64 0.13.1",
- "byteorder",
- "chardetng",
- "clap",
- "crc32fast",
- "derive_more 0.99.17",
- "dirs-next",
- "dunce",
- "encoding_rs",
- "erased-serde 0.3.31",
- "fuzzy-matcher",
- "image",
- "indexmap 1.9.3",
- "lazy_static",
- "lzma-rust2",
- "opener",
- "parking_lot 0.11.2",
- "path-slash",
- "rayon",
- "serde",
- "serde_json",
- "steamlocate",
- "steamworks",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "thiserror 1.0.58",
- "trash",
- "tungstenite",
- "turbonone",
- "walkdir",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5870,6 +5830,46 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+
+[[package]]
+name = "workshop-publisher"
+version = "1.0.1"
+dependencies = [
+ "anyhow",
+ "atomic_refcell",
+ "base64 0.13.1",
+ "byteorder",
+ "chardetng",
+ "clap",
+ "crc32fast",
+ "derive_more 0.99.17",
+ "dirs-next",
+ "dunce",
+ "encoding_rs",
+ "erased-serde 0.3.31",
+ "fuzzy-matcher",
+ "image",
+ "indexmap 1.9.3",
+ "lazy_static",
+ "lzma-rust2",
+ "opener",
+ "parking_lot 0.11.2",
+ "path-slash",
+ "rayon",
+ "serde",
+ "serde_json",
+ "steamlocate",
+ "steamworks",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "thiserror 1.0.58",
+ "trash",
+ "tungstenite",
+ "turbonone",
+ "walkdir",
+]
 
 [[package]]
 name = "writeable"

@@ -44,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          installer="L4D2-Publisher_${GITHUB_REF_NAME#v}_x64.msi"
+          installer="Workshop-Publisher_${GITHUB_REF_NAME#v}_x64.msi"
           mkdir release
           cp src-tauri/target/release/bundle/msi/*.msi "release/$installer"
           cd release

@@ -259,7 +259,7 @@ impl AddonFile {
 
 		self.extracted_name = if words.is_empty() {
 			let seconds = SystemTime::now().duration_since(UNIX_EPOCH).map(|elapsed| elapsed.as_secs()).unwrap_or(0);
-			format!("l4d2publisher_extracted_{seconds}")
+			format!("workshop_publisher_extracted_{seconds}")
 		} else {
 			words.join("_")
 		};
