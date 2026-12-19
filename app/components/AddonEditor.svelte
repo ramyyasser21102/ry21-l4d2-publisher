@@ -293,9 +293,14 @@
 	}
 
 	let page;
-	onMount(() => {
+	onMount(async () => {
 		page.focus();
-		if (pathValue) checkPath(pathValue);
+		if (!pathValue) return;
+		if (await invoke('path_exists', { path: pathValue })) {
+			checkPath(pathValue);
+		} else {
+			start.path = pathValue = '';
+		}
 	});
 
 	const closeGuard = getCurrentWindow().onCloseRequested(event => {
