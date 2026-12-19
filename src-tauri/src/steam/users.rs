@@ -1,6 +1,5 @@
 use lazy_static::lazy_static;
 
-use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterator};
 use serde::Serialize;
 
 use steamworks::{Friend, SteamId};
@@ -45,55 +44,7 @@ impl Steam {
 			);
 		}
 
-		let user = SteamUser::from(self.client().friends().get_friend(steamid));
-
-		{
-			let user = user.clone();
-			steam!().users.write(move |users| {
-				users.insert(user.steamid, user);
-			});
-		}
-
-		user
-	}
-
-	pub fn fetch_users(&'static self, steamids: Vec<SteamId>) -> Vec<SteamUser> {
-		// TODO
-		//self.users.begin();
-		let mut users = Vec::with_capacity(steamids.len());
-		steamids
-			.into_par_iter()
-			.map(|steamid| self.fetch_user(steamid))
-			.collect_into_vec(&mut users);
-		//self.users.commit();
-		users
-	}
-
-	pub fn fetch_user_async<F>(&'static self, steamid: SteamId, f: F)
-	where
-		F: FnOnce(&SteamUser) + 'static + Send,
-	{
-		match self.users.read().get(&steamid) {
-			Some(user) => f(user),
-			None => {
-				if self.users.task(steamid, f) {
-					if self.client().friends().request_user_information(steamid, false) {
-						rayon::spawn(move || {
-							steam!().users.execute(&steamid, steam!().fetch_user(steamid));
-						});
-					} else {
-						steam!().users.execute(&steamid, steam!().fetch_user(steamid));
-					}
-				}
-			}
-		}
-	}
-
-	pub fn fetch_users_async<F>(&'static self, steamids: Vec<SteamId>, f: F)
-	where
-		F: FnOnce(Vec<SteamUser>) + 'static + Send,
-	{
-		rayon::spawn(move || f(self.fetch_users(steamids)));
+		SteamUser::from(self.client().friends().get_friend(steamid))
 	}
 }
 

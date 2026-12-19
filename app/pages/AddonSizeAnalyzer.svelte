@@ -9,7 +9,7 @@
 	import Loading from '../components/Loading.svelte';
 	import Dead from '../components/Dead.svelte';
 	import { Steam } from '../steam';
-	import PreviewGMA from '../components/PreviewGMA.svelte';
+	import PreviewVPK from '../components/PreviewVPK.svelte';
 	import { registerContext } from '../components/ContextMenu.svelte';
 
 	let workshopDataIndex = [];
@@ -53,6 +53,10 @@
 			const image = new Image(w, h);
 			workshopItemImageCache[item.id] = image;
 			image.onload = imageLoaded;
+			image.onerror = () => {
+				delete workshopItemImageCache[item.id];
+				imageLoaded();
+			};
 			image.src = item.previewUrl;
 		}
 
@@ -76,22 +80,9 @@
 		return tagCache[tagId];
 	}
 
-	const tagColors = {};
-	function getTagColor(tag) {
-		if (!tag) return null;
-
-		if (!(tag in tagColors)) {
-			const elem = document.createElement('span');
-			elem.classList.add('tag', tag);
-			document.body.appendChild(elem);
-
-			const color = window.getComputedStyle(elem, '::before')?.getPropertyValue('background-color');
-			tagColors[tag] = !!color ? color : null;
-
-			elem.remove();
-		}
-
-		return tagColors[tag];
+	const themeStyles = getComputedStyle(document.documentElement);
+	function themeToken(name) {
+		return themeStyles.getPropertyValue(name).trim();
 	}
 
 	let sizeRef;
@@ -108,9 +99,9 @@
 	let treemapBounds = [];
 	let treemap;
 
-	const DeadSVG = new Image();
-	// TODO DeadSVG.src = '/img/dead-canvas.svg';
-	DeadSVG.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none'%3E%3Cpath stroke='%23212121' stroke-width='3' stroke-linecap='square' d='M1.5 8.5v34h45v-28m-3-3h-10v-3m-3-3h-10m15 6h-18v-3m-3-3h-10'/%3E%3Cpath stroke='%23212121' stroke-width='2' stroke-linecap='square' d='M12 35h2m2-2h12m2 2h3m2 2h3M11 21h0m0 4h0m4 0h0m0-4h0m-2 2h0m20-2h0m0 4h0m4 0h0m0-4h0m-2 2h0'/%3E%3C/svg%3E";
+	const placeholder = new Image();
+	placeholder.onload = updateCanvas;
+	placeholder.src = '/img/addon-placeholder.png';
 
 	function analyze() {
 		transaction?.cancel();
@@ -201,9 +192,11 @@
 
 				let padding = Math.ceil((Math.min(square.w, square.h) * 0.05)) / 2;
 
-				const tagColor = getTagColor(tag);
-				bgCtx.fillStyle = tagColor ?? '#0c0c0c';
+				bgCtx.fillStyle = themeToken('--surface-hover');
 				bgCtx.fillRect(x, y, square.w, square.h);
+				bgCtx.strokeStyle = themeToken('--bg');
+				bgCtx.lineWidth = 3;
+				bgCtx.strokeRect(x, y, square.w, square.h);
 
 				let hanging = false;
 				for (let i = 0; i < hangingLetters.length; i++) {
@@ -258,9 +251,11 @@
 					addonsCtx.globalCompositeOperation = 'destination-over';
 						const size = Math.min(square.w, square.h) * .4;
 						const halfSize = size / 2;
-						addonsCtx.drawImage(DeadSVG, centerX - halfSize, centerY - halfSize, size, size);
+						if (placeholder.complete && placeholder.naturalWidth > 0) {
+							addonsCtx.drawImage(placeholder, centerX - halfSize, centerY - halfSize, size, size);
+						}
 
-						addonsCtx.fillStyle = '#0c0c0c';
+						addonsCtx.fillStyle = themeToken('--surface');
 						addonsCtx.fillRect(x, y, square.w, square.h);
 					addonsCtx.globalCompositeOperation = 'source-over';
 
@@ -315,8 +310,8 @@
 		}
 
 		tagsCtx.font = textSize + 'px sans-serif';
-		tagsCtx.fillStyle = '#fff';
-		tagsCtx.strokeStyle = '#000';
+		tagsCtx.fillStyle = themeToken('--text');
+		tagsCtx.strokeStyle = themeToken('--bg');
 		tagsCtx.lineWidth = Math.min(Math.max(Math.ceil(textSize * 0.2), 4), (14 / 1920) * window.innerWidth);
 		tagsCtx.strokeText(tag, x, y);
 		tagsCtx.fillText(tag, x, y);
@@ -446,10 +441,9 @@
 
 			const tagName = lookupTagName(addon.tagId);
 			updateTagCanvas(tagName);
-			popperType.setAttribute('class', 'tag ' + tagName);
 			popperType.textContent = tagName;
 
-			popper.style.boxShadow = `inset 0 0 0 .25rem ${getTagColor(lookupTagName(addon.tagId)) ?? '#0c0c0c'}`;
+			popper.style.boxShadow = 'inset 0 0 0 3px var(--accent)';
 			popper.style.left = addon.left + 'px';
 			popper.style.top = addon.top + 'px';
 			popper.style.width = addon.w + 'px';
@@ -463,13 +457,13 @@
 		return addon;
 	}
 
-	let previewingGMA = false;
+	let previewingVPK = false;
 	const promises = writable([new Promise(() => {}), new Promise(() => {})]);
 	async function openHoveredAddon(e) {
 		let addon = findHoveredAddon(e, false);
 		selectHoveredSquare();
 		if (addon) {
-			previewingGMA = true;
+			previewingVPK = true;
 			$promises = [addon.installed.id ? Steam.getWorkshopAddon(addon.installed.id) : null, Promise.resolve(addon.installed)];
 		}
 	}
@@ -510,18 +504,18 @@
 
 <svelte:window on:resize={resized}/>
 
-<PreviewGMA active={previewingGMA} {promises} cancel={() => previewingGMA = false}/>
+<PreviewVPK active={previewingVPK} {promises} cancel={() => previewingVPK = false}/>
 
 <div id="popper-content" bind:this={popperContent}>
 	<div class="popper-content">
 		<div>{$_('name')}</div>
-		<div bind:this={popperName}></div>
+		<div><bdi bind:this={popperName}></bdi></div>
 
 		<div>{$_('addon_type')}</div>
-		<div><div bind:this={popperType}></div></div>
+		<div><div class="tag" bind:this={popperType}></div></div>
 
 		<div>{$_('size')}</div>
-		<div bind:this={popperSize}></div>
+		<div><bdi dir="ltr" bind:this={popperSize}></bdi></div>
 	</div>
 </div>
 
@@ -535,7 +529,7 @@
 			<Loading size="2rem"/>
 			{#if transaction}
 				<div id="progress">
-					{transaction.progress.toFixed(2)}%
+					<bdi dir="ltr">{transaction.progress.toFixed(2)}%</bdi>
 					<div id="bar" style="width:calc({transaction.progress}% - .6rem)"></div>
 				</div>
 				<div id="progress-log" bind:this={progressLog}></div>
@@ -570,10 +564,6 @@
 	}
 
 	main {
-		background-color: #1a1a1a;
-		border-radius: .3rem;
-		box-shadow: 0 0 0 #000 inset;
-
 		width: 100%;
 		height: 100%;
 		max-height: 100%;
@@ -612,7 +602,7 @@
 		display: none;
 	}
 	:global(.popper-content) {
-		text-align: left;
+		text-align: start;
 		display: grid;
 		grid-gap: .5rem;
 		max-width: 100%;
@@ -640,11 +630,13 @@
 		width: 15%;
 		min-width: 250px;
 		max-width: calc(100% - 2rem);
-		background-color: rgba(0,0,0,.4);
+		background-color: var(--bg-sidebar);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		font-family: var(--font-mono);
 		z-index: 1;
-		color: #fff;
 		text-align: center;
-		text-shadow: 0px 1px 0px rgba(0, 0, 0, 0.6);
+		text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg);
 		padding: .5rem;
 
 		margin-top: .8rem;
@@ -656,11 +648,11 @@
 		height: calc(100% - .6rem);
 		background-color: var(--neutral);
 		top: .3rem;
-		left: .3rem;
+		inset-inline-start: .3rem;
 	}
 
 	#progress-log {
-		text-shadow: 0px 1px 0px rgba(0, 0, 0, 0.6);
+		color: var(--text-secondary);
 		text-align: center;
 		max-height: 0;
 	}

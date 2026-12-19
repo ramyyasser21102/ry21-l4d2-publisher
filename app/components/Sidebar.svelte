@@ -9,7 +9,7 @@
 
 <style>
 	sidebar {
-		padding: 1.5rem;
+		padding: var(--space-4) var(--space-3);
 		display: flex;
 		flex-direction: column;
 	}
@@ -17,5 +17,6 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
+		gap: var(--space-1);
 	}
 </style>

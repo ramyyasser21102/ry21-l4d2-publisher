@@ -5,50 +5,52 @@
 	export let jobs = null;
 </script>
 
-<item class:active={$activeItem == id} on:click={() => { $activeItem = id; if (click) click(id) }}>
+<button type="button" class="item" class:active={$activeItem == id} aria-current={$activeItem == id ? 'page' : undefined} on:click={() => { $activeItem = id; if (click) click(id) }}>
 	<span><slot></slot></span>
 	{#if jobs}
 		<div class="jobs" class:active={$jobs > 0}>{$jobs}</div>
 	{/if}
-</item>
+</button>
 
 <style>
-	item {
+	.item {
 		display: flex;
-		padding: .5rem;
-		padding-left: .7rem;
-		padding-right: .7rem;
-		cursor: pointer;
-		border-radius: 4px;
 		align-items: center;
-		height: calc(1.181em + .5rem + .5rem);
-		max-height: calc(1.181em + .5rem + .5rem);
+		flex: none;
+		width: 100%;
+		min-height: 34px;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-sm);
+		color: var(--text-secondary);
+		text-align: start;
+		transition: background-color .1s, color .1s;
 	}
-	item > span {
+	.item:hover {
+		background-color: var(--surface);
+		color: var(--text);
+	}
+	.item.active {
+		background-color: var(--surface);
+		box-shadow: var(--selected-marker);
+		color: var(--accent);
+		font-weight: 600;
+	}
+	.item > span {
 		flex: 1;
 	}
-	item > .jobs {
-		padding: .25em .4em;
-		background-color: #007eff;
-		border-radius: .35rem;
+	.jobs {
+		padding: 2px 6px;
+		background-color: var(--accent);
+		color: var(--accent-foreground);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
 		font-size: .75em;
-		text-align: center;
+		font-weight: 600;
 		white-space: nowrap;
-		vertical-align: baseline;
-		margin-right: -.4em;
-
-		transform: scale(0);
 		opacity: 0;
-		transition: transform .1s, opacity .1s;
+		transition: opacity .1s;
 	}
-	item > .jobs.active {
-		transform: scale(1);
+	.jobs.active {
 		opacity: 1;
-	}
-	item.active {
-		background-color: #2A2A2A;
-	}
-	item:not(:last-child) {
-		margin-bottom: .5rem;
 	}
 </style>

@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event';
 import { Transaction } from './transactions';
+import { cachedPage } from './page-cache';
 
 class DeferredPromise {
 	constructor(wrapPromise) {
@@ -53,21 +54,11 @@ class Steam {
 	}
 
 	getMyWorkshop(page) {
-		if (this.MyWorkshop[page] == null) {
-			this.MyWorkshop[page] = new DeferredPromise(invoke("browse_my_workshop", { page }));
-		}
-		return this.MyWorkshop[page];
+		return cachedPage(this.MyWorkshop, page, () => invoke("browse_my_workshop", { page }));
 	}
 
 	getInstalledAddons(page) {
-		if (this.InstalledAddons[page] == null) {
-			this.InstalledAddons[page] = new DeferredPromise(invoke("browse_installed_addons", { page }));
-		}
-		return this.InstalledAddons[page];
-	}
-
-	getSubscribedAddons(page) {
-		return new DeferredPromise(invoke("browse_subscribed_addons", { page }))
+		return cachedPage(this.InstalledAddons, page, () => invoke("browse_installed_addons", { page }));
 	}
 
 	getAddon(path) {
@@ -89,10 +80,6 @@ class Steam {
 			});
 		}
 		return this.Workshop[id];
-	}
-
-	async lockWorkshopAddons(lock) {
-		await invoke("lock_fetch_workshop_items", { lock });
 	}
 
 	getSteamUser(steamid64) {
@@ -121,7 +108,7 @@ function trimPath(path) {
 
 function getFileIcon(extension) {
 	switch(extension) {
-		case 'lua':
+		case 'nut':
 			return 'script_code.png';
 
 		case 'mp3':
@@ -196,7 +183,7 @@ function getFileType(extension) {
 		case 'vcd':
 		case 'fgd':
 		case 'pcf':
-		case 'lua':
+		case 'nut':
 		case 'mdl':
 		case 'vtx':
 		case 'phy':

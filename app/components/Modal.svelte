@@ -1,17 +1,22 @@
 <script>
+	import { tick } from 'svelte';
+
 	export let id = null;
 	export let active = false;
 	export let cancel = null;
 	export let padding = null;
 
 	let modal;
+	let previouslyFocused = null;
 	function doCancel(e) {
 		if (cancel && e.target === modal)
 			cancel();
 	}
 
 	function keydown(e) {
-		if (active && document.activeElement === this && (e.keyCode === 27 || e.key === 'Escape')) {
+		const isTyping = document.activeElement.matches('input[type="text"], textarea, select');
+		if (active && cancel && !isTyping && (e.keyCode === 27 || e.key === 'Escape')) {
+			e.stopPropagation();
 			cancel();
 		}
 	}
@@ -19,9 +24,11 @@
 	$: {
 		if (modal) {
 			if (active) {
-				modal.focus();
+				previouslyFocused = document.activeElement;
+				tick().then(() => modal?.focus());
 			} else {
-				modal.blur();
+				previouslyFocused?.focus();
+				previouslyFocused = null;
 			}
 		}
 	}
@@ -35,13 +42,12 @@
 
 <style>
 	modal {
-		pointer-events: none;
-		-webkit-pointer-events: none;
+		visibility: hidden;
+		opacity: 0;
+		transition: opacity .12s, visibility 0s .12s;
+		background-color: var(--backdrop);
+		outline: none;
 
-		transition: backdrop-filter .25s, background-color .25s;
-		background-color: rgba(0,0,0,0);
-
-		z-index: 4;
 		position: fixed;
 		width: 100%;
 		height: 100%;
@@ -50,19 +56,11 @@
 		z-index: 999;
 	}
 	modal.active {
-		pointer-events: all;
-		-webkit-pointer-events: all;
-
-		backdrop-filter: grayscale(.5) blur(1px);
-		background-color: rgba(0,0,0,.4);
-	}
-	modal.active > div {
-		transform: scale(1, 1);
+		visibility: visible;
+		opacity: 1;
+		transition: opacity .12s;
 	}
 	modal > div {
-		transition: transform .25s;
-		transform: scale(0, 0);
-
 		position: absolute;
 		top: 0;
 		left: 0;
@@ -70,9 +68,10 @@
 		right: 0;
 		margin: auto;
 
-		background-color: #1a1a1a;
-		border-radius: .3rem;
-		box-shadow: 0 0 10px rgba(0, 0, 0, .25);
+		background-color: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow);
 
 		width: min-content;
 		height: min-content;

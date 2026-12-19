@@ -4,9 +4,8 @@
 	"reset_settings": "Zresetuj ustawienia",
 	"my_workshop": "Mój Warsztat",
 	"loading": "Ładowanie...",
-	"gmod_dir": {
-		"name": "Folder instalacji Garry's Moda",
-		"fail": "Nie udało się znaleźć poprawnej instalacji Garry's Moda w folderze który wybrałeś.\nUpewnij się, czy wybrany katalog posiada folder /bin z gmad i gmpublish."
+	"game_dir": {
+		"name": "Folder instalacji Left 4 Dead 2"
 	},
 	"greetings": {
 		"morning": "Dobrego ranka, {name}!",
@@ -17,13 +16,11 @@
 		"evening.anon": "Dobry wieczór!"
 	},
 	"game": "Gra",
-	"filesystem": "System Plików",
-	"github_star": "Zostaw gwiazdkę na GitHubie!",
 	"search": "Wyszukaj...",
 	"showing_num_addons": "Pokazywanie {num} z {total} addonów",
 	"extract_where_to": "Gdzie?",
 	"extract_overwrite_warning": "Istniejące pliki zostaną nadpisane.",
-	"extract_open_tip": "Plik GMA zostanie wypakowany do TYMCZASOWEGO katalogu, oraz zostanie otworzony.",
+	"extract_open_tip": "Plik VPK zostanie wypakowany do TYMCZASOWEGO katalogu, oraz zostanie otworzony.",
 	"browse": "Przeglądaj...",
 	"addons_folder": "Dodatki",
 	"downloads_folder": "Pobrane",
@@ -54,7 +51,6 @@
 		"vcd": "Valve Choreography Data",
 		"fgd": "Forge Game Data",
 		"pcf": "Plik Cząsteczek",
-		"lua": "Kod Lua",
 		"mdl": "Model",
 		"vtx": "Model LOD Data",
 		"phy": "Model Physics Mesh",
@@ -81,7 +77,7 @@
 	"downloading": "Pobieranie",
 	"log": "Historia",
 	"waiting": "Czekam",
-	"extraction_tip": "WSKAZÓWKA: Możesz tu przeciągnąć pilki GMA by je wypakować!",
+	"extraction_tip": "WSKAZÓWKA: Możesz tu przeciągnąć pilki VPK by je wypakować!",
 	"set_destination": "Ustaw Folder Docelowy",
 
 	"addon": "Addon",
@@ -89,23 +85,14 @@
 	"total_filesize": "Suma",
 	"progress": "Postęp",
 
-	"LOG_DOWNLOAD_STARTED": "Pobieranie rozpoczęte dla {addon}",
-	"LOG_DOWNLOAD_FINISHED": "Pobieranie zakończone dla {addon} w {time}",
-	"LOG_DOWNLOAD_FAILED": "Pobieranie NIEUDANE dla {addon} (\"{reason}\")",
-	"LOG_EXTRACT_STARTED": "Wypakowywanie rozpoczęte dla {addon}",
-	"LOG_EXTRACT_FINISHED": "Wypakowywanie zakończone dla {addon} w {time}",
-	"LOG_EXTRACT_FAILED": "Wypakowywanie NIEUDANE dla {addon} (\"{reason}\")",
 
 	"FS_ANALYZER_RENDERING": "Renderowanie...",
 	"FS_ANALYZER_CACHING": "Zapisywanie...",
 	"FS_ANALYZER_SERIALIZING": "Serializacja...",
-	"FS_ANALYZER_STEAM": "Pobieranie Danych ze Steama...",
 	"FS_ANALYZER_COMPUTING": "Obliczanie...",
 	"FS_ANALYZER_TAGGIFYING": "Tagowanie...",
 
 	"time_just_now": "Przed chwilą",
-	"click_to_open": "Kliknij aby otworzyć!",
-	"content_generator": "Generator Treści",
 	"installed_addons": "Zainstalowane Dodatki",
 
 	"steam_disconnected": "Odłączono z serwerami Steam",
@@ -120,7 +107,7 @@
 		"paths": {
 			"paths": "Ścieżki",
 			"user_data": "Ścieżka User Data",
-			"gmod": "Ścieżka instalacji Garry's Mod",
+			"game": "Ścieżka instalacji Left 4 Dead 2",
 			"temp": "Ścieżka Temp",
 			"downloads": "Ścieżka Pobrane"
 		},
@@ -132,17 +119,14 @@
 
 		"resets": {
 			"resets": "Resetuje",
-			"settings": "Resetuj Ustawienia",
-			"clear_temp": "Wyczyść pliki Temp",
-			"clear_user_data": "Wyczyść User Data"
+			"settings": "Resetuj Ustawienia"
 		},
 
 		"extract_overwrite_mode": {
 			"extract_overwrite_mode": "Zachowanie nadpisu plików",
 			"recycle": "Recykling",
 			"delete": "Usuń",
-			"overwrite": "Overwrite",
-			"tooltip": "Podczas ekstraktowania GMAs, co ma zrobić gmpublisher jeżeli ścieżka ekstraktowania GMA's już istnieje (GMA został ekstraktowany wcześniej)?"
+			"overwrite": "Overwrite"
 		},
 
 		"accessibility": {
@@ -153,11 +137,12 @@
 		}
 	},
 
-	"gma_type_name": "Zapakowany dodatek do Garry's Mod",
+	"vpk_type_name": "Zapakowany dodatek do Left 4 Dead 2",
 	"downloading_tip": "Możesz przeciągnąć linki z Warsztatu Steam na ten ekran w celu ich zainstalowania + ekstraktowania",
 	"open_workshop": "Otwórz Warsztat",
 	"error": "Błąd",
 	"remove_all": "Usuń wszystko",
+	"remove_all_warning": "To wyczyści listę i anuluje wszystkie niezakończone zadania.",
 	"open_all": "Otwórz wszystko",
 
 	"ERR_UNKNOWN": "Nieznany błąd",
@@ -165,57 +150,24 @@
 	"ERR_STEAM_ERROR": "Błąd Steam: {data}",
 	"ERR_IO_ERROR": "Błąd I/O",
 	"ERR_PATH_IO_ERROR": "Błąd I/O ({data})",
-	"ERR_GMA_FORMAT_ERROR": "Plik GMA uległ korupcji",
-	"ERR_GMA_INVALID_HEADER": "Plik GMA jest nieprawidłowy",
-	"ERR_GMA_ENTRY_NOT_FOUND": "Nie znaleziono zapisu",
+	"ERR_VPK_FORMAT_ERROR": "Plik VPK uległ korupcji",
+	"ERR_VPK_INVALID_HEADER": "Plik VPK jest nieprawidłowy",
+	"ERR_VPK_ENTRY_NOT_FOUND": "Nie znaleziono zapisu",
 	"ERR_DOWNLOAD_MISSING": "Zainstalowano, ale pliki nie istnieją",
 	"ERR_ICON_TOO_LARGE": "Ikona jest za duża (> 1 MB)",
 	"ERR_ICON_TOO_SMALL": "Ikona jest za mała (< 16 B)",
 	"ERR_ICON_INVALID_FORMAT": "Ikona musi być w formacie JPG, PNG, albo GIF",
 	"ERR_DOWNLOAD_FAILED": "Błąd pobierania",
 	"ERR_ITEM_NOT_FOUND": "Przedmiot nie znaleziony",
-	"ERR_ITEM_INACCESSIBLE": "Przedmiot niedostępny",
-	"ERR_INVALID_CONTENT_PATH": "Ścieżka nie istnieje, nie jest prawidłowa, albo po prostu gmpublisher nie ma do niej dostępu",
-	"ERR_MULTIPLE_GMAS": "Znaleziono kilka plików GMA w tej ścieżce",
-	"ERR_DUPLICATE_ENTRIES": "W tej scieżce znajduje się duplikat zapisu ({data}). Wszystkie ścieżki muszą być unikatowe, oraz napisane małymi literami. i use arch btw",
-	"ERR_NO_ENTRIES": "W tej ścieżce nie znaleziono żadnych zapisów.",
-	"ERR_WORKSHOP_LEGAL_AGREEMENT": "Nie zaakceptowano umowy Warsztatu Steam.",
 
 	"icon_instructions": "Akceptowalne formaty: JPG, PNG, GIF\nMaksymalna wielkość pliku: 1 MB\nRekomendowane: 512x512",
 	"addon_title": "Tytuł...",
 	"addon_path": "Ścieżka dodatku...",
 	"icon_file_pick": "Ikona Warsztatu",
 	"remove_icon": "Usuń ikonę",
-	"update_addon_title_via_steam": "Po opublikowaniu dodatku, możesz zaaktualizować jego tytuł na stronie Warsztatu Steam.",
 
-	"addon_types": {
-		"ServerContent": "Treść serwera",
-		"gamemode": "Tryb gry",
-		"map": "Mapa",
-		"weapon": "Broń",
-		"vehicle": "Pojazd",
-		"npc": "NPC",
-		"tool": "Narzędzie",
-		"effects": "Effekty",
-		"model": "Model",
-		"entity": "Byt"
-	},
 
-	"tag_1": "Tag 1",
-	"tag_2": "Tag 2",
-	"tag_3": "Tag 3",
 
-	"addon_tags": {
-		"fun": "Zabawne",
-		"roleplay": "Roleplay",
-		"scenic": "Sceniczne",
-		"movie": "Film",
-		"realism": "Realizm",
-		"cartoon": "Kreskówkowe",
-		"water": "Woda",
-		"comic": "Komiks",
-		"build": "Konstrukcja"
-	},
 
 	"publish_exclamation": "Opublikuj!",
 	"update_exclamation": "Zaaktualizuj!",
@@ -225,25 +177,15 @@
 	"file_browser_select": "Upuść plik tutaj lub kliknij aby wybrać plik",
 	"no_files_found": "Nie znaleziono plików",
 	"upscale_addon_icon": "Skaluj do 512x512",
-	"update_warning": "Wypuszczasz AKTUALIZACJĘ dla {title} ({id})",
 
 	"PUBLISH_PACKING": "Pakowanie {pct}% ({data} / {dataTotal})",
 	"PUBLISH_STARTING": "Startowanie publikacji",
-	"PUBLISH_PREPARING_CONFIG": "Przygotowywanie konfiguracji",
-	"PUBLISH_PREPARING_CONTENT": "Przygotowywanie zawartości",
 	"PUBLISH_UPLOADING_CONTENT": "Publikowanie zawartości",
 	"PUBLISH_COMMITTING_CHANGES": "Robienie zmian",
 
-	"subscriptions": "Obserwacje",
 	"unsubscribe": "Przestań obserwować",
-	"unsubscribe_all": "Przestań obserwować wszystko",
-	"update_available": "Dostępna jest nowa aktualizacja!\n{version}",
 	"workshop_page": "Strona Warsztatu Steam",
 	"steam_workshop": "Warsztat Steam",
-	"open_count": "Otworzyłeś gmpublisher po raz {count}! Gratulację!",
-	"enjoying_gmpublisher": "Podoba się tobie gmpublisher?",
-	"github_star_plz_i_need_a_job_maybe": "Jeżeli posiadasz konto GitHub, może walniesz w gwiazdeczkę %GitHub repository%, jeżeli moja praca tobie pomogła :D",
-	"vscode_glua_enhanced": "Jeśli jesteś deweloperem, możliwe jest to że jesteś zainteresowany w %VSCode GLua Enhanced%.",
 
 	"copy_link": "Kopiuj Link",
 	"open_image": "Otwórz Zdjęcie",
@@ -252,7 +194,6 @@
 	"sent_to_downloader": "Dodano do kolejki",
 
 	"locating": "Lokalizowanie",
-	"decompressing": "Dekompresowanie {progress}",
 	"reading_metadata": "Czytanie Metadaty",
 
 	"publish_icon": "Opublikuj nową ikonę (Ta czynność NIE aktualizuje dodatku)",

@@ -1,28 +1,26 @@
 use std::{
-	collections::{HashMap, HashSet},
-	mem::MaybeUninit,
+	collections::HashSet,
 	sync::{atomic::AtomicBool, Arc},
 };
 
-use steamworks::{
-	Callback, CallbackHandle, Client, ClientManager, PublishedFileId, SingleClient, SteamId, SteamServerConnectFailure, SteamServersConnected,
-	SteamServersDisconnected,
-};
+use steamworks::{Callback, CallbackHandle, Client, ClientManager, PublishedFileId, SingleClient, SteamId};
 
 use atomic_refcell::AtomicRefCell;
+use parking_lot::Mutex;
 
-use self::{downloads::Downloads, users::SteamUser};
+use self::downloads::Downloads;
 
 use crate::{
-	octopus::{AtomicRefSome, PromiseCache, PromiseHashCache, RelaxedRwLock},
-	Transaction,
+	octopus::{AtomicRefSome, RelaxedRwLock},
+	Transaction, L4D2_APP_ID,
 };
 
 use crate::webview_emit;
 
 pub mod downloads;
 pub mod publishing;
-pub mod subscriptions;
+pub mod remote_storage;
+pub mod upload_request;
 pub mod users;
 pub mod workshop;
 
@@ -76,8 +74,7 @@ pub struct Steam {
 	connected: AtomicBool,
 
 	interface: AtomicRefCell<Option<Interface>>,
-
-	users: PromiseHashCache<SteamId, SteamUser>,
+	running_callbacks: Mutex<()>,
 
 	workshop: RelaxedRwLock<(HashSet<PublishedFileId>, Vec<PublishedFileId>)>,
 	workshop_channel: Transaction,
@@ -92,32 +89,21 @@ impl Steam {
 		Steam {
 			connected: AtomicBool::new(false),
 			interface: AtomicRefCell::new(None),
-			users: PromiseCache::new(HashMap::new()),
-
+			running_callbacks: Mutex::new(()),
 			workshop: RelaxedRwLock::new((HashSet::new(), Vec::new())),
 			workshop_channel: transaction!(),
 		}
 	}
 
 	fn watchdog() {
-		#[cfg(debug_assertions)]
-		std::mem::forget(steam!().register_callback(|c: SteamServerConnectFailure| {
-			steam!().set_connected(false);
-			println!("[Steam] SteamServerConnectFailure {:#?}", c);
-		}));
-
-		std::mem::forget(steam!().register_callback(|_: SteamServersConnected| {
-			steam!().set_connected(true);
-			println!("[Steam] Connected");
-		}));
-
-		std::mem::forget(steam!().register_callback(|c: SteamServersDisconnected| {
-			steam!().set_connected(false);
-			println!("[Steam] SteamServersDisconnected {:#?}", c);
-		}));
-
 		loop {
 			steam!().run_callbacks();
+
+			let is_logged_on = steam!().client().user().logged_on();
+			if is_logged_on != steam!().connected() {
+				println!("[Steam] {}", if is_logged_on { "Connected" } else { "Disconnected" });
+				steam!().set_connected(is_logged_on);
+			}
 		}
 	}
 
@@ -129,20 +115,20 @@ impl Steam {
 		std::thread::spawn(Downloads::watchdog);
 
 		steam!().client().friends().set_rich_presence("steam_display", Some("#Status_Generic"));
-		steam!().client().friends().set_rich_presence("generic", Some("In gmpublisher"));
+		steam!().client().friends().set_rich_presence("generic", Some("In L4D2 Publisher"));
 
-		if app_data!().settings.read().gmod.is_none() {
+		if app_data!().settings.read().game.is_none() {
 			app_data!().send();
 		}
 	}
 
 	pub fn connect() {
 		loop {
-			let connection = Client::init_app(4000);
+			let connection = Client::init_app(L4D2_APP_ID);
 
 			#[cfg(target_os = "windows")]
 			{
-				// init_app sets these for the whole process, so Steam counts anything we launch as Garry's Mod.
+				// init_app sets these for the whole process, so Steam counts anything we launch as Left 4 Dead 2.
 				// Windows only: changing the environment is not thread-safe elsewhere.
 				std::env::remove_var("SteamAppId");
 				std::env::remove_var("SteamGameId");
@@ -194,49 +180,6 @@ impl Steam {
 	}
 
 	// Callbacks //
-	pub fn callback_once_with_data<C: 'static, EqF>(&'static self, eq_f: EqF, timeout: u8) -> Option<C>
-	where
-		C: Callback,
-		EqF: Fn(&C) -> bool + 'static + Send,
-	{
-		struct MultithreadedCallbackData<C> {
-			inner: C,
-		}
-		unsafe impl<C> Send for MultithreadedCallbackData<C> {}
-		unsafe impl<C> Sync for MultithreadedCallbackData<C> {}
-
-		let data: Arc<AtomicRefCell<MaybeUninit<MultithreadedCallbackData<C>>>> = Arc::new(AtomicRefCell::new(MaybeUninit::uninit()));
-		let _cb = {
-			let mut data = Some(data.clone());
-			self.register_callback(move |c: C| {
-				if eq_f(&c) {
-					if let Some(mut data) = data.take() {
-						unsafe {
-							*Arc::get_mut(&mut data).unwrap().get_mut().as_mut_ptr() = MultithreadedCallbackData { inner: c };
-						}
-					}
-				}
-			})
-		};
-
-		if timeout == 0 {
-			while Arc::strong_count(&data) > 1 {
-				self.run_callbacks();
-			}
-		} else {
-			let timeout = timeout as u64;
-			let started = std::time::Instant::now();
-			while Arc::strong_count(&data) > 1 {
-				if timeout > 0 && started.elapsed().as_secs() >= timeout {
-					return None;
-				}
-				self.run_callbacks();
-			}
-		}
-
-		Some(unsafe { Arc::try_unwrap(data).unwrap().into_inner().assume_init() }.inner)
-	}
-
 	pub fn callback_once<C, EqF>(&'static self, eq_f: EqF, timeout: u8) -> bool
 	where
 		C: Callback,
@@ -279,7 +222,9 @@ impl Steam {
 	}
 
 	pub fn run_callbacks(&self) {
-		self.client().single.run_callbacks();
+		if let Some(_running) = self.running_callbacks.try_lock() {
+			self.client().single.run_callbacks();
+		}
 		sleep_ms!(50);
 	}
 }

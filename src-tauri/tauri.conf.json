@@ -1,8 +1,9 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
-	"productName": "gmpublisher",
-	"version": "3.0.0",
-	"identifier": "venner.gmpublisher",
+	"productName": "L4D2 Publisher",
+	"mainBinaryName": "l4d2-publisher",
+	"version": "1.0.0",
+	"identifier": "com.ry21.l4d2publisher",
 	"build": {
 		"beforeDevCommand": "node src-tauri/copySharedLibs.js && npm run dev",
 		"beforeBuildCommand": "node src-tauri/copySharedLibs.js && npm run build",
@@ -13,8 +14,8 @@
 		"withGlobalTauri": true,
 		"windows": [
 			{
-				"label": "gmpublisher",
-				"title": "gmpublisher",
+				"label": "main",
+				"title": "L4D2 Publisher",
 				"width": 800,
 				"height": 600,
 				"minWidth": 800,
@@ -25,7 +26,14 @@
 			}
 		],
 		"security": {
-			"csp": null
+			"csp": {
+				"default-src": "'self'",
+				"img-src": "'self' https: data:",
+				"style-src": "'self' 'unsafe-inline'",
+				"connect-src": "ipc: http://ipc.localhost ws://localhost:*",
+				"object-src": "'none'",
+				"base-uri": "'none'"
+			}
 		}
 	},
 	"bundle": {
@@ -35,16 +43,17 @@
 			"icons/32x32.png",
 			"icons/128x128.png",
 			"icons/128x128@2x.png",
+			"icons/icon.icns",
 			"icons/icon.ico"
 		],
 		"resources": [],
 		"externalBin": [],
-		"publisher": "William Venner",
+		"publisher": "ry21",
 		"licenseFile": "msi/License.rtf",
-		"copyright": "2021 William Venner",
+		"copyright": "2021 William Venner, 2026 ry21",
 		"category": "DeveloperTool",
-		"shortDescription": "Garrys Mod Workshop Publishing Utility",
-		"longDescription": "Garrys Mod Workshop Publishing Utility",
+		"shortDescription": "Left 4 Dead 2 Workshop Publishing Utility",
+		"longDescription": "Left 4 Dead 2 Workshop Publishing Utility",
 		"linux": {
 			"deb": {
 				"depends": []
@@ -54,9 +63,7 @@
 			"allowDowngrades": false,
 			"wix": {
 				"template": "msi/msi.wxs",
-				"upgradeCode": "9C296848-ABD3-4538-92D0-3BC4E408F34C",
-				"bannerPath": "msi/msi-banner.bmp",
-				"dialogImagePath": "msi/msi.bmp"
+				"upgradeCode": "B1D488BC-D416-4610-9814-EC70B5E630D7"
 			}
 		}
 	}

@@ -1,7 +1,7 @@
 use serde::Serialize;
 use std::{
 	cell::RefCell,
-	collections::{HashMap, HashSet, VecDeque},
+	collections::{HashSet, VecDeque},
 	ops::DerefMut,
 	path::PathBuf,
 	sync::{
@@ -14,9 +14,9 @@ use steamworks::{PublishedFileId, QueryResult, QueryResults, SteamError, SteamId
 
 use parking_lot::Mutex;
 
-use super::{users::SteamUser, Steam};
+use super::{remote_storage::Visibility, users::SteamUser, Steam};
 
-use crate::{main_thread_forbidden, webview::Addon, GMOD_APP_ID};
+use crate::{webview::Addon, L4D2_APP_ID};
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -27,6 +27,7 @@ pub struct WorkshopItem {
 	pub time_created: u32,
 	pub time_updated: u32,
 	pub description: Option<String>,
+	pub visibility: Option<Visibility>,
 	pub score: f32,
 	pub tags: Vec<String>,
 	pub preview_url: Option<String>,
@@ -48,6 +49,7 @@ impl From<QueryResult> for WorkshopItem {
 			time_created: result.time_created,
 			time_updated: result.time_updated,
 			description: Some(result.description), // TODO parse or strip bbcode?
+			visibility: Some(result.visibility.into()),
 			score: result.score,
 			tags: result.tags,
 			preview_url: None,
@@ -68,6 +70,7 @@ impl From<PublishedFileId> for WorkshopItem {
 			time_created: 0,
 			time_updated: 0,
 			description: None,
+			visibility: None,
 			score: 0.,
 			tags: Vec::with_capacity(0),
 			preview_url: None,
@@ -161,37 +164,22 @@ impl Steam {
 					let next = Arc::new(AtomicBool::new(false));
 					let next_ref = next.clone();
 
-					search!().reserve(queue.len());
-
 					steam!()
 						.client()
 						.ugc()
 						.query_items(queue.to_owned())
 						.unwrap()
 						.allow_cached_response(600)
+						.set_return_long_description(true)
 						.fetch(move |results: Result<QueryResults<'_>, SteamError>| {
 							if let Ok(results) = results {
-								search!().dirty();
-								let search_installed_addons = search!().installed_addons.write();
-
 								for (i, item) in results.iter().enumerate() {
 									let item = Addon::from(if let Some(item) = item {
 										let mut item: WorkshopItem = item.into();
 										item.preview_url = results.preview_url(i as u32);
 										item.subscriptions = results.statistic(i as u32, steamworks::UGCStatisticType::Subscriptions).unwrap_or(0);
 
-										if let Ok(pos) = search_installed_addons.binary_search_by(|x| match &x.source {
-											crate::search::SearchItemSource::InstalledAddons(_, id) => id.as_ref().unwrap().cmp(&item.id),
-											_ => unreachable!(),
-										}) {
-											let search_item = &search_installed_addons[pos];
-											if search_item.label() != item.title {
-												let terms = unsafe { &mut *search_item.terms.get() };
-												let label = unsafe { &mut *search_item.label.get() };
-												terms.push(std::mem::take(label));
-												*label = item.title.to_owned();
-											}
-										}
+										search!().rename_installed(item.id, &item.title);
 
 										item
 									} else {
@@ -235,50 +223,6 @@ impl Steam {
 		});
 	}
 
-	// Collections //
-
-	pub fn fetch_collection_items(&'static self, collection: PublishedFileId) -> Option<Vec<PublishedFileId>> {
-		main_thread_forbidden!();
-
-		let response = Arc::new(Mutex::new(None));
-		{
-			let response = response.clone();
-			self.client()
-				.ugc()
-				.query_item(collection)
-				.unwrap()
-				.include_children(true)
-				.fetch(move |query: Result<QueryResults<'_>, SteamError>| {
-					if let Ok(results) = query {
-						if let Some(result) = results.get(0) {
-							if matches!(result.file_type, steamworks::FileType::Collection) {
-								if let Some(children) = results.get_children(0) {
-									if !children.is_empty() {
-										*response.lock() = Some(Some(children));
-										return;
-									}
-								}
-							}
-						}
-					}
-					*response.lock() = Some(None);
-				});
-		}
-
-		mutex_wait!(response, {
-			self.run_callbacks();
-		});
-
-		Arc::try_unwrap(response).unwrap().into_inner().unwrap()
-	}
-
-	pub fn fetch_collection_items_async<F>(&'static self, collection: PublishedFileId, f: F)
-	where
-		F: FnOnce(&Option<Vec<PublishedFileId>>) + 'static + Send,
-	{
-		rayon::spawn(move || f(&self.fetch_collection_items(collection)));
-	}
-
 	pub fn browse_my_workshop(&'static self, page: u32) -> Option<(u32, Vec<Addon>)> {
 		let results = Arc::new(Mutex::new(None));
 
@@ -291,11 +235,11 @@ impl Steam {
 				steamworks::UserList::Published,
 				steamworks::UGCType::ItemsReadyToUse,
 				steamworks::UserListOrder::LastUpdatedDesc,
-				steamworks::AppIDs::ConsumerAppId(GMOD_APP_ID),
+				steamworks::AppIDs::ConsumerAppId(L4D2_APP_ID),
 				page,
 			)
 			.ok()?
-			.require_tag("addon")
+			.set_return_long_description(true)
 			.fetch(move |result: Result<QueryResults<'_>, SteamError>| {
 				if let Ok(data) = result {
 					*results_ref.lock() = Some(Some((
@@ -346,6 +290,5 @@ pub fn workshop_item_channel() -> u32 {
 }
 
 pub fn free_caches() {
-	*steam!().users.write_sync() = HashMap::new();
 	*steam!().workshop.write_sync() = (HashSet::new(), Vec::new());
 }

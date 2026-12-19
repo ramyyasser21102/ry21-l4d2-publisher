@@ -7,7 +7,6 @@
 	import Search from './Search.svelte';
 	import Settings from './Settings.svelte';
 	import { playSound } from '../sounds';
-	import UpdateNotification from './UpdateNotification.svelte';
 
 	let timeOfDay = 'morning';
 	{
@@ -68,8 +67,6 @@
 
 	<Search/>
 
-	<UpdateNotification/>
-
 	{#if steamConnected}
 		<span class="nav-icon" use:tippy={'✔ ' + $_('steam_connected')}><Rss id="steam-connection" size="1.5rem" stroke-width="1.5"/></span>
 	{:else}
@@ -86,10 +83,10 @@
 		height: 70px;
 		min-height: 70px;
 		max-height: 70px;
-		padding: .8rem;
-		padding-right: 1.5rem;
-		background-color: #323232;
-		box-shadow: 0px 0px 10px rgba(0,0,0,0.4);
+		padding-block: var(--space-3);
+		padding-inline: var(--space-3) var(--space-5);
+		background-color: var(--bg-sidebar);
+		border-bottom: 1px solid var(--border);
 		top: 0;
 		left: 0;
 		display: flex;
@@ -97,42 +94,32 @@
 		z-index: 998;
 	}
 	#avatar {
-		border-radius: 50%;
-		margin-right: 1rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		margin-inline-end: var(--space-3);
 		height: 100%;
 	}
 
-	:global(#steam-connection.error) {
-		color: red;
-		animation: steam-connection-error 1.5s infinite alternate;
-		opacity: 1 !important;
+	:global(nav .nav-icon) {
+		color: var(--text-muted);
+		transition: color .1s;
 	}
-
+	:global(nav .nav-icon:hover) {
+		color: var(--text);
+	}
 	:global(nav .nav-icon:not(:last-child)) {
-		margin-right: 1rem;
+		margin-inline-end: var(--space-4);
 	}
-	:global(nav .nav-icon > .icon) {
-		opacity: .4;
-		transition: opacity .1s;
+	:global(#steam-connection.error) {
+		color: var(--status-danger-text);
 	}
-	:global(nav .nav-icon:hover > .icon) {
-		opacity: 1;
-	}
-
-	:global(.nav-icon > #settings) {
-		cursor: pointer;
+	:global(#steam-connection:not(.error)) {
+		color: var(--status-success-text);
 	}
 
 	#greeting {
+		font-family: var(--font-heading);
 		font-size: 1.2em;
-	}
-
-	@keyframes steam-connection-error {
-		0% {
-			color: white;
-		}
-		100% {
-			color: red;
-		}
+		font-weight: 500;
 	}
 </style>

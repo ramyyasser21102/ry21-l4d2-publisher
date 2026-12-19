@@ -57,8 +57,12 @@ lazy_static! {
 macro_rules! println {
 	($($arg:tt)*) => {
 		let log = format!($($arg)*);
-		std::println!("{}", &log);
-		crate::ignore! { crate::logging::LOG_CHANNEL.send(crate::logging::LogMessage::Stdout(log)) };
+		if *crate::cli::CLI_MODE {
+			std::eprintln!("{}", log);
+		} else {
+			std::println!("{}", &log);
+			crate::ignore! { crate::logging::LOG_CHANNEL.send(crate::logging::LogMessage::Stdout(log)) };
+		}
 	};
 }
 
@@ -66,8 +70,12 @@ macro_rules! println {
 macro_rules! eprintln {
 	($($arg:tt)*) => {
 		let log = format!($($arg)*);
-		std::eprintln!("{}", &log);
-		crate::ignore! { crate::logging::LOG_CHANNEL.send(crate::logging::LogMessage::Stderr(log)) };
+		if *crate::cli::CLI_MODE {
+			std::eprintln!("{}", log);
+		} else {
+			std::eprintln!("{}", &log);
+			crate::ignore! { crate::logging::LOG_CHANNEL.send(crate::logging::LogMessage::Stderr(log)) };
+		}
 	};
 }
 

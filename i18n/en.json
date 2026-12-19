@@ -1,11 +1,12 @@
 {
 	"LANGUAGE_NAME": "English",
 
+	"based_on": "Based on gmpublisher by William Venner",
 	"my_workshop": "My Workshop",
 	"loading": "Loading...",
-	"gmod_dir": {
-		"name": "Garry's Mod Directory",
-		"fail": "Failed to find a valid Garry's Mod directory where you've specified.\nMake sure the directory contains a bin/ folder which contains gmad and gmpublish."
+	"game_dir": {
+		"name": "Left 4 Dead 2 Directory",
+		"fail": "Failed to find a valid Left 4 Dead 2 directory where you've specified.\nMake sure it contains a left4dead2/addons folder."
 	},
 	"greetings": {
 		"morning": "Good morning, {name}!",
@@ -16,13 +17,11 @@
 		"evening.anon": "Good evening!"
 	},
 	"game": "Game",
-	"filesystem": "Filesystem",
-	"github_star": "Star on GitHub",
 	"search": "Search...",
 	"showing_num_addons": "Showing {num} of {total} addons",
 	"extract_where_to": "Where to?",
 	"extract_overwrite_warning": "Existing files will be overwritten.",
-	"extract_open_tip": "The GMA will be extracted to a TEMPORARY directory and opened.",
+	"extract_open_tip": "The VPK will be extracted to a TEMPORARY directory and opened.",
 	"browse": "Browse...",
 	"addons_folder": "Addons",
 	"downloads_folder": "Downloads",
@@ -53,7 +52,7 @@
 		"vcd": "Valve Choreography Data",
 		"fgd": "Forge Game Data",
 		"pcf": "Particles File",
-		"lua": "Lua Code",
+		"nut": "VScript Code",
 		"mdl": "Model",
 		"vtx": "Model LOD Data",
 		"phy": "Model Physics Mesh",
@@ -80,7 +79,7 @@
 	"downloading": "Downloading",
 	"log": "Log",
 	"waiting": "Waiting",
-	"extraction_tip": "You can drag and drop GMA files onto this screen to directly extract them.",
+	"extraction_tip": "You can drag and drop VPK files onto this screen to directly extract them.",
 	"set_destination": "Set Destination",
 
 	"addon": "Addon",
@@ -88,24 +87,15 @@
 	"total_filesize": "Total",
 	"progress": "Progress",
 
-	"LOG_DOWNLOAD_STARTED": "Download started for {addon}",
-	"LOG_DOWNLOAD_FINISHED": "Download finished for {addon} in {time}",
-	"LOG_DOWNLOAD_FAILED": "Download FAILED for {addon} (\"{reason}\")",
 
-	"LOG_EXTRACT_STARTED": "Extraction started for {addon}",
-	"LOG_EXTRACT_FAILED": "Extraction FAILED for {addon} (\"{reason}\")",
-	"LOG_EXTRACT_FINISHED": "Extraction finished for {addon} in {time}",
 
 	"FS_ANALYZER_RENDERING": "Rendering...",
 	"FS_ANALYZER_SERIALIZING": "Serializing...",
-	"FS_ANALYZER_STEAM": "Downloading Steam Data...",
 	"FS_ANALYZER_COMPUTING": "Computing...",
 	"FS_ANALYZER_TAGGIFYING": "Taggifying...",
 	"FS_ANALYZER_DISCOVERING": "Discovering...",
 
 	"time_just_now": "Just Now",
-	"click_to_open": "Click to open!",
-	"content_generator": "Content Generator",
 	"installed_addons": "Installed Addons",
 
 	"steam_disconnected": "Disconnected from Steam Servers",
@@ -120,7 +110,7 @@
 		"paths": {
 			"paths": "Paths",
 			"user_data": "User Data Path",
-			"gmod": "Garry's Mod Installation Path",
+			"game": "Left 4 Dead 2 Installation Path",
 			"temp": "Temp Path",
 			"downloads": "Downloads Path"
 		},
@@ -132,9 +122,7 @@
 
 		"resets": {
 			"resets": "Resets",
-			"settings": "Reset Settings",
-			"clear_temp": "Clear Temp Files",
-			"clear_user_data": "Clear User Data"
+			"settings": "Reset Settings"
 		},
 
 		"extract_overwrite_mode": {
@@ -142,7 +130,7 @@
 			"recycle": "Recycle",
 			"delete": "Delete",
 			"overwrite": "Overwrite",
-			"tooltip": "When extracting GMAs, what should gmpublisher do if the GMA's extraction directory already exists (the GMA has already been extracted before)?"
+			"tooltip": "When extracting VPKs, what should happen if the VPK's extraction directory already exists (the VPK has already been extracted before)?"
 		},
 
 		"accessibility": {
@@ -153,73 +141,85 @@
 		}
 	},
 
-	"gma_type_name": "Packed Garry's Mod Addon",
+	"vpk_type_name": "Packed Left 4 Dead 2 Addon",
 	"downloading_tip": "You can drag Steam Workshop links onto this screen to download + extract them.",
 	"open_workshop": "Open Workshop",
-	"bulk_extract_gmas": "Bulk Extract GMAs",
+	"bulk_extract_vpks": "Bulk Extract VPKs",
 	"error": "Error",
 	"queued": "Queued",
 	"remove_all": "Remove All",
+	"remove_all_warning": "This clears the list and cancels every job that has not finished.",
 	"open_all": "Open All",
 
 	"ERR_UNKNOWN": "Unknown Error",
 	"ERR_NO_ADDONS_FOUND": "No Addons Found",
 	"ERR_STEAM_ERROR": "Steam Error: {data}",
-	"ERR_WHITELIST": "These entries do not pass the file type/location whitelist. If this was unexpected, your addon probably has an incorrect file structure.\n\nIf you want to filter these file types from your GMAs, add them to the Ignored File Patterns.\n\n{data}",
 	"ERR_IO_ERROR": "I/O Error",
 	"ERR_PATH_IO_ERROR": "I/O Error ({data})",
-	"ERR_GMA_FORMAT_ERROR": "Corrupted GMA file",
-	"ERR_GMA_INVALID_HEADER": "Invalid GMA file",
-	"ERR_GMA_ENTRY_NOT_FOUND": "Entry not found",
+	"ERR_VPK_FORMAT_ERROR": "Corrupted VPK file",
+	"ERR_VPK_INVALID_HEADER": "Invalid VPK file",
+	"ERR_VPK_ENTRY_NOT_FOUND": "Entry not found",
+	"ERR_VPK_MULTI_PART": "VPKs split into several files are not supported",
+	"ERR_VPK_UNSUPPORTED_NAME": "The VPK format cannot hold this file name: {data}",
+	"ERR_VPK_TOO_LARGE": "The addon is over the VPK format's 4 GB limit",
+	"ERR_CANCELLED": "Cancelled",
+	"ERR_INVALID_CONTENT_PATH": "Choose an addon folder or a .vpk file",
+	"ERR_DUPLICATE_ENTRIES": "Two files have the same lower-case path: {data}",
+	"ERR_NO_ENTRIES": "There are no files to publish here",
+	"ERR_NO_ADDON_INFO": "addoninfo.txt is missing. It must be at the top level of the addon",
+	"ERR_MISSING_FIELD": "Required field is empty: {data}",
+	"ERR_FIELD_TOO_LONG": "Text is too long for Steam: {data}",
+	"ERR_UNKNOWN_TAG": "Not a Left 4 Dead 2 Workshop tag: {data}",
+	"ERR_NO_CHANGES": "There is nothing to update",
+	"ERR_INVALID_FIELD": "Steam rejected this field: {data}",
+	"ERR_INVALID_TEXT": "The text contains a character Steam cannot store",
+	"ERR_STEAM_UNAVAILABLE": "Could not connect to Steam. Is it running and signed in? ({data})",
+	"ERR_STEAM_NO_RESPONSE": "Steam did not answer. Check the item on Steam before trying again",
+	"ERR_CLOUD_UNAVAILABLE": "Steam Cloud is not available",
+	"ERR_CLOUD_QUOTA": "Not enough Steam Cloud space (needed/available bytes: {data})",
+	"ERR_CLOUD_WRITE": "Steam Cloud did not accept the file",
 	"ERR_DOWNLOAD_MISSING": "Downloaded, but files are missing",
 	"ERR_ICON_TOO_LARGE": "Icon too large (> 1 MB)",
 	"ERR_ICON_TOO_SMALL": "Icon too small (< 16 B)",
 	"ERR_ICON_INVALID_FORMAT": "Icon must be a JPG, PNG or GIF",
-	"ERR_LZMA": "LZMA Compression Error",
 	"ERR_DOWNLOAD_FAILED": "Download Failed",
+	"ERR_PAGE_FAILED": "Could not load this page",
 	"ERR_ITEM_NOT_FOUND": "Item Not Found",
-	"ERR_ITEM_INACCESSIBLE": "Item Inaccessible",
-	"ERR_INVALID_CONTENT_PATH": "This content path does not exist, is not a directory or gmpublisher has insufficient permissions to access it",
-	"ERR_MULTIPLE_GMAS": "Multiple GMA files found in this content path",
 	"ERR_IMAGE_ERROR": "Image Error: {data}",
-	"ERR_DUPLICATE_ENTRIES": "There is a duplicate entry ({data}) in this content path. All paths must be unique & lowercase. i use arch btw",
-	"ERR_NO_ENTRIES": "There are no entries in this content path.",
-	"ERR_WORKSHOP_LEGAL_AGREEMENT": "Workshop legal agreement not accepted",
 
 	"icon_instructions": "Accepted Formats: JPG, PNG, GIF\nMax Size: 1 MB\nRecommended: 512x512",
 	"addon_title": "Title...",
 	"addon_path": "Addon Path...",
 	"icon_file_pick": "Workshop Icon",
 	"remove_icon": "Remove Icon",
-	"update_addon_title_via_steam": "Once published, you can update your addon's title on its Workshop page.",
 
-	"addon_types": {
-		"ServerContent": "Server Content",
-		"gamemode": "Gamemode",
-		"map": "Map",
-		"weapon": "Weapon",
-		"vehicle": "Vehicle",
-		"npc": "NPC",
-		"tool": "Tool",
-		"effects": "Effects",
-		"model": "Model",
-		"entity": "Entity"
+	"addon_description": "Description...",
+	"browse_folder": "Choose an addon folder",
+	"browse_vpk": "Choose a .vpk file",
+
+	"fields": {
+		"path": "Files",
+		"preview": "Icon",
+		"title": "Title",
+		"description": "Description",
+		"visibility": "Visibility",
+		"tags": "Tags"
 	},
 
-	"tag_1": "Tag 1",
-	"tag_2": "Tag 2",
-	"tag_3": "Tag 3",
+	"visibility": {
+		"private": "Private",
+		"unlisted": "Unlisted",
+		"friends-only": "Friends only",
+		"public": "Public"
+	},
 
-	"addon_tags": {
-		"fun": "Fun",
-		"roleplay": "Roleplay",
-		"scenic": "Scenic",
-		"movie": "Movie",
-		"realism": "Realism",
-		"cartoon": "Cartoon",
-		"water": "Water",
-		"comic": "Comic",
-		"build": "Build"
+	"tag_groups": {
+		"survivors": "Survivors",
+		"infected": "Infected",
+		"content": "Content",
+		"modes": "Game modes",
+		"weapons": "Weapons",
+		"items": "Items"
 	},
 
 	"publish_exclamation": "Publish!",
@@ -232,29 +232,20 @@
 	"file_browser_select": "Drop a file here or click to browse",
 	"no_files_found": "No files found",
 	"upscale_addon_icon": "Scale to 512x512",
-	"changelog": "Changelog",
-	"update_warning": "You are pushing an UPDATE to {title} ({id})",
+	"changelog": "Change note...",
+	"update_warning": "You are pushing an UPDATE to {title} ({id})\nChanges: {fields}",
 
 	"PUBLISH_PACKING": "Packing {pct}% ({data} / {dataTotal})",
-	"PUBLISH_STARTING": "Starting Publish",
-	"PUBLISH_PREPARING_CONFIG": "Preparing Config",
-	"PUBLISH_PREPARING_CONTENT": "Preparing Content",
-	"PUBLISH_UPLOADING_CONTENT": "Uploading Content",
-	"PUBLISH_UPLOADING_PREVIEW_FILE": "Uploading Preview File",
-	"PUBLISH_COMMITTING_CHANGES": "Committing Changes",
+	"PUBLISH_STARTING": "Connecting to Steam",
+	"PUBLISH_UPLOADING_CONTENT": "Copying to Steam",
+	"PUBLISH_COMMITTING_CHANGES": "Uploading to Steam, large addons take a while",
+	"PUBLISH_FINISHING": "Finishing",
 	"PUBLISH_PROCESSING_ICON": "Processing Icon",
 
-	"subscriptions": "Subscriptions",
 	"unsubscribe": "Unsubscribe",
-	"unsubscribe_all": "Unsubscribe All",
-	"unsubscribe_all_warning": "WARNING: This will unsubscribe you from ALL Workshop addons you are subscribed to.",
-	"update_available": "New Update Available!\n{version}",
 	"workshop_page": "Workshop Page",
 	"steam_workshop": "Steam Workshop",
-	"open_count": "You've opened gmpublisher {count} times! Congratulations!",
-	"enjoying_gmpublisher": "Enjoying gmpublisher?",
-	"github_star_plz_i_need_a_job_maybe": "If you have a GitHub account, consider dropping a star on the %GitHub repository% if my work helped you :D",
-	"vscode_glua_enhanced": "If you're a developer, you may also be interested in my %VSCode GLua Enhanced% extension.",
+	"open_count": "You've opened L4D2 Publisher {count} times! Congratulations!",
 
 	"copy_link": "Copy Link",
 	"open_image": "Open Image",
@@ -263,7 +254,6 @@
 	"sent_to_downloader": "Sent to Downloader",
 
 	"locating": "Locating",
-	"decompressing": "Decompressing {progress}",
 	"reading_metadata": "Reading Metadata",
 
 	"publish_icon": "Publish New Icon (Will NOT update the addon)",

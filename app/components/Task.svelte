@@ -123,7 +123,7 @@
 			{/if}
 		</div>
 		{#if transaction && !finished && !cancelled && !expired}
-			<div id="cancel" use:tippyFollow={$_('cancel')} on:click={cancel}><Cross id="cancel" stroke-width="3"/></div>
+			<button type="button" class="cancel" aria-label={$_('cancel')} use:tippyFollow={$_('cancel')} on:click={cancel}><Cross stroke-width="3"/></button>
 		{/if}
 	</div>
 </div>
@@ -136,49 +136,46 @@
 		grid-row: 1;
 		grid-column: 1;
 
-		transition: transform .5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .5s;
+		transition: transform .2s ease-out, opacity .2s;
 		opacity: 1;
 	}
 	.task:not(.pending) {
 		z-index: -1;
 	}
 	.task > div {
-		border-radius: .4rem;
-		box-shadow: 0 0 6px 1px rgba(0, 0, 0, .35);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow);
 		overflow: hidden;
 		background-color: var(--neutral);
+		color: var(--neutral-foreground);
 
 		position: relative;
 		display: flex;
 		align-items: center;
 
-		transition: transform .5s, opacity .5s;
-		transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-
-		animation: init .5s cubic-bezier(0.16, 1, 0.3, 1);
-		transform: scale(0, 0);
-		opacity: 0;
+		transition: opacity .2s;
+		animation: init .2s;
+		opacity: 1;
 
 		z-index: 1;
 	}
-	.task:not(.expired) > div {
-		transform: scale(1, 1);
-		opacity: 1;
-	}
 	.task.expired > div {
-		transform: scale(0, 0);
 		opacity: 0;
+	}
+	.task:not(.pending):not(.error) > div {
+		color: var(--success-foreground);
 	}
 	.task.error #progress {
 		display: none;
 	}
 	.task.error > div {
 		background-color: var(--error);
+		color: var(--error-foreground);
 	}
 	.task #progress {
 		position: absolute;
 		height: 100%;
-		/*transition: width .25s cubic-bezier(0.16, 1, 0.3, 1);*/
 		background-color: var(--success);
 		z-index: -1;
 	}
@@ -191,64 +188,47 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		text-shadow: 0px 1px 0px rgba(0, 0, 0, 0.6);
+		font-weight: 600;
 	}
-	.task #cancel {
+	.task .cancel {
 		padding: 1rem;
-		cursor: pointer;
 		display: flex;
 		position: absolute;
-		right: 0;
+		inset-inline-end: 0;
 	}
-	.task.pending #cancel {
+	.task.pending .cancel {
 		pointer-events: all;
-		-webkit-pointer-events: all;
 	}
-	.task #cancel :global(.icon) {
-		width: 1rem;
+	.task .cancel:focus-visible {
+		outline-color: currentColor;
+		outline-offset: -4px;
 	}
 	.task #status {
 		display: grid;
 		grid-template-columns: 1fr;
 		grid-template-rows: 1fr;
-		margin-right: .5rem;
+		margin-inline-end: var(--space-2);
 	}
 
-	.task #status :global(.loading) {
+	.task #status :global(.loading), .task #status :global(#finished), .task #status :global(#error) {
 		grid-row: 1;
 		grid-column: 1;
-		transition: transform .5s, opacity .5s;
-		opacity: 1;
-		transform: scale(1, 1);
-	}
-	.task #status :global(#finished), .task #status :global(#error) {
-		grid-row: 1;
-		grid-column: 1;
-		transition: transform .5s, opacity .5s;
+		transition: opacity .2s;
 		opacity: 0;
-		transform: scale(0, 0) rotate(-90deg);
 	}
-	.task:not(.pending) #status :global(.loading) {
-		opacity: 0;
-		transform: scale(0, 0);
-	}
+	.task.pending #status :global(.loading),
 	.task:not(.pending):not(.error) #status :global(#finished) {
 		opacity: 1;
-		transform: scale(1, 1) rotate(0);
+	}
+	.task.error #status :global(.loading) {
+		opacity: 0;
 	}
 	.task.error #status :global(#error) {
 		opacity: 1;
-		transform: scale(1, 1) rotate(0);
 	}
 
 	@keyframes init {
-		from {
-			transform: scale(0, 0);
-			opacity: 0;
-		}
-		to {
-			transform: scale(1, 1);
-			opacity: 1;
-		}
+		from { opacity: 0 }
+		to { opacity: 1 }
 	}
 </style>

@@ -1,4 +1,4 @@
-pub const GMOD_APP_ID: steamworks::AppId = steamworks::AppId(4000);
+pub const L4D2_APP_ID: steamworks::AppId = steamworks::AppId(550);
 
 lazy_static! {
 	pub static ref STEAMWORKS: crate::steam::Steam = crate::steam::Steam::init();
@@ -74,9 +74,5 @@ pub(super) fn init_globals() {
 		println!("Initializing Game Addons...");
 		lazy_static::initialize(&GAME_ADDONS);
 		GAME_ADDONS.discover_addons();
-	});
-
-	rayon::spawn(|| {
-		&*crate::gma::whitelist::ADDON_WHITELIST;
 	});
 }

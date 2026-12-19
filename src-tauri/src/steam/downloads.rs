@@ -8,10 +8,10 @@ use std::{
 use steamworks::{ClientManager, ItemState, PublishedFileId, QueryResults, UGC};
 
 use crate::{
-	gma::{ExtractDestination, ExtractGMAMut},
+	vpk::ExtractDestination,
 	transaction,
 	transactions::Transaction,
-	webview_emit, GMAFile, GMOD_APP_ID,
+	webview_emit, VPKFile, L4D2_APP_ID,
 };
 
 lazy_static! {
@@ -85,59 +85,28 @@ impl Downloads {
 
 			webview_emit!("ExtractionStarted", (transaction.id, turbonone!(), turbonone!(), Some(item)));
 
-			let mut gma = if folder.is_dir() {
-				let mut gma_path = None;
-
-				if let Ok(read_dir) = folder.read_dir() {
-					for entry in read_dir.flatten() {
-						if !crate::path::has_extension(entry.path(), "gma") {
-							continue;
-						}
-						if gma_path.is_some() {
-							// TODO better handling here - just include the extra files in the addon
-							gma_path = None;
-							break;
-						} else {
-							gma_path = Some(entry.path());
-						}
-					}
-				}
-
-				if let Some(path) = gma_path {
-					match GMAFile::open(path) {
-						Ok(gma) => gma,
-						Err(err) => return transaction.error(err.to_string(), turbonone!()),
-					}
-				} else {
-					return transaction.error("ERR_DOWNLOAD_MISSING", turbonone!());
-				}
-			} else if folder.is_file() && crate::path::has_extension(&folder, "bin") {
-				match GMAFile::open(&folder) {
-					Ok(gma) => gma,
-					Err(_) => {
-						transaction.status("decompressing");
-						match GMAFile::decompress(folder, transaction.clone()) {
-							Ok(gma) => {
-								transaction.progress_reset();
-								gma
-							}
-							Err(err) => return transaction.error(err.to_string(), turbonone!()),
-						}
-					}
-				}
-			} else {
+			if !folder.is_file() {
 				return transaction.error("ERR_DOWNLOAD_MISSING", turbonone!());
+			}
+			let mut vpk = match VPKFile::open(folder) {
+				Ok(vpk) => vpk,
+				Err(err) => return transaction.error(err.to_string(), turbonone!()),
 			};
-
-			gma.id = Some(item);
+			vpk.set_ws_id(item);
 
 			transaction.status("reading_metadata");
-			transaction.data((Some(gma.metadata.as_ref().map(|metadata| metadata.title().to_owned())), gma.size));
+			let title = vpk.metadata().ok().map(|metadata| metadata.title.to_owned());
+			transaction.data((title, vpk.size));
 
-			if let Err(err) = gma.extract(extract_destination, &transaction, false, true) {
-				transaction.error(err.to_string(), turbonone!());
-			}
+			vpk.extract(extract_destination, &transaction, false).ok();
 		});
+	}
+
+	fn fail_download(item: PublishedFileId, error: &'static str) {
+		let transaction = transaction!();
+		webview_emit!("DownloadStarted", transaction.id);
+		transaction.data((0, item));
+		transaction.error(error, turbonone!());
 	}
 
 	fn push_download(
@@ -151,10 +120,7 @@ impl Downloads {
 			if let Some(info) = ugc.item_install_info(item) {
 				Downloads::extract(PathBuf::from(info.folder), item, (**extract_destination).clone());
 			} else {
-				let transaction = transaction!();
-				webview_emit!("DownloadStarted", transaction.id);
-				transaction.data((0, item));
-				transaction.error("ERR_DOWNLOAD_MISSING", turbonone!());
+				Downloads::fail_download(item, "ERR_DOWNLOAD_MISSING");
 			}
 		} else {
 			let download = Arc::new(DownloadInner {
@@ -256,15 +222,16 @@ impl Downloads {
 									Downloads::push_download(&ugc, &mut pending, &extract_destination, item.published_file_id);
 								}
 							} else {
-								let transaction = transaction!();
-								webview_emit!("DownloadStarted", transaction.id);
-								transaction.data((0, possible_collections_query[i]));
-								transaction.error("ERR_ITEM_NOT_FOUND", turbonone!());
+								Downloads::fail_download(possible_collections_query[i], "ERR_ITEM_NOT_FOUND");
 							}
 						}
 
 						if !not_collections.is_empty() {
 							steam!().fetch_workshop_items(not_collections);
+						}
+					} else {
+						for item in possible_collections_query {
+							Downloads::fail_download(item, "ERR_DOWNLOAD_FAILED");
 						}
 					}
 
@@ -276,12 +243,21 @@ impl Downloads {
 			}
 		}
 
-		let mut pending = self.pending.lock();
-		pending.reserve(ids.len());
+		for item in core::mem::take(&mut possible_collections.lock().queue) {
+			Downloads::fail_download(item, "ERR_DOWNLOAD_FAILED");
+		}
 
-		let ugc = steam!().client().ugc();
-		for item in ids {
-			Downloads::push_download(&ugc, &mut pending, &extract_destination, item);
+		let mut pending = self.pending.lock();
+		if steam!().connected() {
+			pending.reserve(ids.len());
+			let ugc = steam!().client().ugc();
+			for item in ids {
+				Downloads::push_download(&ugc, &mut pending, &extract_destination, item);
+			}
+		} else {
+			for item in ids {
+				Downloads::fail_download(item, "ERR_DOWNLOAD_FAILED");
+			}
 		}
 
 		if !pending.is_empty() {
@@ -301,7 +277,7 @@ impl Downloads {
 		let in_progress: Arc<Mutex<Vec<Arc<DownloadInner>>>> = Arc::new(Mutex::new(vec![]));
 		let in_progress_ref = in_progress.clone();
 		let _cb = steam!().register_callback(move |result: steamworks::DownloadItemResult| {
-			if result.app_id == GMOD_APP_ID {
+			if result.app_id == L4D2_APP_ID {
 				let mut in_progress = in_progress_ref.lock();
 				if let Ok(pos) = in_progress.binary_search_by_key(&result.published_file_id.0, |download| download.0) {
 					let download = in_progress.remove(pos);

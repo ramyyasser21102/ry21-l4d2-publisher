@@ -4,29 +4,29 @@ use std::{
 	collections::HashMap,
 	fs::{self, File, OpenOptions},
 	io::{Seek, SeekFrom},
-	path::PathBuf,
+	path::{Path, PathBuf},
 };
 
 use crate::{
-	gma::{ExtractDestination, ExtractionOverwriteMode},
+	vpk::{ExtractDestination, ExtractionOverwriteMode},
 	webview_emit, RwLockCow,
 };
 
-use crate::GMOD_APP_ID;
+use crate::L4D2_APP_ID;
 use lazy_static::lazy_static;
-use parking_lot::{RwLock, RwLockReadGuard};
+use parking_lot::{Mutex, RwLock, RwLockReadGuard};
 use serde::{Deserialize, Serialize};
 use steamworks::PublishedFileId;
 
 lazy_static! {
 	static ref USER_DATA_DIR: PathBuf = dirs_next::data_dir()
 		.unwrap_or_else(|| std::env::current_exe().unwrap_or_else(|_| std::env::temp_dir()))
-		.join("gmpublisher");
+		.join("l4d2publisher");
 	static ref APP_SETTINGS_PATH: PathBuf = dirs_next::config_dir()
 		.unwrap_or_else(|| dirs_next::data_dir().unwrap_or_else(|| std::env::current_exe().unwrap_or_else(|_| std::env::temp_dir())))
-		.join("gmpublisher/settings.json");
-	static ref TEMP_DIR: PathBuf = std::env::temp_dir().join("gmpublisher");
-	static ref DOWNLOADS_DIR: Option<PathBuf> = dirs::download_dir();
+		.join("l4d2publisher/settings.json");
+	static ref TEMP_DIR: PathBuf = std::env::temp_dir().join("l4d2publisher");
+	static ref DOWNLOADS_DIR: Option<PathBuf> = dirs_next::download_dir();
 }
 
 #[derive(Debug)]
@@ -72,7 +72,7 @@ impl serde::Serialize for OpenCount {
 #[serde(default)]
 pub struct Settings {
 	pub temp: Option<PathBuf>,
-	pub gmod: Option<PathBuf>,
+	pub game: Option<PathBuf>,
 	pub user_data: Option<PathBuf>,
 	pub downloads: Option<PathBuf>,
 
@@ -102,7 +102,7 @@ impl Default for Settings {
 	fn default() -> Self {
 		Self {
 			temp: None,
-			gmod: None,
+			game: None,
 			user_data: None,
 			downloads: None,
 
@@ -148,35 +148,38 @@ impl Settings {
 	}
 
 	pub fn save(&self) -> Result<(), anyhow::Error> {
-		if let Some(parent) = (&*APP_SETTINGS_PATH).parent() {
+		self.save_to(&APP_SETTINGS_PATH)
+	}
+
+	fn save_to(&self, path: &Path) -> Result<(), anyhow::Error> {
+		if let Some(parent) = path.parent() {
 			std::fs::create_dir_all(parent)?;
 		}
 
-		Ok(serde_json::ser::to_writer(File::create(&*APP_SETTINGS_PATH)?, self)?)
+		static SAVING: Mutex<()> = parking_lot::const_mutex(());
+		let _saving = SAVING.lock();
+		let temporary = path.with_extension("json.tmp");
+		fs::write(&temporary, serde_json::to_vec(self)?)?;
+		Ok(fs::rename(temporary, path)?)
+	}
+
+	fn keep_window(&mut self, current: &Settings) {
+		self.window_size = current.window_size;
+		self.window_maximized = current.window_maximized;
 	}
 
 	pub fn sanitize(&mut self) {
 		self.destinations.retain(|dir| dir.is_absolute() && dir.is_dir());
-		self.my_workshop_local_paths.retain(|_, dir| dir.is_absolute() && dir.is_dir());
+		self.my_workshop_local_paths.retain(|_, path| path.is_absolute() && path.exists());
 
 		match &self.extract_destination {
-			ExtractDestination::Directory(path) => {
-				if self.create_folder_on_extract || !path.is_dir() {
-					self.extract_destination = ExtractDestination::NamedDirectory(path.to_owned());
-				}
-			}
-			ExtractDestination::NamedDirectory(path) => {
-				if !self.create_folder_on_extract || !path.is_dir() {
-					self.extract_destination = ExtractDestination::Directory(path.to_owned());
-				}
-			}
 			ExtractDestination::Downloads => {
 				if app_data!().downloads_dir().is_none() {
 					self.extract_destination = ExtractDestination::default();
 				}
 			}
 			ExtractDestination::Addons => {
-				if app_data!().gmod_dir().is_none() {
+				if app_data!().game_dir().is_none() {
 					self.extract_destination = ExtractDestination::default();
 				}
 			}
@@ -195,8 +198,8 @@ pub struct AppData {
 
 	#[serde(serialize_with = "serde_temp_dir")]
 	temp_dir: PathBuf,
-	#[serde(serialize_with = "serde_gmod_dir")]
-	gmod_dir: Option<PathBuf>,
+	#[serde(serialize_with = "serde_game_dir")]
+	game_dir: Option<PathBuf>,
 	#[serde(serialize_with = "serde_user_data_dir")]
 	user_data_dir: PathBuf,
 	#[serde(serialize_with = "serde_downloads_dir")]
@@ -213,7 +216,7 @@ impl AppData {
 			// Placeholders
 			temp_dir: PathBuf::new(),
 			user_data_dir: PathBuf::new(),
-			gmod_dir: None,
+			game_dir: None,
 			downloads_dir: None,
 		}
 	}
@@ -222,19 +225,19 @@ impl AppData {
 		webview_emit!("UpdateAppData", self);
 	}
 
-	pub fn gmod_dir(&self) -> Option<PathBuf> {
-		println!("Locating Garry's Mod...");
+	pub fn game_dir(&self) -> Option<PathBuf> {
+		println!("Locating Left 4 Dead 2...");
 
-		if let Some(ref gmod) = self.settings.read().gmod {
-			if gmod.is_dir() {
+		if let Some(ref game) = self.settings.read().game {
+			if game.is_dir() {
 				println!("Using user-defined path");
-				return Some(gmod.to_owned());
+				return Some(game.to_owned());
 			}
 		}
 
 		if !steam!().connected() {
 			println!("Steam is not connected, parsing Steam library folders...");
-			match steamlocate::SteamDir::locate().and_then(|mut steam_dir| steam_dir.app(&GMOD_APP_ID.0).map(|steam_app| steam_app.path.to_owned())) {
+			match steamlocate::SteamDir::locate().and_then(|mut steam_dir| steam_dir.app(&L4D2_APP_ID.0).map(|steam_app| steam_app.path.to_owned())) {
 				Some(path) => {
 					println!("Located!");
 					return Some(path);
@@ -255,11 +258,11 @@ impl AppData {
 			}
 		}
 
-		println!("Getting Garry's Mod location from Steamworks...");
-		let gmod: PathBuf = steam!().client().apps().app_install_dir(GMOD_APP_ID).into();
-		if gmod.is_dir() {
+		println!("Getting Left 4 Dead 2 location from Steamworks...");
+		let game: PathBuf = steam!().client().apps().app_install_dir(L4D2_APP_ID).into();
+		if game.is_dir() {
 			println!("Located!");
-			Some(gmod)
+			Some(game)
 		} else {
 			println!("Failed.");
 			None
@@ -312,7 +315,7 @@ impl<R: tauri::Runtime> tauri::plugin::Plugin<R> for Plugin {
 		sanitized.sanitize();
 		*app_data!().settings.write() = sanitized;
 
-		let mut default_ignore: Vec<String> = crate::gma::DEFAULT_IGNORE.iter().map(|x| x.to_string()).collect();
+		let mut default_ignore: Vec<String> = crate::vpk::ignore::DEFAULT_IGNORE.iter().map(|x| x.to_string()).collect();
 		default_ignore.sort();
 
 		app_data!().open_count.increment();
@@ -349,11 +352,15 @@ impl<R: tauri::Runtime> tauri::plugin::Plugin<R> for Plugin {
 pub fn update_settings(mut settings: Settings) -> bool {
 	settings.sanitize();
 
-	ignore! { settings.save() };
+	let rediscover_addons = {
+		let mut current = app_data!().settings.write();
+		settings.keep_window(&current);
+		let game_changed = current.game != settings.game;
+		*current = settings;
+		game_changed
+	};
 
-	let rediscover_addons = app_data!().settings.read().gmod != settings.gmod;
-
-	*app_data!().settings.write() = settings;
+	ignore! { app_data!().settings.read().save() };
 
 	if rediscover_addons {
 		game_addons!().refresh();
@@ -366,8 +373,8 @@ pub fn update_settings(mut settings: Settings) -> bool {
 }
 
 #[tauri::command]
-pub fn validate_gmod(mut path: PathBuf) -> bool {
-	path.push("GarrysMod");
+pub fn validate_game_dir(mut path: PathBuf) -> bool {
+	path.push("left4dead2");
 	path.push("addons");
 	path.is_absolute() && path.is_dir()
 }
@@ -388,11 +395,11 @@ pub fn window_resized(window: tauri::WebviewWindow, width: f64, height: f64) {
 	ignore! { app_data!().settings.read().save() };
 }
 
-fn serde_gmod_dir<S>(_: &Option<PathBuf>, serializer: S) -> Result<S::Ok, S::Error>
+fn serde_game_dir<S>(_: &Option<PathBuf>, serializer: S) -> Result<S::Ok, S::Error>
 where
 	S: serde::Serializer,
 {
-	app_data!().gmod_dir().serialize(serializer)
+	app_data!().game_dir().serialize(serializer)
 }
 
 fn serde_temp_dir<S>(_: &PathBuf, serializer: S) -> Result<S::Ok, S::Error>
@@ -416,27 +423,49 @@ where
 	app_data!().downloads_dir().serialize(serializer)
 }
 
-pub fn write_tauri_settings() -> Option<()> {
-	use serde_json::Value as JsonValue;
-	use std::io::{BufReader, BufWriter};
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use std::io::Read;
 
-	let mut settings_path = dirs_next::config_dir()?;
-	settings_path.push("gmpublisher");
+	#[test]
+	fn saving_never_leaves_a_half_written_file() {
+		let folder = std::env::temp_dir().join(format!("l4d2publisher_settings_{}", std::process::id()));
+		let path = folder.join("settings.json");
+		let mut settings = Settings { language: Some("en".into()), ..Default::default() };
+		settings.save_to(&path).unwrap();
 
-	fs::create_dir_all(&settings_path).ok()?;
+		let mut reader = File::open(&path).unwrap();
+		settings.language = Some("ar".into());
+		settings.save_to(&path).unwrap();
 
-	settings_path.push(".tauri-settings.json");
+		let mut seen_by_reader = String::new();
+		reader.read_to_string(&mut seen_by_reader).unwrap();
+		drop(reader);
+		let saved: Settings = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+		let files = folder.read_dir().unwrap().count();
+		fs::remove_dir_all(&folder).unwrap();
 
-	if settings_path.exists() {
-		let stored = {
-			let mut stored: HashMap<String, JsonValue> = serde_json::from_reader(BufReader::new(File::open(&settings_path).ok()?)).ok()?;
-			stored.insert("allow_notification".to_string(), JsonValue::Bool(true));
-			stored
-		};
-		serde_json::to_writer(BufWriter::new(File::create(settings_path).ok()?), &stored).ok()?;
-	} else {
-		fs::write(settings_path, r#"{"allow_notification":true}"#).ok()?;
+		assert!(seen_by_reader.contains(r#""language":"en""#));
+		assert_eq!(saved.language.as_deref(), Some("ar"));
+		assert_eq!(files, 1);
 	}
 
-	Some(())
+	#[test]
+	fn settings_from_the_window_do_not_undo_a_resize() {
+		let current = Settings { window_size: (1200., 900.), window_maximized: true, ..Default::default() };
+		let mut settings = Settings { sounds: false, ..Default::default() };
+		settings.keep_window(&current);
+		assert_eq!(settings.window_size, (1200., 900.));
+		assert!(settings.window_maximized);
+		assert!(!settings.sounds);
+	}
+
+	#[test]
+	fn a_missing_drive_does_not_change_the_extract_destination() {
+		let missing = std::env::temp_dir().join("l4d2publisher_missing_folder");
+		let mut settings = Settings { extract_destination: ExtractDestination::NamedDirectory(missing.clone()), ..Default::default() };
+		settings.sanitize();
+		assert!(matches!(settings.extract_destination, ExtractDestination::NamedDirectory(path) if path == missing));
+	}
 }

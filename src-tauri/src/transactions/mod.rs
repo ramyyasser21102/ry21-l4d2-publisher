@@ -133,14 +133,6 @@ impl TransactionInner {
 		}
 	}
 
-	pub fn progress_incr(&self, progress: f64) {
-		if self.aborted() {
-			dprintln!("Tried to progress an aborted transaction!");
-		} else {
-			self.emit(TransactionMessage::IncrProgress(self.id, progress_as_int(progress)));
-		}
-	}
-
 	pub fn progress_reset(&self) {
 		if self.aborted() {
 			dprintln!("Tried to reset the progress of an aborted transaction!");
@@ -193,20 +185,15 @@ pub fn init() {
 }
 
 pub fn new() -> Transaction {
+	let mut transactions = TRANSACTIONS.write();
 	let transaction = Arc::new(TransactionInner {
 		id: TRANSACTIONS.id.fetch_add(1, Ordering::SeqCst),
 		aborted: AtomicBool::new(false),
 	});
-
-	{
-		let mut transactions = TRANSACTIONS.write();
-		transactions.push(TransactionRef {
-			id: transaction.id,
-			ptr: Arc::downgrade(&transaction),
-		});
-		transactions.reserve(1);
-	}
-
+	transactions.push(TransactionRef {
+		id: transaction.id,
+		ptr: Arc::downgrade(&transaction),
+	});
 	transaction
 }
 

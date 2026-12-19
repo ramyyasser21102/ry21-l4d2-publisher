@@ -19,18 +19,6 @@
 			name: 'size_analyzer',
 			component: AddonSizeAnalyzer,
 		},
-		/*
-		{
-			name: 'subscriptions',
-			component: Subscriptions,
-		},
-		*/
-		/*
-		{
-			name: 'content_generator',
-			component: ContentGenerator,
-		},
-		*/
 	];
 
 	export const pages = writable(pagesManifest);
@@ -48,9 +36,7 @@
 	import Downloader, { downloaderJobs } from '../pages/Downloader.svelte';
 	import InstalledAddons from '../pages/InstalledAddons.svelte';
 	import MyWorkshop from '../pages/MyWorkshop.svelte';
-	//import ContentGenerator from '../pages/ContentGenerator.svelte';
 	import SidebarItem from './SidebarItem.svelte';
-	import Subscriptions from '../pages/Subscriptions.svelte';
 	import Logo from './Logo.svelte';
 
 	function selectPage(page) {
@@ -64,9 +50,9 @@
 	{/each}
 
 	<div id="credits" slot="footer">
-		<!--<img src="/img/logo.svg" alt="Logo" id="logo"/>--><Logo/><br>
-		gmpublisher v{AppData.version} by Billy<br>
-		<a tabindex="-1" href="https://github.com/WilliamVenner/gmpublisher/" target="_blank">{$_('github_star')}</a>&nbsp;🤩
+		<Logo/><br>
+		L4D2 Publisher v{AppData.version}<br>
+		<a tabindex="-1" href="https://github.com/WilliamVenner/gmpublisher/" target="_blank">{$_('based_on')}</a>
 	</div>
 </Sidebar>
 
@@ -74,31 +60,33 @@
 	:global(#nav-sidebar) {
 		position: fixed;
 		width: 26.04%;
-		padding-right: 0;
 		height: calc(100% - 70px);
 		max-width: 250px;
 		top: 70px;
-		left: 0;
+		inset-inline-start: 0;
+		background-color: var(--bg-sidebar);
+		border-inline-end: 1px solid var(--border);
 	}
 
 	#credits {
 		text-align: center;
 		font-size: .8rem;
-		padding-top: 1rem;
-		padding-bottom: 1rem;
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--border);
 		line-height: 1.8em;
+		color: var(--text-secondary);
 	}
 	#credits a {
-		color: #636363;
-		transition: color .25s;
+		color: var(--text-muted);
+		transition: color .1s;
 	}
 	#credits a:hover {
-		color: #fff;
+		color: var(--text);
 	}
 
 	:global(#nav-sidebar #logo) {
-		margin-bottom: .5rem;
-		width: min(calc(100% - 1rem), 50px);
+		margin-bottom: var(--space-2);
+		width: min(calc(100% - 1rem), 64px);
 		height: auto;
 	}
 </style>
