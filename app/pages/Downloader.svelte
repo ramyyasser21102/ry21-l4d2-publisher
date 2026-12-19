@@ -237,6 +237,7 @@
 	}
 
 	function addChosenVPKs(paths) {
+		for (const path of paths) delete Steam.Addons[path];
 		const additions = paths.map(srcPath => ({ type: JOB_TYPE_EXTRACT, srcPath, fileName: srcPath.split(/[\\/]/).pop() }));
 		extractingJobs = addWaiting(extractingJobs, additions, 'srcPath');
 

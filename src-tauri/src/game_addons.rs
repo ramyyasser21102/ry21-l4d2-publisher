@@ -48,7 +48,6 @@ pub struct GameAddons {
 	discovered: AtomicU8,
 	paths: RwLock<HashMap<PathBuf, Arc<Addon>>>,
 	pages: RwLock<Vec<Arc<Addon>>>,
-	external: RwLock<HashMap<PathBuf, Option<Arc<Addon>>>>,
 }
 
 impl GameAddons {
@@ -57,7 +56,6 @@ impl GameAddons {
 			discovered: AtomicU8::new(Discovered::No.into()),
 			paths: RwLock::new(HashMap::new()),
 			pages: RwLock::new(Vec::new()),
-			external: RwLock::new(HashMap::new()),
 		}
 	}
 
@@ -221,30 +219,14 @@ pub fn browse_installed_addons(page: u32) -> InstalledAddonsPage {
 }
 
 #[tauri::command]
-pub fn get_installed_addon(path: PathBuf) -> Option<Arc<Addon>> {
-	game_addons!().discover_addons();
-
-	if let Some(cached) = game_addons!().external.read().get(&path) {
-		return cached.clone();
+pub fn get_installed_addon(path: PathBuf) -> Option<Addon> {
+	if !path.is_absolute() || !path.is_file() || !crate::path::has_extension(&path, "vpk") {
+		return None;
 	}
 
-	if path.is_absolute() && path.is_file() && crate::path::has_extension(&path, "vpk") {
-		match VPKFile::open(&path) {
-			Ok(mut vpk) => {
-				ignore! { vpk.metadata() };
-
-				let vpk = Arc::new(Addon::Installed(vpk));
-				game_addons!().external.write().insert(path, Some(vpk.clone()));
-				Some(vpk)
-			}
-			Err(_) => {
-				game_addons!().external.write().insert(path, None);
-				None
-			}
-		}
-	} else {
-		None
-	}
+	let mut vpk = VPKFile::open(&path).ok()?;
+	ignore! { vpk.metadata() };
+	Some(Addon::Installed(vpk))
 }
 
 fn unused_name(used: &mut HashSet<String>, name: &str) -> String {
