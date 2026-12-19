@@ -248,6 +248,13 @@
 		"discard_title": "변경 사항을 버릴까요?",
 		"discard_text": "아직 창작마당에 올리지 않은 변경 사항이 있습니다. 이 내용은 사라집니다.",
 		"discard": "변경 사항 버리기",
-		"keep_editing": "계속 편집"
+		"keep_editing": "계속 편집",
+		"copy": "복사",
+		"copied": "복사됨",
+		"use": "사용",
+		"use_description": "다른 애드온에서 가져오기",
+		"pick_addon": "애드온 선택",
+		"earlier_notes": "이전 변경 사항",
+		"no_notes": "이 앱으로 게시한 변경 사항이 여기에 표시됩니다."
 	}
 }

@@ -244,6 +244,13 @@
 		"discard_title": "Odrzucić zmiany?",
 		"discard_text": "Masz zmiany, których nie ma jeszcze w Warsztacie. Zostaną utracone.",
 		"discard": "Odrzuć zmiany",
-		"keep_editing": "Edytuj dalej"
+		"keep_editing": "Edytuj dalej",
+		"copy": "Kopiuj",
+		"copied": "Skopiowano",
+		"use": "Użyj",
+		"use_description": "Użyj z innego dodatku",
+		"pick_addon": "Wybierz dodatek",
+		"earlier_notes": "Wcześniejsze listy zmian",
+		"no_notes": "Tutaj pojawią się listy zmian opublikowane w tej aplikacji."
 	}
 }

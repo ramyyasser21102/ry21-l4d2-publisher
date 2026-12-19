@@ -249,6 +249,13 @@
 		"discard_title": "Değişiklikler silinsin mi?",
 		"discard_text": "Henüz Atölyede olmayan değişiklikleriniz var. Bunlar kaybolacak.",
 		"discard": "Değişiklikleri sil",
-		"keep_editing": "Düzenlemeye devam et"
+		"keep_editing": "Düzenlemeye devam et",
+		"copy": "Kopyala",
+		"copied": "Kopyalandı",
+		"use": "Kullan",
+		"use_description": "Başka eklentiden al",
+		"pick_addon": "Bir eklenti seç",
+		"earlier_notes": "Önceki notlar",
+		"no_notes": "Bu uygulamayla yayınladığınız notlar burada görünür."
 	}
 }

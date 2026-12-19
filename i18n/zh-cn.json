@@ -248,6 +248,13 @@
 		"discard_title": "放弃更改？",
 		"discard_text": "有些更改尚未发布到创意工坊，它们将会丢失。",
 		"discard": "放弃更改",
-		"keep_editing": "继续编辑"
+		"keep_editing": "继续编辑",
+		"copy": "复制",
+		"copied": "已复制",
+		"use": "使用",
+		"use_description": "使用其他模组的描述",
+		"pick_addon": "选择模组",
+		"earlier_notes": "以前的说明",
+		"no_notes": "通过本应用发布的说明将显示在这里。"
 	}
 }

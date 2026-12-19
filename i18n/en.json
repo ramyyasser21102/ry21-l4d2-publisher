@@ -272,6 +272,13 @@
 		"discard_title": "Discard your changes?",
 		"discard_text": "You have changes that are not on the Workshop yet. They will be lost.",
 		"discard": "Discard changes",
-		"keep_editing": "Keep editing"
+		"keep_editing": "Keep editing",
+		"copy": "Copy",
+		"copied": "Copied",
+		"use": "Use",
+		"use_description": "Use from another addon",
+		"pick_addon": "Choose an addon",
+		"earlier_notes": "Earlier notes",
+		"no_notes": "Notes you publish with this app will appear here."
 	}
 }

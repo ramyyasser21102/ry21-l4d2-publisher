@@ -11,11 +11,15 @@
 	import { Transaction } from '../transactions';
 	import filesize from 'filesize';
 	import Loading from './Loading.svelte';
+	import AddonPicker from './AddonPicker.svelte';
+	import CopyButton from './CopyButton.svelte';
+	import Timestamp from './Timestamp.svelte';
 	import AddonThumbnail from './AddonThumbnail.svelte';
 	import { translateError } from '../i18n';
 	import { Steam } from '../steam';
 	import { onDestroy, onMount } from 'svelte';
 	import WORKSHOP_TAGS from '../workshop-tags.json';
+	import { addText } from '../addon-text';
 	import { closeEditor, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
 	import { changedFields, editedFields, isComplete, missingFields, publishedAfter, uploadRequest } from '../upload-request';
 
@@ -82,6 +86,22 @@
 		vpkIconBase64 = null;
 		canUpscale = false;
 	}
+
+	let pickingAddon = false;
+	function useDescriptionOf(otherAddon) {
+		description = addText(description, otherAddon.description);
+		pickingAddon = false;
+	}
+
+	let earlierNotes = [];
+	let earlierNotesError = null;
+	function loadEarlierNotes() {
+		invoke('change_notes', { id: published.id }).then(notes => {
+			earlierNotes = notes;
+			earlierNotesError = null;
+		}, error => earlierNotesError = translateError(error));
+	}
+	if (published) loadEarlierNotes();
 
 	let latestPathCheck = 0;
 	function checkPath(path, successSound) {
@@ -190,7 +210,10 @@
 			vpkIconPath = null;
 			canUpscale = false;
 		}
-		if (request.changes) changes = '';
+		if (request.changes) {
+			changes = '';
+			loadEarlierNotes();
+		}
 	}
 
 	function upload(request) {
@@ -320,7 +343,11 @@
 					{/each}
 				</select>
 
-				<label class="label" for="addon-description">{$_('fields.description')}</label>
+				<div id="description-header">
+					<label for="addon-description">{$_('fields.description')}</label>
+					<CopyButton text={description}/>
+					<button type="button" class="btn" on:click={() => pickingAddon = true}>{$_('editor.use_description')}</button>
+				</div>
 				<textarea id="addon-description" dir="auto" maxlength="7999" bind:value={description}></textarea>
 			</div>
 
@@ -392,6 +419,29 @@
 					<div>{$_('editor.nothing_changed')}</div>
 				{/each}
 			</dl>
+			{#if published}
+				<div id="earlier-notes">
+					<div class="label">{$_('editor.earlier_notes')}</div>
+					<div class="panel">
+						{#if earlierNotesError}
+							<div class="note alert"><CircleAlert size="1rem"/> {earlierNotesError}</div>
+						{:else}
+							{#each earlierNotes as note}
+								<div class="note">
+									<div class="note-header">
+										<span><Timestamp unix={note.date}/></span>
+										<CopyButton text={note.text}/>
+										<button type="button" class="btn" on:click={() => changes = addText(changes, note.text)}>{$_('editor.use')}</button>
+									</div>
+									<div class="note-text select" dir="auto">{note.text}</div>
+								</div>
+							{:else}
+								<div class="note empty">{$_('editor.no_notes')}</div>
+							{/each}
+						{/if}
+					</div>
+				</div>
+			{/if}
 		</div>
 	</div>
 
@@ -419,6 +469,8 @@
 		</button>
 	</footer>
 </div>
+
+<AddonPicker active={pickingAddon} pick={useDescriptionOf} cancel={() => pickingAddon = false}/>
 
 <style>
 	#addon-editor {
@@ -619,6 +671,18 @@
 		resize: none;
 		line-height: 1.5;
 	}
+	#description-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--space-2);
+		margin-bottom: var(--space-2);
+	}
+	#description-header > label {
+		flex: 1;
+		font-weight: 600;
+	}
 	#addon-description {
 		flex: 1;
 		min-height: 12rem;
@@ -764,6 +828,35 @@
 		text-decoration: line-through;
 	}
 
+	#earlier-notes {
+		margin-top: var(--space-5);
+	}
+	.note {
+		padding: var(--space-3);
+	}
+	.note:not(:last-child) {
+		border-bottom: 1px solid var(--border);
+	}
+	.note.empty {
+		color: var(--text-secondary);
+	}
+	.note-header {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	.note-header > span {
+		flex: 1;
+		color: var(--text-secondary);
+	}
+	.note-text {
+		max-height: 10rem;
+		margin-top: var(--space-2);
+		overflow: auto;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
 	footer {
 		display: flex;
 		align-items: center;
@@ -788,6 +881,15 @@
 	@media (max-width: 1000px) {
 		#section > #details:not([hidden]) {
 			flex-wrap: wrap;
+		}
+		#description-header {
+			justify-content: flex-start;
+		}
+		#description-header > label {
+			flex-basis: 100%;
+		}
+		#description-header > :global(.btn) {
+			padding-inline: var(--space-3);
 		}
 		#tags {
 			width: 100%;

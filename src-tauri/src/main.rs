@@ -29,6 +29,8 @@ pub use base64_image::Base64Image;
 pub mod appdata;
 pub use appdata::AppData;
 
+pub mod change_notes;
+
 pub mod game_addons;
 pub use game_addons::GameAddons;
 

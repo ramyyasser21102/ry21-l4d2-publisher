@@ -189,6 +189,13 @@
 		"discard_title": "Änderungen verwerfen?",
 		"discard_text": "Einige Änderungen sind noch nicht im Workshop. Sie gehen verloren.",
 		"discard": "Änderungen verwerfen",
-		"keep_editing": "Weiter bearbeiten"
+		"keep_editing": "Weiter bearbeiten",
+		"copy": "Kopieren",
+		"copied": "Kopiert",
+		"use": "Verwenden",
+		"use_description": "Aus anderem Addon",
+		"pick_addon": "Addon auswählen",
+		"earlier_notes": "Frühere Hinweise",
+		"no_notes": "Hier erscheinen Hinweise, die du mit dieser App veröffentlichst."
 	}
 }
