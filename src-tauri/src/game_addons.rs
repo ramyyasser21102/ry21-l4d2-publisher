@@ -18,7 +18,7 @@ use rayon::{
 use serde::{ser::SerializeTuple, Deserialize};
 use steamworks::PublishedFileId;
 
-use crate::{game, webview::Addon, VPKFile};
+use crate::{game, webview::Addon, AddonFile};
 
 lazy_static! {
 	static ref DISCOVERY_POOL: ThreadPool = thread_pool!(4);
@@ -92,7 +92,7 @@ impl GameAddons {
 		let (tx, rx) = mpsc::channel();
 		DISCOVERY_POOL.spawn(move || {
 			vpk_paths.into_par_iter().for_each_with(tx, |tx, path| {
-				if let Ok(mut vpk) = VPKFile::open(&path) {
+				if let Ok(mut vpk) = AddonFile::open(&path) {
 					match vpk.metadata() {
 						Ok(_) => tx.send(vpk).unwrap(),
 						Err(error) => {
@@ -224,7 +224,7 @@ pub fn get_installed_addon(path: PathBuf) -> Option<Addon> {
 		return None;
 	}
 
-	let mut vpk = VPKFile::open(&path).ok()?;
+	let mut vpk = AddonFile::open(&path).ok()?;
 	ignore! { vpk.metadata() };
 	Some(Addon::Installed(vpk))
 }
@@ -265,7 +265,7 @@ pub fn downloader_extract_vpks(vpks: Vec<VPKToExtract>) {
 		if transaction.aborted() {
 			continue;
 		}
-		match VPKFile::open(&path) {
+		match AddonFile::open(&path) {
 			Ok(mut vpk) => {
 				let title = workshop_id.and_then(|id| {
 					transaction.status("reading_metadata");

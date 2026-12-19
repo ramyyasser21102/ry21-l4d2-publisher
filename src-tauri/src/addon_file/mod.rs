@@ -2,6 +2,7 @@ use std::{
 	collections::HashMap,
 	fmt::Display,
 	fs::File,
+	io::{BufReader, Read, Seek, SeekFrom, Write},
 	path::{Path, PathBuf},
 	time::{SystemTime, UNIX_EPOCH},
 };
@@ -12,50 +13,23 @@ use thiserror::Error;
 
 use crate::game_addons::GameAddons;
 
-mod addon_info;
-
-pub mod ignore;
+mod entry_path;
 
 pub mod extract;
 pub use extract::*;
 
-pub mod read;
+mod files;
+pub use files::files_to_pack;
 
-pub mod write;
-pub use write::{files_to_pack, pack};
-
+pub mod ignore;
 pub mod preview;
+pub mod vpk;
 
 #[cfg(test)]
 mod tests;
 
-const VPK_SIGNATURE: u32 = 0x55AA1234;
-const STORED_IN_SAME_FILE: u16 = 0x7FFF;
-const ENTRY_END: u16 = 0xFFFF;
-const EMPTY_TEXT: &str = " ";
-
-pub const ADDON_INFO: &str = "addoninfo.txt";
-
-const CONTENT_TYPES: &[&str] = &[
-	"Campaign",
-	"Map",
-	"Survivor",
-	"BossInfected",
-	"CommonInfected",
-	"WeaponModel",
-	"Weapon",
-	"Skin",
-	"Prop",
-	"Prefab",
-	"Sound",
-	"Music",
-	"Spray",
-	"BackgroundMovie",
-	"Script",
-];
-
 #[derive(Debug, Clone, Serialize, Error)]
-pub enum VPKError {
+pub enum AddonError {
 	IOError,
 	FormatError,
 	InvalidHeader,
@@ -66,9 +40,9 @@ pub enum VPKError {
 	TooLarge,
 	Cancelled,
 }
-impl Display for VPKError {
+impl Display for AddonError {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-		use VPKError::*;
+		use AddonError::*;
 		match self {
 			IOError => write!(f, "ERR_IO_ERROR"),
 			FormatError => write!(f, "ERR_VPK_FORMAT_ERROR"),
@@ -82,38 +56,20 @@ impl Display for VPKError {
 		}
 	}
 }
-impl From<std::io::Error> for VPKError {
+impl From<std::io::Error> for AddonError {
 	fn from(_: std::io::Error) -> Self {
 		Self::IOError
 	}
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct VPKMetadata {
+pub struct AddonMetadata {
 	pub title: String,
 	#[serde(rename = "type")]
 	pub addon_type: Option<String>,
 }
-impl VPKMetadata {
-	fn from_addon_info(text: &str, fallback_title: String) -> Self {
-		let mut info = addon_info::parse(text);
-		let addon_type = CONTENT_TYPES
-			.iter()
-			.find(|name| {
-				info.get(&format!("addoncontent_{}", name.to_lowercase()))
-					.is_some_and(|value| !value.is_empty() && value != "0")
-			})
-			.map(|name| name.to_string());
-
-		Self {
-			title: info.remove("addontitle").filter(|title| !title.trim().is_empty()).unwrap_or(fallback_title),
-			addon_type,
-		}
-	}
-}
-
 #[derive(Debug, Clone, Serialize)]
-pub struct VPKEntry {
+pub struct AddonEntry {
 	pub path: String,
 	pub size: u64,
 	pub crc: u32,
@@ -126,7 +82,7 @@ pub struct VPKEntry {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct VPKFile {
+pub struct AddonFile {
 	#[serde(serialize_with = "serde_canonicalize")]
 	pub path: PathBuf,
 	pub size: u64,
@@ -134,9 +90,9 @@ pub struct VPKFile {
 	pub id: Option<PublishedFileId>,
 
 	#[serde(flatten)]
-	pub metadata: Option<VPKMetadata>,
+	pub metadata: Option<AddonMetadata>,
 
-	pub entries: Option<HashMap<String, VPKEntry>>,
+	pub entries: Option<HashMap<String, AddonEntry>>,
 
 	pub extracted_name: String,
 
@@ -144,15 +100,15 @@ pub struct VPKFile {
 	pub modified: Option<u64>,
 }
 
-impl VPKFile {
-	pub fn open<P: AsRef<Path>>(path: P) -> Result<VPKFile, VPKError> {
+impl AddonFile {
+	pub fn open<P: AsRef<Path>>(path: P) -> Result<AddonFile, AddonError> {
 		main_thread_forbidden!();
 
 		let path = path.as_ref();
 		let mut file = File::open(path)?;
-		read::read_header(&mut file)?;
+		vpk::read_header(&mut file)?;
 
-		let mut vpk = VPKFile {
+		let mut vpk = AddonFile {
 			path: path.to_owned(),
 			size: file.metadata()?.len(),
 			id: GameAddons::get_ws_id(file_stem(path)),
@@ -168,6 +124,42 @@ impl VPKFile {
 	pub fn set_ws_id(&mut self, id: PublishedFileId) {
 		self.id = Some(id);
 		self.compute_extracted_name();
+	}
+
+	fn copy_entry(&self, entry: &AddonEntry, output: &mut impl Write) -> Result<(), AddonError> {
+		output.write_all(&entry.preload)?;
+
+		let length = entry.size - entry.preload.len() as u64;
+		let mut file = BufReader::new(File::open(&self.path)?);
+		file.seek(SeekFrom::Start(entry.offset))?;
+		if std::io::copy(&mut file.take(length), output)? != length {
+			return Err(AddonError::FormatError);
+		}
+		Ok(())
+	}
+
+	pub fn metadata(&mut self) -> Result<&AddonMetadata, AddonError> {
+		main_thread_forbidden!();
+
+		if self.metadata.is_none() {
+			let mut metadata = self.read_addon_info()?;
+			if metadata.title.trim().is_empty() {
+				metadata.title = self.id.map_or_else(|| file_stem(&self.path), |id| id.0.to_string());
+			}
+			self.metadata = Some(metadata);
+			self.compute_extracted_name();
+		}
+		Ok(self.metadata.as_ref().unwrap())
+	}
+
+	pub fn entries(&mut self) -> Result<&HashMap<String, AddonEntry>, AddonError> {
+		main_thread_forbidden!();
+
+		if self.entries.is_none() {
+			self.entries = Some(self.read_tree()?);
+			self.metadata()?;
+		}
+		Ok(self.entries.as_ref().unwrap())
 	}
 
 	fn compute_extracted_name(&mut self) {

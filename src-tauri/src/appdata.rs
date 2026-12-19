@@ -9,7 +9,7 @@ use std::{
 use crate::{
 	game,
 	game::Game,
-	vpk::{ExtractDestination, ExtractionOverwriteMode},
+	addon_file::{ExtractDestination, ExtractionOverwriteMode},
 	RwLockCow,
 };
 
@@ -278,7 +278,7 @@ impl<R: tauri::Runtime> tauri::plugin::Plugin<R> for Plugin {
 		sanitized.sanitize();
 		*app_data!().settings.write() = sanitized;
 
-		let mut default_ignore: Vec<String> = crate::vpk::ignore::DEFAULT_IGNORE.iter().map(|x| x.to_string()).collect();
+		let mut default_ignore: Vec<String> = crate::addon_file::ignore::DEFAULT_IGNORE.iter().map(|x| x.to_string()).collect();
 		default_ignore.sort();
 
 		Some(

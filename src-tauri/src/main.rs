@@ -40,8 +40,8 @@ pub use game_addons::GameAddons;
 pub mod addon_size_analyzer;
 pub use addon_size_analyzer::AddonSizeAnalyzer;
 
-pub mod vpk;
-pub use vpk::{VPKError, VPKFile, VPKMetadata};
+pub mod addon_file;
+pub use addon_file::{AddonError, AddonFile, AddonMetadata};
 
 pub mod steam;
 pub use steam::workshop::WorkshopItem;

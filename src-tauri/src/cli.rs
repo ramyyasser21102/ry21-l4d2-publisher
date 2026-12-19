@@ -8,8 +8,8 @@ use crate::{
 		publishing::{upload, PublishError, UploadEvent},
 		upload_request::UploadRequest,
 	},
-	vpk::ExtractDestination,
-	VPKFile,
+	addon_file::ExtractDestination,
+	AddonFile,
 };
 
 lazy_static! {
@@ -123,7 +123,7 @@ fn run_upload(arguments: &ArgMatches) -> Result<(), String> {
 
 fn run_extract(path: &PathBuf, out: Option<&PathBuf>) -> Result<(), String> {
 	let destination = out.cloned().map_or(ExtractDestination::Temp, ExtractDestination::Directory);
-	let extracted = VPKFile::open(path)
+	let extracted = AddonFile::open(path)
 		.and_then(|mut vpk| vpk.extract(destination, &transaction!(), out.is_none()))
 		.map_err(|error| error.to_string())?;
 	std::println!("{}", extracted.display());
