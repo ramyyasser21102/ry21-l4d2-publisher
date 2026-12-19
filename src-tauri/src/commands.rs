@@ -3,6 +3,7 @@ use std::path::PathBuf;
 pub fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
 	let handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
 		check_dir,
+		path_exists,
 		open,
 		open_file_location,
 		crate::webview::reloaded,
@@ -81,6 +82,11 @@ pub fn free_caches() {
 #[tauri::command]
 pub fn check_dir(path: PathBuf) -> bool {
 	path.is_absolute() && path.is_dir()
+}
+
+#[tauri::command]
+pub fn path_exists(path: PathBuf) -> bool {
+	path.exists()
 }
 
 #[tauri::command]

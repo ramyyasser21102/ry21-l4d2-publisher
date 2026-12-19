@@ -220,7 +220,10 @@
 	function saved(request, { id, images_error }) {
 		refreshWorkshopList();
 		Steam.MyWorkshop = [];
-		if (request.id) delete Steam.Workshop[request.id];
+		if (request.id) {
+			const previewUrl = request.preview ? vpkIconBase64 : published.previewUrl;
+			Steam.replaceWorkshopItem(publishedAfter({ ...published, previewUrl }, request));
+		}
 		if (!isOpen) return;
 
 		const error = images_error && translateError(images_error);
@@ -290,9 +293,14 @@
 	}
 
 	let page;
-	onMount(() => {
+	onMount(async () => {
 		page.focus();
-		if (pathValue) checkPath(pathValue);
+		if (!pathValue) return;
+		if (await invoke('path_exists', { path: pathValue })) {
+			checkPath(pathValue);
+		} else {
+			start.path = pathValue = '';
+		}
 	});
 
 	const closeGuard = getCurrentWindow().onCloseRequested(event => {

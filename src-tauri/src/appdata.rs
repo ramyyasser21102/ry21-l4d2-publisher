@@ -130,7 +130,7 @@ impl Settings {
 
 	pub fn sanitize(&mut self) {
 		self.destinations.retain(|dir| dir.is_absolute() && dir.is_dir());
-		self.my_workshop_local_paths.retain(|_, path| path.is_absolute() && path.exists());
+		self.my_workshop_local_paths.retain(|_, path| path.is_absolute());
 
 		match &self.extract_destination {
 			ExtractDestination::Downloads => {
@@ -433,5 +433,15 @@ mod tests {
 		let mut settings = Settings { extract_destination: ExtractDestination::NamedDirectory(missing.clone()), ..Default::default() };
 		settings.sanitize();
 		assert!(matches!(settings.extract_destination, ExtractDestination::NamedDirectory(path) if path == missing));
+	}
+
+	#[test]
+	fn a_missing_drive_does_not_forget_the_addon_folders() {
+		let missing = std::env::temp_dir().join("l4d2publisher_missing_folder");
+		let mut settings = Settings::default();
+		settings.my_workshop_local_paths.insert(PublishedFileId(1), missing.clone());
+		settings.my_workshop_local_paths.insert(PublishedFileId(2), "not/absolute".into());
+		settings.sanitize();
+		assert_eq!(settings.my_workshop_local_paths, HashMap::from([(PublishedFileId(1), missing)]));
 	}
 }

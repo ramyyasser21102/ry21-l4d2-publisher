@@ -45,6 +45,21 @@ impl std::ops::Deref for DownloadInner {
 }
 pub type Download = Arc<DownloadInner>;
 
+fn ready_to_start(waiting: &mut Vec<Download>, in_progress: &[Download]) -> Vec<Download> {
+	let mut ready = Vec::new();
+	for download in std::mem::take(waiting) {
+		if download.transaction.aborted() {
+			continue;
+		}
+		if in_progress.contains(&download) || ready.contains(&download) {
+			waiting.push(download);
+		} else {
+			ready.push(download);
+		}
+	}
+	ready
+}
+
 pub struct IDList {
 	inner: Vec<PublishedFileId>,
 }
@@ -302,25 +317,16 @@ impl Downloads {
 			}
 		});
 
+		let ugc = steam!().client().ugc();
 		loop {
-			let downloading = std::mem::take(&mut *DOWNLOADS.downloading.lock());
-			if downloading.is_empty() {
-				DOWNLOADS.watchdog.wait(&mut DOWNLOADS.downloading.lock());
-				continue;
-			}
-
-			let ugc = steam!().client().ugc();
-
 			{
+				let mut waiting = DOWNLOADS.downloading.lock();
+				if waiting.is_empty() && in_progress.lock().is_empty() {
+					DOWNLOADS.watchdog.wait(&mut waiting);
+				}
+
 				let mut in_progress = in_progress.lock();
-				in_progress.reserve(downloading.len());
-
-				for download in downloading {
-					let pos = match in_progress.binary_search_by_key(&download.item, |x| x.item) {
-						Ok(_) => continue,
-						Err(pos) => pos,
-					};
-
+				for download in ready_to_start(&mut waiting, &in_progress) {
 					if !ugc.download_item(download.item, true) {
 						download.transaction.error("ERR_DOWNLOAD_FAILED", turbonone!());
 						continue;
@@ -328,34 +334,29 @@ impl Downloads {
 						dprintln!("Starting ISteamUGC Download for {:?}", download.item);
 					}
 
+					let pos = in_progress.partition_point(|other| other.item < download.item);
 					in_progress.insert(pos, download);
 				}
 			}
 
-			loop {
-				if let Some(mut in_progress) = in_progress.try_lock() {
-					if in_progress.is_empty() {
-						break;
-					} else {
-						let mut i = 0;
-						while i < in_progress.len() {
-							let download = &in_progress[i];
-							if download.transaction.aborted() {
-								in_progress.remove(i);
-							} else if let Some((current, total)) = ugc.item_download_info(download.item) {
-								if total > 0 {
-									if !download.sent_total.fetch_or(true, std::sync::atomic::Ordering::SeqCst) {
-										download.transaction.data((1, total));
-									}
-									download.transaction.progress(current as f64 / total as f64);
-								}
+			if let Some(mut in_progress) = in_progress.try_lock() {
+				let mut i = 0;
+				while i < in_progress.len() {
+					let download = &in_progress[i];
+					if download.transaction.aborted() {
+						in_progress.remove(i);
+					} else if let Some((current, total)) = ugc.item_download_info(download.item) {
+						if total > 0 {
+							if !download.sent_total.fetch_or(true, std::sync::atomic::Ordering::SeqCst) {
+								download.transaction.data((1, total));
 							}
-							i += 1;
+							download.transaction.progress(current as f64 / total as f64);
 						}
 					}
+					i += 1;
 				}
-				steam!().run_callbacks();
 			}
+			steam!().run_callbacks();
 		}
 	}
 }
@@ -363,4 +364,37 @@ impl Downloads {
 #[tauri::command]
 pub fn workshop_download(ids: Vec<PublishedFileId>) {
 	downloads!().download(ids);
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	fn download(id: u64) -> Download {
+		Arc::new(DownloadInner {
+			item: PublishedFileId(id),
+			transaction: transaction!(),
+			sent_total: AtomicBool::new(false),
+			extract_destination: ExtractDestination::Temp,
+		})
+	}
+
+	fn ids(downloads: &[Download]) -> Vec<u64> {
+		downloads.iter().map(|download| download.item.0).collect()
+	}
+
+	#[test]
+	fn new_downloads_start_while_others_are_running() {
+		let running = vec![download(1)];
+		let cancelled = download(3);
+		cancelled.transaction.cancel();
+		let mut waiting = vec![download(2), download(1), cancelled, download(2)];
+
+		let ready = ready_to_start(&mut waiting, &running);
+
+		assert_eq!(ids(&ready), [2]);
+		assert_eq!(ids(&waiting), [1, 2]);
+		assert_eq!(ids(&ready_to_start(&mut waiting, &[])), [1, 2]);
+		assert!(waiting.is_empty());
+	}
 }

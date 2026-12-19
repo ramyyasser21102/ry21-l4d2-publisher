@@ -61,18 +61,24 @@
 	let addon = new Promise(() => {});
 	async function updateEntries(workshop, vpk) {
 		vpkPath = vpk?.path ?? workshop?.localFile ?? null;
-		if (vpkPath) {
-			$entriesList = Object.values(await invoke('preview_vpk', { path: vpkPath }));
-		}
 		vpkSize = vpk?.size ?? workshop?.size ?? 0;
+		if (vpkPath) {
+			const path = vpkPath;
+			const entries = await invoke('preview_vpk', { path });
+			if (path === vpkPath) $entriesList = entries;
+		}
 	}
-	function updatePromises(promises) {
-		const [workshop, vpk] = promises;
+	function updatePromises(latest) {
+		const [workshop, vpk] = latest;
+		addon = new Promise(() => {});
+		vpkPath = null;
+		$entriesList = [];
 
 		let workshopData = null;
 		let vpkData = null;
 
 		workshop?.then(data => {
+			if (latest !== $promises) return data;
 			workshopData = data;
 			addon = Promise.resolve([workshopData, vpkData]);
 			updateEntries(workshopData, vpkData);
@@ -80,6 +86,7 @@
 		});
 
 		vpk?.then(data => {
+			if (latest !== $promises) return data;
 			vpkData = data;
 			addon = Promise.resolve([workshopData, vpkData]);
 			updateEntries(workshopData, vpkData);
@@ -111,7 +118,7 @@
 				<div id="sidebar">
 					<button type="button" class="btn primary extract" on:click={chooseDestination}>{$_('extract')}</button>
 					<div id="addon" class="hide-scroll">
-						<div><Addon previewing={true} workshopData={$promises[0]} installedData={$promises[1]} fallbackName={vpk ? (vpk.name ?? vpk.extracted_name) : null}/></div>
+						<div><Addon previewing={true} workshopData={$promises[0]} installedData={$promises[1]} fallbackName={vpk ? (vpk.title ?? vpk.extractedName) : null}/></div>
 						<div id="tags">
 							{#each workshop?.tags ?? (vpk?.type ? [vpk.type] : []) as tag}
 								<div class="tag">{tag}</div>

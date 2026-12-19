@@ -75,7 +75,7 @@
 			case 'installed_addons': {
 				previewVPK(
 					result.association[1] ? Steam.getWorkshopAddon(result.association[1]) : null,
-					result.association[0] ? Steam.getAddon(result.association[0]).then(addon => addon.installed) : null
+					result.association[0] ? Steam.getAddon(result.association[0]).then(addon => addon?.installed) : null
 				);
 				break;
 			}

@@ -54,6 +54,10 @@ class Steam {
 		}
 	}
 
+	replaceWorkshopItem(workshopItem) {
+		this.Workshop[workshopItem.id] = DeferredPromise.resolve(workshopItem);
+	}
+
 	getMyWorkshop(page) {
 		return cachedPage(this.MyWorkshop, page, () => invoke("browse_my_workshop", { page }));
 	}

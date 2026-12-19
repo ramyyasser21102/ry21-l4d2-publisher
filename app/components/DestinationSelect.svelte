@@ -27,7 +27,7 @@
 		const dest = click ? this.dataset.dest : null;
 		switch(this.dataset.dest) {
 			case 'tmp':
-				extractPath = [dest, trimPath(AppData.temp_dir) + PATH_SEPARATOR + 'l4d2publisher', AppSettings.create_folder_on_extract];
+				extractPath = [dest, trimPath(AppData.temp_dir), AppSettings.create_folder_on_extract];
 				break;
 
 			case 'addons':

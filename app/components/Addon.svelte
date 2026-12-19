@@ -99,7 +99,7 @@
 				{#await installed}
 					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{:then installed}
-					<div id="title" class="select"><bdi class="select">{installed.name ?? installed.extractedName}</bdi></div>
+					<div id="title" class="select"><bdi class="select">{installed.title ?? installed.extractedName}</bdi></div>
 				{:catch}
 					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{/await}
@@ -109,7 +109,7 @@
 				{#await installed}
 					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{:then installed}
-					<div id="title" class="select"><bdi class="select">{installed.name ?? installed.extractedName}</bdi></div>
+					<div id="title" class="select"><bdi class="select">{installed.title ?? installed.extractedName}</bdi></div>
 				{:catch}
 					<div id="title" class="select"><bdi class="select">{fallbackName ?? '¯\\_(ツ)_/¯'}</bdi></div>
 				{/await}

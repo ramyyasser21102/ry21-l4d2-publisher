@@ -189,10 +189,9 @@ impl Steam {
 									steam!().workshop_channel.data(item);
 								}
 							} else {
-								steam!().workshop.write(move |workshop| {
-									for id in queue.into_iter() {
-										workshop.0.remove(&id);
-									}
+								std::thread::spawn(move || {
+									sleep!(5);
+									steam!().workshop.write(move |workshop| workshop.1.extend(queue));
 								});
 							}
 							next_ref.store(true, Ordering::Release);

@@ -7,6 +7,7 @@
 	import { tippyFollow } from '../tippy';
 	import { JOB_TYPE_EXTRACT } from '../pages/Downloader.svelte';
 	import { invoke } from '@tauri-apps/api/core';
+	import { translateError } from '../i18n';
 
 	function calculateSpeed(timestamp, progress, total) {
 		if (total > 0 && progress > 0) {
@@ -84,7 +85,7 @@
 			<button type="button" class="open" on:click={() => invoke('open', { path: job.path })}>{$_('open').toLocaleUpperCase()}</button>
 		</td>
 	{:else if job.transaction.error}
-		<td class="progress filled" use:tippyFollow={$_(job.transaction.error[0], { values: { error: job.transaction.error[1] ? job.transaction.error[1] : undefined }})}>
+		<td class="progress filled" use:tippyFollow={translateError(...job.transaction.error)}>
 			<div class="progress error" style="width: calc(100% - .6rem)"></div>
 			<div class="pct"><CircleAlert size="1rem"/> {$_('error')}</div>
 		</td>
