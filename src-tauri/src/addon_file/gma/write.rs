@@ -1,17 +1,18 @@
 use std::{
 	collections::BTreeMap,
-	fs::File,
-	io::{BufWriter, Seek, SeekFrom, Write},
+	fs::{self, File},
+	io::{BufWriter, ErrorKind, Seek, SeekFrom, Write},
 	path::{Path, PathBuf},
 };
 
 use byteorder::{LittleEndian, WriteBytesExt};
+use serde::Deserialize;
 
-use crate::{appdata::now_in_seconds, NTStringWriter};
+use crate::{appdata::now_in_seconds, decode_text, NTStringWriter};
 
 use super::{
 	super::{
-		files::{copy_hashed, files_to_pack},
+		files::{self, copy_hashed},
 		AddonError,
 	},
 	whitelist::is_allowed,
@@ -27,12 +28,32 @@ struct PackedFile<'a> {
 	hasher: crc32fast::Hasher,
 }
 
-fn allowed_files(source: &Path, ignored: &[String]) -> Result<BTreeMap<String, PathBuf>, AddonError> {
-	let mut files = files_to_pack(source, ignored)?;
-	files.retain(|path, _| !ADDON_DESCRIPTION_FILES.contains(&path.as_str()));
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct AddonJson {
+	ignore: Vec<String>,
+}
+impl AddonJson {
+	fn read(folder: &Path) -> Result<Self, AddonError> {
+		match fs::read(folder.join("addon.json")) {
+			Ok(content) => serde_json::from_str(&decode_text(&content)).map_err(|error| AddonError::InvalidAddonJson(error.to_string())),
+			Err(error) if error.kind() == ErrorKind::NotFound => Ok(Self::default()),
+			Err(error) => Err(error.into()),
+		}
+	}
+}
 
-	let refused: Vec<String> = files.keys().filter(|path| !is_allowed(path)).take(MAX_REPORTED_FILES).cloned().collect();
-	refused.is_empty().then_some(files).ok_or(AddonError::NotAllowed(refused))
+pub fn check_allowed(paths: impl Iterator<Item = String>) -> Result<(), AddonError> {
+	let refused: Vec<String> = paths.filter(|path| !is_allowed(path)).take(MAX_REPORTED_FILES).collect();
+	refused.is_empty().then_some(()).ok_or(AddonError::NotAllowed(refused))
+}
+
+pub fn files_to_pack(source: &Path, ignored: &[String]) -> Result<BTreeMap<String, PathBuf>, AddonError> {
+	let ignored = [ignored, &AddonJson::read(source)?.ignore].concat();
+	let mut files = files::files_to_pack(source, &ignored)?;
+	files.retain(|path, _| !ADDON_DESCRIPTION_FILES.contains(&path.as_str()));
+	check_allowed(files.keys().cloned())?;
+	Ok(files)
 }
 
 fn header(description: &Description, created: u64, files: &[PackedFile]) -> std::io::Result<Vec<u8>> {
@@ -64,7 +85,7 @@ pub fn pack(
 	ignored: &[String],
 	on_progress: &dyn Fn(f64) -> bool,
 ) -> Result<(), AddonError> {
-	let files = allowed_files(source, ignored)?;
+	let files = files_to_pack(source, ignored)?;
 	let total = files.values().map(|file| Ok(file.metadata()?.len())).sum::<std::io::Result<u64>>()?;
 	let created = now_in_seconds();
 

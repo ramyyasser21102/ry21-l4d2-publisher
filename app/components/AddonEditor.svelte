@@ -19,6 +19,7 @@
 	import { translateError } from '../i18n';
 	import { Steam } from '../steam';
 	import { onDestroy, onMount } from 'svelte';
+	import { isFull, knownTags, toggleTag } from '../tags';
 	import { addText } from '../addon-text';
 	import { changeCounts, imagesRequest, mergeLoaded, showcaseItems } from '../showcase-images';
 	import { closeEditor, editedAddon, hasUnsavedChanges, isPublishing, leaveEditor, refreshWorkshopList } from '../addon-editor';
@@ -27,12 +28,12 @@
 	export let addon;
 
 	const VISIBILITIES = ['private', 'unlisted', 'friends-only', 'public'];
-	const ALL_TAGS = AppData.game.tags.flatMap(([, groupTags]) => groupTags);
+	const { format, tags: TAG_GROUPS } = AppData.game;
 	const SECTIONS = ['details', 'images', 'files', 'release'];
 	const SECTION_OF_FIELD = { path: 'files', changes: 'release', images: 'images' };
 
 	let section = addon?.unsentImages ? 'images' : 'details';
-	let published = addon && { ...addon, tags: addon.tags.filter(tag => ALL_TAGS.includes(tag)) };
+	let published = addon && { ...addon, tags: knownTags(addon.tags, TAG_GROUPS) };
 	let start = {
 		path: (addon && AppSettings.my_workshop_local_paths[addon.id]) ?? '',
 		preview: null,
@@ -161,9 +162,9 @@
 		images: imagesRequest(images, showcase),
 	};
 	$: request = uploadRequest(form, published);
-	$: missing = missingFields(request);
+	$: missing = missingFields(request, TAG_GROUPS);
 	$: changed = changedFields(request);
-	$: canPublish = !$isPublishing && pathFailMessage === null && isComplete(request);
+	$: canPublish = !$isPublishing && pathFailMessage === null && isComplete(request, TAG_GROUPS);
 	$: edited = [...editedFields(form, start), ...(form.images ? ['images'] : [])];
 	$: hasUnsavedChanges.set(edited.length > 0);
 	$: editedSections = edited.map(field => SECTION_OF_FIELD[field] ?? 'details');
@@ -179,7 +180,7 @@
 	};
 
 	function openEntry(path) {
-		if (pathValue.toLowerCase().endsWith('.vpk')) {
+		if (pathValue.toLowerCase().endsWith(`.${format}`)) {
 			invoke('extract_preview_entry', { vpkPath: pathValue, entryPath: path })
 				.then(transactionId => new Transaction(transactionId, () => $_('extracting')));
 		} else {
@@ -399,11 +400,11 @@
 			<div id="tags">
 				<div class="label">{$_('fields.tags')}</div>
 				<div class="panel">
-					{#each AppData.game.tags as [group, groupTags]}
+					{#each TAG_GROUPS as group}
 						<fieldset>
-							<legend>{$_('tag_groups.' + group)}</legend>
-							{#each groupTags as tag}
-								<label><input type="checkbox" value={tag} bind:group={tags}/>{tag}</label>
+							<legend>{$_('tag_groups.' + group.name)}</legend>
+							{#each group.tags as tag}
+								<label><input type={group.limit === 1 ? 'radio' : 'checkbox'} name={group.name} value={tag} checked={tags.includes(tag)} disabled={group.limit !== 1 && !tags.includes(tag) && isFull(tags, group)} on:change={() => tags = toggleTag(tags, group, tag)}/>{tag}</label>
 							{/each}
 						</fieldset>
 					{/each}
@@ -421,7 +422,7 @@
 				<div id="path-container">
 					<input type="text" id="addon-path" dir="ltr" class:error={pathFailMessage} aria-invalid={pathFailMessage !== null} aria-describedby="path-error" on:change={e => changePath(e.target.value.trim())} value={pathValue}/>
 					<button type="button" class="btn icon-only" aria-label={$_('browse_folder')} on:click={() => browseAddon({ directory: true })} use:tippy={$_('browse_folder')}><Folder size="1rem"/></button>
-					<button type="button" class="btn icon-only" aria-label={$_('browse_vpk')} on:click={() => browseAddon({ filters: [{ extensions: ['vpk'], name: 'VPK' }] })} use:tippy={$_('browse_vpk')}><File size="1rem"/></button>
+					<button type="button" class="btn icon-only" aria-label={$_('browse_vpk')} on:click={() => browseAddon({ filters: [{ extensions: [format], name: format.toUpperCase() }] })} use:tippy={$_('browse_vpk')}><File size="1rem"/></button>
 				</div>
 				<div id="path-error" role="alert">
 					{#if pathFailMessage}<CircleAlert size="1rem"/> {pathFailMessage}{/if}
@@ -770,6 +771,10 @@
 	}
 	#tags fieldset label:hover {
 		color: var(--accent-hover);
+	}
+	#tags fieldset label:has(:disabled) {
+		color: var(--text-muted);
+		cursor: default;
 	}
 	#tags input {
 		margin: 0;

@@ -220,6 +220,8 @@
 		"public": "Openbaar"
 	},
 	"tag_groups": {
+		"type": "Type",
+		"tags": "Tags",
 		"survivors": "Overlevenden",
 		"infected": "Geïnfecteerden",
 		"content": "Inhoud",

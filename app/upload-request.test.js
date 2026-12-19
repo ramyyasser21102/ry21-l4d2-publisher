@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { editedFields, isComplete, missingFields, publishedAfter, uploadRequest } from './upload-request.js';
 
+const tagGroups = [{ name: 'content', tags: ['Scripts', 'Weapons'], required: false, limit: null }];
 const published = { id: 5, title: 'Mod', description: 'Text', visibility: 'public', tags: ['Scripts', 'Weapons'] };
 const unchanged = { ...published, path: '', preview: null, upscale: false, changes: '' };
 
@@ -16,13 +17,13 @@ test('a new item sends every field', () => {
 test('an untouched update has nothing to send', () => {
 	const request = uploadRequest(unchanged, published);
 	assert.deepEqual(request, { id: 5 });
-	assert.equal(isComplete(request), false);
+	assert.equal(isComplete(request, tagGroups), false);
 });
 
 test('an update sends only the changed fields', () => {
 	const request = uploadRequest({ ...unchanged, description: 'New text', changes: 'Fixes' }, published);
 	assert.deepEqual(request, { id: 5, description: 'New text', changes: 'Fixes' });
-	assert.equal(isComplete(request), true);
+	assert.equal(isComplete(request, tagGroups), true);
 });
 
 test('tag order does not count as a change', () => {
@@ -37,19 +38,19 @@ test('line endings do not count as a change', () => {
 
 test('required fields cannot be empty', () => {
 	const complete = uploadRequest({ ...unchanged, path: 'C:/addon' }, null);
-	assert.equal(isComplete(complete), true);
-	for (const field of ['path', 'title', 'description']) assert.equal(isComplete({ ...complete, [field]: '' }), false, field);
-	assert.equal(isComplete({ ...complete, tags: [] }), false);
-	assert.equal(isComplete({ id: 5, title: '' }), false);
-	assert.equal(isComplete({ id: 5, tags: [] }), false);
-	assert.equal(isComplete({ id: 5, changes: 'note only' }), false);
+	assert.equal(isComplete(complete, tagGroups), true);
+	for (const field of ['path', 'title', 'description']) assert.equal(isComplete({ ...complete, [field]: '' }, tagGroups), false, field);
+	assert.equal(isComplete({ ...complete, tags: [] }, tagGroups), false);
+	assert.equal(isComplete({ id: 5, title: '' }, tagGroups), false);
+	assert.equal(isComplete({ id: 5, tags: [] }, tagGroups), false);
+	assert.equal(isComplete({ id: 5, changes: 'note only' }, tagGroups), false);
 });
 
 test('missing fields are named', () => {
 	const empty = uploadRequest({ ...unchanged, title: ' ', description: '', tags: [] }, null);
-	assert.deepEqual(missingFields(empty), ['path', 'title', 'description', 'tags']);
-	assert.deepEqual(missingFields({ id: 5, title: '' }), ['title']);
-	assert.deepEqual(missingFields({ id: 5 }), []);
+	assert.deepEqual(missingFields(empty, tagGroups), ['path', 'title', 'description', 'tags']);
+	assert.deepEqual(missingFields({ id: 5, title: '' }, tagGroups), ['title']);
+	assert.deepEqual(missingFields({ id: 5 }, tagGroups), []);
 });
 
 test('only fields that differ from the start count as edited', () => {
@@ -67,5 +68,5 @@ test('images alone are an update', () => {
 	const images = { expected: [], items: [{ path: 'new.png' }] };
 	const request = uploadRequest({ ...unchanged, images }, published);
 	assert.deepEqual(request, { id: 5, images });
-	assert.equal(isComplete(request), true);
+	assert.equal(isComplete(request, tagGroups), true);
 });

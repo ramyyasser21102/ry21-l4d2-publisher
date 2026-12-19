@@ -216,6 +216,8 @@
 		"public": "Publiczny"
 	},
 	"tag_groups": {
+		"type": "Typ",
+		"tags": "Tagi",
 		"survivors": "Ocaleni",
 		"infected": "Zarażeni",
 		"content": "Zawartość",

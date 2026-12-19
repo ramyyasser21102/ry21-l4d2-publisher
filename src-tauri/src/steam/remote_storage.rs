@@ -94,7 +94,7 @@ impl From<PublishedFileVisibility> for Visibility {
 }
 
 pub struct NewItem<'a> {
-	pub vpk: &'a Path,
+	pub content: &'a Path,
 	pub preview: &'a Path,
 	pub title: &'a str,
 	pub description: &'a str,
@@ -104,7 +104,7 @@ pub struct NewItem<'a> {
 
 #[derive(Default)]
 pub struct ItemChanges<'a> {
-	pub vpk: Option<&'a Path>,
+	pub content: Option<&'a Path>,
 	pub preview: Option<&'a Path>,
 	pub title: Option<&'a str>,
 	pub description: Option<&'a str>,
@@ -125,18 +125,28 @@ pub struct Published {
 	pub images_error: Option<String>,
 }
 
-struct SteamTags {
+impl Published {
+	pub fn unchanged(id: u64) -> Self {
+		Self {
+			id,
+			needs_legal_agreement: false,
+			images_error: None,
+		}
+	}
+}
+
+pub struct SteamTags {
 	_strings: Vec<CString>,
 	pointers: Vec<*const c_char>,
 }
 impl SteamTags {
-	fn new(tags: &[String]) -> Result<Self, UploadError> {
+	pub fn new(tags: &[String]) -> Result<Self, UploadError> {
 		let strings = tags.iter().map(|tag| CString::new(tag.as_str())).collect::<Result<Vec<_>, _>>()?;
 		let pointers = strings.iter().map(|tag| tag.as_ptr()).collect();
 		Ok(Self { _strings: strings, pointers })
 	}
 
-	fn as_steam_array(&mut self) -> sys::SteamParamStringArray_t {
+	pub fn as_steam_array(&mut self) -> sys::SteamParamStringArray_t {
 		sys::SteamParamStringArray_t {
 			m_ppStrings: self.pointers.as_mut_ptr(),
 			m_nNumStrings: self.pointers.len() as i32,
@@ -172,10 +182,10 @@ impl SteamSession {
 		Ok(session)
 	}
 
-	pub fn connect_as_creator(id: u64) -> Result<Self, UploadError> {
-		let session = Self::connect(game().authoring_tools_app_id)?;
+	pub fn connect_as_creator(id: u64, authoring_tools_app_id: u32) -> Result<Self, UploadError> {
+		let session = Self::connect(authoring_tools_app_id)?;
 		let creator_app_id = session.creator_app_id(id)?;
-		if creator_app_id == game().authoring_tools_app_id {
+		if creator_app_id == authoring_tools_app_id {
 			return Ok(session);
 		}
 		drop(session);
@@ -226,8 +236,8 @@ impl SteamSession {
 		let description = CString::new(item.description)?;
 		let mut tags = SteamTags::new(item.tags)?;
 
-		self.ensure_quota(&[item.vpk, item.preview])?;
-		let vpk = self.write_cloud_file(item.vpk, on_step)?;
+		self.ensure_quota(&[item.content, item.preview])?;
+		let vpk = self.write_cloud_file(item.content, on_step)?;
 		let preview = self.write_cloud_file(item.preview, on_step)?;
 		proceed(on_step(UploadStep::Committing))?;
 
@@ -260,9 +270,9 @@ impl SteamSession {
 		let change_note = changes.change_note.map(CString::new).transpose()?;
 		let tags = changes.tags.map(SteamTags::new).transpose()?;
 
-		let files: Vec<&Path> = [changes.vpk, changes.preview].into_iter().flatten().collect();
+		let files: Vec<&Path> = [changes.content, changes.preview].into_iter().flatten().collect();
 		self.ensure_quota(&files)?;
-		let vpk = changes.vpk.map(|path| self.write_cloud_file(path, on_step)).transpose()?;
+		let vpk = changes.content.map(|path| self.write_cloud_file(path, on_step)).transpose()?;
 		let preview = changes.preview.map(|path| self.write_cloud_file(path, on_step)).transpose()?;
 		proceed(on_step(UploadStep::Committing))?;
 
@@ -378,6 +388,10 @@ impl SteamSession {
 	}
 
 	pub fn wait_for<T>(&self, call: sys::SteamAPICall_t, callback_id: i32) -> Result<T, UploadError> {
+		self.wait_while(call, callback_id, &mut || {})
+	}
+
+	pub fn wait_while<T>(&self, call: sys::SteamAPICall_t, callback_id: i32, on_wait: &mut dyn FnMut()) -> Result<T, UploadError> {
 		if call == 0 {
 			return Err(UploadError::NoResponse);
 		}
@@ -388,6 +402,7 @@ impl SteamSession {
 				return Err(UploadError::NoResponse);
 			}
 			unsafe { sys::SteamAPI_RunCallbacks() };
+			on_wait();
 			sleep_ms!(50);
 		}
 
@@ -438,6 +453,14 @@ fn proceed(active: bool) -> Result<(), UploadError> {
 
 pub fn accept(field: &'static str, accepted: bool) -> Result<(), UploadError> {
 	accepted.then_some(()).ok_or(UploadError::InvalidField(field))
+}
+
+pub fn steam_path(path: &Path) -> Result<CString, UploadError> {
+	Ok(CString::new(path.to_string_lossy().as_bytes())?)
+}
+
+pub fn read_text(buffer: &[c_char]) -> String {
+	unsafe { CStr::from_ptr(buffer.as_ptr()) }.to_string_lossy().into_owned()
 }
 
 fn now_in_milliseconds() -> u128 {

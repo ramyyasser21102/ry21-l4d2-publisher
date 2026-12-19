@@ -222,6 +222,8 @@
 		"public": "공개"
 	},
 	"tag_groups": {
+		"type": "타입",
+		"tags": "태그",
 		"survivors": "생존자",
 		"infected": "감염자",
 		"content": "콘텐츠",

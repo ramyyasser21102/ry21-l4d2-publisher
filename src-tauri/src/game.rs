@@ -3,15 +3,45 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use steamworks::AppId;
 
+use crate::{addon_file::Format, steam::publishing::PublishError};
+
+const GAME_ARGUMENT: &str = "--game";
+
+#[derive(Debug, Clone, Copy)]
+pub enum UploadSystem {
+	RemoteStorage { authoring_tools_app_id: u32 },
+	Ugc,
+}
+
+#[derive(Debug, Serialize)]
+pub struct TagGroup {
+	name: &'static str,
+	tags: &'static [&'static str],
+	required: bool,
+	limit: Option<usize>,
+}
+impl TagGroup {
+	const fn unlimited(name: &'static str, tags: &'static [&'static str]) -> Self {
+		Self {
+			name,
+			tags,
+			required: false,
+			limit: None,
+		}
+	}
+}
+
 #[derive(Debug, Serialize)]
 pub struct Game {
+	pub id: &'static str,
 	pub name: &'static str,
+	pub format: Format,
 	#[serde(skip)]
 	pub app_id: AppId,
 	#[serde(skip)]
-	pub authoring_tools_app_id: u32,
+	pub upload_system: UploadSystem,
 	pub addons_folder: &'static str,
-	pub tags: &'static [(&'static str, &'static [&'static str])],
+	pub tags: &'static [TagGroup],
 	#[serde(skip)]
 	pub default_icon: &'static [u8],
 }
@@ -20,22 +50,50 @@ impl Game {
 		game_dir.join(self.addons_folder).components().collect()
 	}
 
-	pub fn has_tag(&self, tag: &str) -> bool {
-		self.tags.iter().any(|(_, tags)| tags.contains(&tag))
+	pub fn check_tags(&self, tags: &[String]) -> Result<(), PublishError> {
+		let is_known = |tag: &str| self.tags.iter().any(|group| group.tags.contains(&tag));
+		if tags.is_empty() {
+			return Err(PublishError::MissingField("tags"));
+		}
+		if let Some(tag) = tags.iter().find(|tag| !is_known(tag)) {
+			return Err(PublishError::UnknownTag(tag.to_owned()));
+		}
+		for group in self.tags {
+			let chosen: Vec<&str> = tags.iter().map(String::as_str).filter(|tag| group.tags.contains(tag)).collect();
+			if group.required && chosen.is_empty() {
+				return Err(PublishError::MissingField("tags"));
+			}
+			if group.limit.is_some_and(|limit| chosen.len() > limit) {
+				return Err(PublishError::TooManyTags(chosen.join(", ")));
+			}
+		}
+		Ok(())
+	}
+
+	pub fn tags_in_group(&self, group: &str, tags: &[String]) -> Vec<&'static str> {
+		self.tags
+			.iter()
+			.filter(|known| known.name == group)
+			.flat_map(|group| group.tags)
+			.filter(|known| tags.iter().any(|tag| tag.eq_ignore_ascii_case(known)))
+			.copied()
+			.collect()
 	}
 }
 
 static LEFT_4_DEAD_2: Game = Game {
+	id: "left4dead2",
 	name: "Left 4 Dead 2",
+	format: Format::Vpk,
 	app_id: AppId(550),
-	authoring_tools_app_id: 563,
+	upload_system: UploadSystem::RemoteStorage { authoring_tools_app_id: 563 },
 	addons_folder: "left4dead2/addons",
 	tags: &[
-		(
+		TagGroup::unlimited(
 			"survivors",
 			&["Survivors", "Bill", "Francis", "Louis", "Zoey", "Coach", "Ellis", "Nick", "Rochelle"],
 		),
-		(
+		TagGroup::unlimited(
 			"infected",
 			&[
 				"Common Infected",
@@ -50,7 +108,7 @@ static LEFT_4_DEAD_2: Game = Game {
 				"Witch",
 			],
 		),
-		(
+		TagGroup::unlimited(
 			"content",
 			&[
 				"Campaigns",
@@ -64,7 +122,7 @@ static LEFT_4_DEAD_2: Game = Game {
 				"Textures",
 			],
 		),
-		(
+		TagGroup::unlimited(
 			"modes",
 			&[
 				"Single Player",
@@ -77,7 +135,7 @@ static LEFT_4_DEAD_2: Game = Game {
 				"Mutations",
 			],
 		),
-		(
+		TagGroup::unlimited(
 			"weapons",
 			&[
 				"Grenade Launcher",
@@ -91,18 +149,92 @@ static LEFT_4_DEAD_2: Game = Game {
 				"Throwable",
 			],
 		),
-		("items", &["Adrenaline", "Defibrillator", "Medkit", "Pills", "Other"]),
+		TagGroup::unlimited("items", &["Adrenaline", "Defibrillator", "Medkit", "Pills", "Other"]),
 	],
 	default_icon: include_bytes!("../../public/img/default_icon.png"),
 };
 
+static GARRYS_MOD: Game = Game {
+	id: "garrysmod",
+	name: "Garry's Mod",
+	format: Format::Gma,
+	app_id: AppId(4000),
+	upload_system: UploadSystem::Ugc,
+	addons_folder: "garrysmod/addons",
+	tags: &[
+		TagGroup {
+			name: "type",
+			tags: &[
+				"ServerContent",
+				"gamemode",
+				"map",
+				"weapon",
+				"vehicle",
+				"npc",
+				"tool",
+				"effects",
+				"model",
+				"entity",
+			],
+			required: true,
+			limit: Some(1),
+		},
+		TagGroup {
+			name: "tags",
+			tags: &["fun", "roleplay", "scenic", "movie", "realism", "cartoon", "water", "comic", "build"],
+			required: false,
+			limit: Some(2),
+		},
+	],
+	default_icon: include_bytes!("../../public/img/default_icon.png"),
+};
+
+pub static GAMES: [&Game; 2] = [&LEFT_4_DEAD_2, &GARRYS_MOD];
+
+lazy_static! {
+	static ref SELECTED: (&'static Game, Vec<String>) =
+		take_game(std::env::args_os().skip(1).map(|argument| argument.to_string_lossy().into_owned()).collect());
+}
+
 pub fn game() -> &'static Game {
-	&LEFT_4_DEAD_2
+	SELECTED.0
+}
+
+pub fn has_other_arguments() -> bool {
+	!SELECTED.1.is_empty()
+}
+
+pub fn game_arguments() -> [&'static str; 2] {
+	[GAME_ARGUMENT, game().id]
+}
+
+fn take_game(mut arguments: Vec<String>) -> (&'static Game, Vec<String>) {
+	let chosen = arguments.iter().enumerate().find_map(|(position, argument)| {
+		let (id, length) = match argument.strip_prefix(GAME_ARGUMENT)? {
+			"" => (arguments.get(position + 1)?.as_str(), 2),
+			value => (value.strip_prefix('=')?, 1),
+		};
+		let game = GAMES.into_iter().find(|game| game.id == id)?;
+		Some((game, position..position + length))
+	});
+	let Some((game, range)) = chosen else {
+		return (GAMES[0], arguments);
+	};
+	arguments.drain(range);
+	(game, arguments)
 }
 
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	fn texts(texts: &[&str]) -> Vec<String> {
+		texts.iter().map(|text| text.to_string()).collect()
+	}
+
+	fn error(game: &Game, tags: &[&str]) -> String {
+		game.check_tags(&texts(tags)).unwrap_err().to_string()
+	}
 
 	#[test]
 	fn addons_folder_uses_the_separator_of_the_system() {
@@ -112,9 +244,46 @@ mod tests {
 	}
 
 	#[test]
-	fn knows_every_workshop_tag() {
-		assert_eq!(LEFT_4_DEAD_2.tags.iter().map(|(_, tags)| tags.len()).sum::<usize>(), 50);
-		assert!(LEFT_4_DEAD_2.has_tag("Witch"));
-		assert!(!LEFT_4_DEAD_2.has_tag("witch"));
+	fn left_4_dead_2_takes_any_of_its_tags() {
+		let every_tag: Vec<&str> = LEFT_4_DEAD_2.tags.iter().flat_map(|group| group.tags).copied().collect();
+		assert_eq!(every_tag.len(), 50);
+		assert!(LEFT_4_DEAD_2.check_tags(&texts(&every_tag)).is_ok());
+		assert_eq!(error(&LEFT_4_DEAD_2, &["witch"]), "ERR_UNKNOWN_TAG:witch");
+		assert_eq!(error(&LEFT_4_DEAD_2, &[]), "ERR_MISSING_FIELD:tags");
+	}
+
+	#[test]
+	fn garrys_mod_takes_one_type_and_up_to_two_tags() {
+		assert!(GARRYS_MOD.check_tags(&texts(&["tool"])).is_ok());
+		assert!(GARRYS_MOD.check_tags(&texts(&["fun", "ServerContent", "build"])).is_ok());
+		assert_eq!(error(&GARRYS_MOD, &["fun"]), "ERR_MISSING_FIELD:tags");
+		assert_eq!(error(&GARRYS_MOD, &["tool", "map"]), "ERR_TOO_MANY_TAGS:tool, map");
+		assert_eq!(error(&GARRYS_MOD, &["tool", "fun", "build", "water"]), "ERR_TOO_MANY_TAGS:fun, build, water");
+		assert_eq!(error(&GARRYS_MOD, &["tool", "Witch"]), "ERR_UNKNOWN_TAG:Witch");
+	}
+
+	#[test]
+	fn tags_from_steam_are_sorted_into_their_groups() {
+		let tags = texts(&["Addon", "Build", "Tool", "fun"]);
+		assert_eq!(GARRYS_MOD.tags_in_group("type", &tags), ["tool"]);
+		assert_eq!(GARRYS_MOD.tags_in_group("tags", &tags), ["fun", "build"]);
+	}
+
+	#[test]
+	fn the_game_is_taken_out_of_the_arguments() {
+		for arguments in [&["publish", "--game", "garrysmod", "--path", "addon"][..], &["publish", "--game=garrysmod", "--path", "addon"]] {
+			let (game, others) = take_game(texts(arguments));
+			assert_eq!((game.id, others), ("garrysmod", texts(&["publish", "--path", "addon"])));
+		}
+		assert!(take_game(texts(&["--game", "garrysmod"])).1.is_empty());
+		assert_eq!(take_game(vec![]).0.id, "left4dead2");
+	}
+
+	#[test]
+	fn an_unknown_game_stays_in_the_arguments() {
+		for arguments in [&["--game", "tf2"][..], &["--game=tf2"], &["--game"], &["--games", "garrysmod"]] {
+			let (game, others) = take_game(texts(arguments));
+			assert_eq!((game.id, others), ("left4dead2", texts(arguments)));
+		}
 	}
 }

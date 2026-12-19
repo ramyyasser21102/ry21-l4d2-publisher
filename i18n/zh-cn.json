@@ -222,6 +222,8 @@
 		"public": "公开"
 	},
 	"tag_groups": {
+		"type": "类型",
+		"tags": "标签",
 		"survivors": "幸存者",
 		"infected": "感染者",
 		"content": "内容",

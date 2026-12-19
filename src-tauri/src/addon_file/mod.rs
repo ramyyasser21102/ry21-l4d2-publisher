@@ -39,6 +39,7 @@ pub enum AddonError {
 	UnsupportedName(String),
 	DuplicateName(String),
 	NotAllowed(Vec<String>),
+	InvalidAddonJson(String),
 	TooLarge,
 	Cancelled,
 }
@@ -54,6 +55,7 @@ impl Display for AddonError {
 			UnsupportedName(path) => write!(f, "ERR_VPK_UNSUPPORTED_NAME:{path}"),
 			DuplicateName(path) => write!(f, "ERR_DUPLICATE_ENTRIES:{path}"),
 			NotAllowed(paths) => write!(f, "ERR_FILES_NOT_ALLOWED:{}", paths.join(", ")),
+			InvalidAddonJson(reason) => write!(f, "ERR_ADDON_JSON:{reason}"),
 			TooLarge => write!(f, "ERR_VPK_TOO_LARGE"),
 			Cancelled => write!(f, "ERR_CANCELLED"),
 		}
@@ -83,12 +85,20 @@ pub struct AddonEntry {
 	pub preload: Vec<u8>,
 }
 
-#[derive(Debug, Clone, Copy)]
-enum Format {
+#[derive(Debug, Clone, Copy, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Format {
 	Vpk,
 	Gma,
 }
 impl Format {
+	pub fn extension(self) -> &'static str {
+		match self {
+			Self::Vpk => "vpk",
+			Self::Gma => "gma",
+		}
+	}
+
 	fn of(file: &mut File) -> Result<Self, AddonError> {
 		let mut signature = [0; gma::SIGNATURE.len()];
 		file.read_exact(&mut signature).map_err(|_| AddonError::InvalidHeader)?;

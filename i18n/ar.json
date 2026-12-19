@@ -172,6 +172,8 @@
 	"ERR_MISSING_FIELD": "حقل مطلوب فارغ: \u2068{data}\u2069",
 	"ERR_FIELD_TOO_LONG": "النص أطول مما يسمح به Steam: \u2068{data}\u2069",
 	"ERR_UNKNOWN_TAG": "ليس من وسوم ورشة \u2068{game}\u2069: \u2068{data}\u2069",
+	"ERR_TOO_MANY_TAGS": "وسوم أكثر من المسموح، أزل بعضًا من هذه: \u2068{data}\u2069",
+	"ERR_ADDON_JSON": "تعذّرت قراءة \u2068addon.json\u2069: \u2068{data}\u2069",
 	"ERR_NO_CHANGES": "لا يوجد ما يمكن تحديثه",
 	"ERR_INVALID_FIELD": "رفض Steam هذا الحقل: \u2068{data}\u2069",
 	"ERR_INVALID_TEXT": "يحتوي النص على رمز لا يستطيع Steam حفظه",
@@ -215,6 +217,8 @@
 	},
 
 	"tag_groups": {
+		"type": "النوع",
+		"tags": "الوسوم",
 		"survivors": "الناجون",
 		"infected": "المصابون",
 		"content": "المحتوى",

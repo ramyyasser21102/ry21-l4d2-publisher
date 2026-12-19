@@ -13,25 +13,31 @@ use steamworks::PublishedFileId;
 
 use super::{
 	remote_storage::{ItemChanges, NewItem, Published, SteamSession, UploadError, UploadStep, Visibility},
+	ugc::ItemDetails,
 	upload_request::UploadRequest,
 };
 use crate::{
-	game,
 	addon_file::{
-		files_to_pack,
-		vpk::{pack, ADDON_INFO},
-		AddonEntry, AddonError, AddonFile,
+		files_to_pack, gma,
+		vpk::{self, ADDON_INFO},
+		AddonEntry, AddonError, AddonFile, Format,
 	},
+	game,
+	game::{game_arguments, UploadSystem},
 	Transaction,
 };
 
 pub const UPLOAD_PROCESS_ARGUMENT: &str = "upload-process";
+const ADDON_TAG: &str = "Addon";
+
+type Report<'a> = &'a dyn Fn(UploadEvent) -> bool;
 
 #[derive(Debug)]
 pub enum PublishError {
 	MissingField(&'static str),
 	FieldTooLong(&'static str),
 	UnknownTag(String),
+	TooManyTags(String),
 	NoChanges,
 	NoEntries,
 	MissingAddonInfo,
@@ -51,6 +57,7 @@ impl std::fmt::Display for PublishError {
 			PublishError::MissingField(field) => write!(f, "ERR_MISSING_FIELD:{field}"),
 			PublishError::FieldTooLong(field) => write!(f, "ERR_FIELD_TOO_LONG:{field}"),
 			PublishError::UnknownTag(tag) => write!(f, "ERR_UNKNOWN_TAG:{tag}"),
+			PublishError::TooManyTags(tags) => write!(f, "ERR_TOO_MANY_TAGS:{tags}"),
 			PublishError::NoChanges => write!(f, "ERR_NO_CHANGES"),
 			PublishError::NoEntries => write!(f, "ERR_NO_ENTRIES"),
 			PublishError::MissingAddonInfo => write!(f, "ERR_NO_ADDON_INFO"),
@@ -178,8 +185,13 @@ pub enum UploadEvent {
 }
 
 fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<AddonEntry>, PublishError> {
+	let format = game().format;
 	let mut files = if path.is_dir() {
-		files_to_pack(path, ignore)?
+		let sources = match format {
+			Format::Vpk => files_to_pack(path, ignore)?,
+			Format::Gma => gma::files_to_pack(path, ignore)?,
+		};
+		sources
 			.into_iter()
 			.map(|(entry_path, source)| {
 				Ok(AddonEntry {
@@ -191,7 +203,7 @@ fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<AddonEntry>, Publis
 				})
 			})
 			.collect::<std::io::Result<Vec<_>>>()?
-	} else if path.is_file() && crate::path::has_extension(path, "vpk") {
+	} else if path.is_file() && crate::path::has_extension(path, format.extension()) {
 		AddonFile::open(path)?.entries()?.values().cloned().collect()
 	} else {
 		return Err(PublishError::InvalidContentPath);
@@ -200,23 +212,51 @@ fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<AddonEntry>, Publis
 	if files.is_empty() {
 		return Err(PublishError::NoEntries);
 	}
-	if !files.iter().any(|file| file.path.eq_ignore_ascii_case(ADDON_INFO)) {
-		return Err(PublishError::MissingAddonInfo);
+	match format {
+		Format::Vpk if !files.iter().any(|file| file.path.eq_ignore_ascii_case(ADDON_INFO)) => return Err(PublishError::MissingAddonInfo),
+		Format::Vpk => {}
+		Format::Gma => gma::check_allowed(files.iter().map(|file| file.path.to_lowercase()))?,
 	}
 	files.sort_unstable_by(|a, b| a.path.cmp(&b.path));
 	Ok(files)
 }
 
-fn package(path: &Path, ignore: &[String], workspace: &Workspace, report: &dyn Fn(UploadEvent) -> bool) -> Result<PathBuf, PublishError> {
-	addon_files(path, ignore)?;
+fn package_vpk(path: &Path, ignore: &[String], workspace: &Workspace, report: Report) -> Result<PathBuf, PublishError> {
 	if path.is_file() {
 		return Ok(path.to_owned());
 	}
 
 	let name = fs::canonicalize(path)?.file_name().unwrap_or("addon".as_ref()).to_string_lossy().into_owned();
 	let package = workspace.0.join(format!("{name}.vpk"));
-	pack(path, &package, ignore, &|progress| report(UploadEvent::Progress(progress)))?;
+	vpk::pack(path, &package, ignore, &|progress| report(UploadEvent::Progress(progress)))?;
 	Ok(package)
+}
+
+fn gma_folder(
+	path: &Path,
+	request: &UploadRequest,
+	published: Option<&ItemDetails>,
+	workspace: &Workspace,
+	report: Report,
+) -> Result<PathBuf, PublishError> {
+	let folder = workspace.0.join("content");
+	fs::create_dir_all(&folder)?;
+	let package = folder.join("addon.gma");
+	if path.is_file() {
+		fs::hard_link(path, &package).or_else(|_| fs::copy(path, &package).map(|_| ()))?;
+		return Ok(folder);
+	}
+
+	let title = request.title.as_ref().or(published.map(|item| &item.title));
+	let tags = request.tags.as_ref().or(published.map(|item| &item.tags));
+	let in_group = |group| tags.map(|tags| game().tags_in_group(group, tags)).unwrap_or_default();
+	let description = gma::Description {
+		title: title.ok_or(PublishError::MissingField("title"))?,
+		addon_type: in_group("type").first().ok_or(PublishError::MissingField("tags"))?,
+		tags: &in_group("tags"),
+	};
+	gma::pack(path, &package, &description, &request.ignore, &|progress| report(UploadEvent::Progress(progress)))?;
+	Ok(folder)
 }
 
 fn preview(request: &UploadRequest, workspace: &Workspace) -> Result<Option<PathBuf>, PublishError> {
@@ -235,54 +275,51 @@ fn preview(request: &UploadRequest, workspace: &Workspace) -> Result<Option<Path
 	}
 }
 
-pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> Result<Published, PublishError> {
-	let status = |name: &str| report(UploadEvent::Status(name.to_owned())).then_some(()).ok_or(PublishError::Cancelled);
+fn report_status(name: &str, report: Report) -> Result<(), PublishError> {
+	report(UploadEvent::Status(name.to_owned())).then_some(()).ok_or(PublishError::Cancelled)
+}
 
-	request.validate()?;
-	if let Some(images) = &request.images {
-		images.validate()?;
+fn report_step(step: UploadStep, report: Report) -> bool {
+	match step {
+		UploadStep::Uploading(progress) => report(UploadEvent::Progress(progress)),
+		UploadStep::Committing => report(UploadEvent::Status("PUBLISH_COMMITTING_CHANGES".to_owned())),
 	}
-	let workspace = Workspace::create()?;
+}
 
-	if request.preview.is_some() {
-		status("PUBLISH_PROCESSING_ICON")?;
-	}
-	let preview = preview(request, &workspace)?;
-
+fn upload_to_remote_storage(
+	request: &UploadRequest,
+	authoring_tools_app_id: u32,
+	preview: Option<&Path>,
+	workspace: &Workspace,
+	report: Report,
+) -> Result<(SteamSession, Published), PublishError> {
 	if request.path.is_some() {
-		status("PUBLISH_PACKING")?;
+		report_status("PUBLISH_PACKING", report)?;
 	}
 	let vpk = request
 		.path
 		.as_deref()
-		.map(|path| package(path, &request.ignore, &workspace, report))
+		.map(|path| package_vpk(path, &request.ignore, workspace, report))
 		.transpose()?;
 
-	status("PUBLISH_STARTING")?;
+	report_status("PUBLISH_STARTING", report)?;
 	let session = match request.id {
-		Some(id) => SteamSession::connect_as_creator(id)?,
-		None => SteamSession::connect(game().authoring_tools_app_id)?,
+		Some(id) => SteamSession::connect_as_creator(id, authoring_tools_app_id)?,
+		None => SteamSession::connect(authoring_tools_app_id)?,
 	};
 	session.delete_stale_files();
 
 	if request.changes_item() {
-		status("PUBLISH_UPLOADING_CONTENT")?;
+		report_status("PUBLISH_UPLOADING_CONTENT", report)?;
 	}
-	let on_step = |step| match step {
-		UploadStep::Uploading(progress) => report(UploadEvent::Progress(progress)),
-		UploadStep::Committing => report(UploadEvent::Status("PUBLISH_COMMITTING_CHANGES".to_owned())),
-	};
-	let mut published = match request.id {
-		Some(id) if !request.changes_item() => Ok(Published {
-			id,
-			needs_legal_agreement: false,
-			images_error: None,
-		}),
+	let on_step = |step| report_step(step, report);
+	let published = match request.id {
+		Some(id) if !request.changes_item() => Ok(Published::unchanged(id)),
 		Some(id) => session.update(
 			id,
 			&ItemChanges {
-				vpk: vpk.as_deref(),
-				preview: preview.as_deref(),
+				content: vpk.as_deref(),
+				preview,
 				title: request.title.as_deref(),
 				description: request.description.as_deref(),
 				visibility: request.visibility,
@@ -293,8 +330,8 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 		),
 		None => session.publish(
 			&NewItem {
-				vpk: vpk.as_deref().ok_or(PublishError::MissingField("path"))?,
-				preview: preview.as_deref().ok_or(PublishError::MissingField("preview"))?,
+				content: vpk.as_deref().ok_or(PublishError::MissingField("path"))?,
+				preview: preview.ok_or(PublishError::MissingField("preview"))?,
 				title: request.title.as_deref().unwrap_or_default(),
 				description: request.description.as_deref().unwrap_or_default(),
 				visibility: request.visibility.unwrap_or(Visibility::Private),
@@ -303,10 +340,80 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 			&on_step,
 		),
 	}?;
+	Ok((session, published))
+}
+
+fn upload_to_ugc(
+	request: &UploadRequest,
+	preview: Option<&Path>,
+	workspace: &Workspace,
+	report: Report,
+) -> Result<(SteamSession, Published), PublishError> {
+	report_status("PUBLISH_STARTING", report)?;
+	let session = SteamSession::connect(game().app_id.0)?;
+	let details = request.id.map(|id| session.item_details(id)).transpose()?;
+	if let (Some(id), false) = (request.id, request.changes_item()) {
+		return Ok((session, Published::unchanged(id)));
+	}
+
+	if request.path.is_some() {
+		report_status("PUBLISH_PACKING", report)?;
+	}
+	let content = request
+		.path
+		.as_deref()
+		.map(|path| gma_folder(path, request, details.as_ref(), workspace, report))
+		.transpose()?;
+	let tags = request.tags.as_ref().map(|tags| [&[ADDON_TAG.to_owned()], tags.as_slice()].concat());
+
+	report_status("PUBLISH_UPLOADING_CONTENT", report)?;
+	let is_new = request.id.is_none();
+	let changes = ItemChanges {
+		content: content.as_deref(),
+		preview,
+		title: request.title.as_deref(),
+		description: request.description.as_deref(),
+		visibility: request.visibility.or(is_new.then_some(Visibility::Private)),
+		tags: tags.as_deref(),
+		change_note: request.changes.as_deref(),
+	};
+	let id = request.id.map_or_else(|| session.create_item(), Ok)?;
+	match session.update_item(id, &changes, &|step| report_step(step, report)) {
+		Ok(published) => Ok((session, published)),
+		Err(error) => {
+			if is_new {
+				session.delete_item(id).ok();
+			}
+			Err(error.into())
+		}
+	}
+}
+
+pub fn upload(request: &UploadRequest, report: Report) -> Result<Published, PublishError> {
+	request.validate()?;
+	if let Some(images) = &request.images {
+		images.validate()?;
+	}
+	if let Some(path) = &request.path {
+		addon_files(path, &request.ignore)?;
+	}
+	let workspace = Workspace::create()?;
+
+	if request.preview.is_some() {
+		report_status("PUBLISH_PROCESSING_ICON", report)?;
+	}
+	let preview = preview(request, &workspace)?;
+
+	let (session, mut published) = match game().upload_system {
+		UploadSystem::RemoteStorage { authoring_tools_app_id } => {
+			upload_to_remote_storage(request, authoring_tools_app_id, preview.as_deref(), &workspace, report)?
+		}
+		UploadSystem::Ugc => upload_to_ugc(request, preview.as_deref(), &workspace, report)?,
+	};
 
 	if let Some(images) = &request.images {
 		let change_note = request.changes.as_deref().filter(|_| !request.changes_item());
-		let sent = status("PUBLISH_UPLOADING_IMAGES")
+		let sent = report_status("PUBLISH_UPLOADING_IMAGES", report)
 			.and_then(|_| session.change_showcase(published.id, images, change_note, &workspace.0));
 		match sent {
 			Err(error) if request.changes_item() => published.images_error = Some(error.to_string()),
@@ -314,8 +421,11 @@ pub fn upload(request: &UploadRequest, report: &dyn Fn(UploadEvent) -> bool) -> 
 		}
 	}
 
-	if request.id.is_none() && status("PUBLISH_FINISHING").is_err() {
-		session.delete(published.id)?;
+	if request.id.is_none() && report_status("PUBLISH_FINISHING", report).is_err() {
+		match game().upload_system {
+			UploadSystem::RemoteStorage { .. } => session.delete(published.id)?,
+			UploadSystem::Ugc => session.delete_item(published.id)?,
+		}
 		return Err(PublishError::Cancelled);
 	}
 	Ok(published)
@@ -340,7 +450,7 @@ pub fn run_upload_process() {
 
 pub fn own_process(arguments: &[&str]) -> std::io::Result<Command> {
 	let mut command = Command::new(std::env::current_exe()?);
-	command.args(arguments);
+	command.args(arguments).args(game_arguments());
 	#[cfg(target_os = "windows")]
 	{
 		use std::os::windows::process::CommandExt;
