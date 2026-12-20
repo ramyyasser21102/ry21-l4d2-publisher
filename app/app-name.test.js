@@ -10,7 +10,7 @@ test('no file that shows the app name still has the old one', () => {
 		'src-tauri/Cargo.toml', 'src-tauri/tauri.conf.json', 'src-tauri/msi/msi.wxs', 'src-tauri/src/cli.rs', 'src-tauri/src/main.rs',
 		'src-tauri/src/steam/mod.rs', '.github/workflows/release.yml',
 	];
-	for (const file of files) assert.doesNotMatch(read(file), /(?<!ry21-)l4d2[ -]publisher/i, file);
+	for (const file of files) assert.doesNotMatch(read(file), /l4d2[ -]publisher/i, file);
 });
 
 test('updates still replace version 1 and find its settings', () => {
