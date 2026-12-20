@@ -115,7 +115,7 @@ pub fn panic(panic: &PanicHookInfo) {
 	let message = format!("{panic}\n{}", Backtrace::force_capture());
 	std::eprintln!("{message}");
 
-	let folder = std::env::temp_dir().join("l4d2publisher/logs");
+	let folder = std::env::temp_dir().join("workshop-publisher/logs");
 	match LOG.try_lock() {
 		Some(mut log) => save_crash(&mut log, &message, &folder),
 		None => save_crash(&mut LogFile::default(), &message, &folder),

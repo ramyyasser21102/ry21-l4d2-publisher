@@ -2,12 +2,12 @@ use parking_lot::{Condvar, Mutex, MutexGuard};
 use serde::Serialize;
 
 use std::{
-	collections::HashSet, path::PathBuf, sync::{atomic::AtomicBool, Arc}
+	collections::HashSet, fs, path::PathBuf, sync::{atomic::AtomicBool, Arc}
 };
 
 use steamworks::{AppId, ClientManager, FileType, ItemState, PublishedFileId, QueryResults, UGC};
 
-use crate::{game, game::Game, game_addons::addon_files, transactions::Transaction};
+use crate::{addon_file::gma::is_compressed_gma, game, game::Game, game_addons::addon_files, transactions::Transaction};
 
 lazy_static! {
 	pub static ref DOWNLOADS: Downloads = Downloads::init();
@@ -61,6 +61,18 @@ fn downloaded_file(ugc: &UGC<ClientManager>, item: PublishedFileId) -> Option<Pa
 	addon_files(game(), &path).next()
 }
 
+fn keep_copy(steam_file: PathBuf, folder: Option<&PathBuf>, item: PublishedFileId, extension: &str) -> PathBuf {
+	let Some(folder) = folder else { return steam_file };
+	let copy = folder.join(format!("{}.{extension}", item.0));
+	match fs::create_dir_all(folder).and_then(|_| fs::copy(&steam_file, &copy)) {
+		Ok(_) => copy,
+		Err(error) => {
+			log!(Warn, "Could not copy {} to {}: {error}", steam_file.display(), copy.display());
+			steam_file
+		}
+	}
+}
+
 fn ready_to_start(waiting: &mut Vec<Download>, in_progress: &[Download]) -> Vec<Download> {
 	let mut ready = Vec::new();
 	for download in std::mem::take(waiting) {
@@ -91,8 +103,12 @@ impl Downloads {
 	}
 
 	fn ready_to_extract(path: PathBuf, item: PublishedFileId) {
-		let size = path.metadata().map(|metadata| metadata.len()).unwrap_or(0);
-		webview_emit!("DownloadReady", (path, item, size));
+		rayon::spawn(move || {
+			let extension = if is_compressed_gma(&path) { "bin" } else { game().format.extension() };
+			let path = keep_copy(path, app_data!().downloads_dir().as_ref(), item, extension);
+			let size = path.metadata().map(|metadata| metadata.len()).unwrap_or(0);
+			webview_emit!("DownloadReady", (path, item, size));
+		});
 	}
 
 	fn fail_download(item: PublishedFileId, error: &'static str) {
@@ -303,6 +319,26 @@ mod tests {
 		assert!(!belongs_to(&LEFT_4_DEAD_2, Some(AppId(4000))));
 		assert!(!belongs_to(&GARRYS_MOD, Some(AppId(550))));
 		assert!(belongs_to(&GARRYS_MOD, None));
+	}
+
+	#[test]
+	fn a_copy_of_the_download_is_kept_in_the_downloads_folder() {
+		let folder = std::env::temp_dir().join(format!("l4d2publisher_copy_{}", std::process::id()));
+		let steam_file = folder.join("steam").join("123_legacy.bin");
+		std::fs::create_dir_all(steam_file.parent().unwrap()).unwrap();
+		std::fs::write(&steam_file, b"VPK").unwrap();
+		let downloads = folder.join("Left 4 Dead 2").join("Downloads");
+
+		let copy = keep_copy(steam_file.clone(), Some(&downloads), PublishedFileId(123), "vpk");
+		let blocked = keep_copy(steam_file.clone(), Some(&steam_file), PublishedFileId(123), "vpk");
+		let without_folder = keep_copy(steam_file.clone(), None, PublishedFileId(123), "vpk");
+		let copied = std::fs::read(&copy);
+		std::fs::remove_dir_all(&folder).unwrap();
+
+		assert_eq!(copy, downloads.join("123.vpk"));
+		assert_eq!(copied.unwrap(), b"VPK");
+		assert_eq!(blocked, steam_file);
+		assert_eq!(without_folder, steam_file);
 	}
 
 	fn download(id: u64) -> Download {

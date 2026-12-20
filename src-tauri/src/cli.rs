@@ -70,7 +70,7 @@ fn command() -> Command {
 			path_argument("extract").short('e').value_name("FILE").help("Extracts a .vpk or .gma file"),
 			path_argument("out")
 				.short('o')
-				.help("Folder to extract to. Defaults to the temp directory")
+				.help("Folder to extract to. Defaults to the game's Extracted folder")
 				.requires("extract"),
 		])
 }
@@ -134,7 +134,7 @@ fn run_upload(arguments: &ArgMatches) -> Result<(), String> {
 }
 
 fn run_extract(path: &PathBuf, out: Option<&PathBuf>) -> Result<(), String> {
-	let destination = out.cloned().map_or(ExtractDestination::Temp, ExtractDestination::Directory);
+	let destination = out.cloned().map_or(ExtractDestination::Extracted, ExtractDestination::Directory);
 	let extracted = AddonFile::open(path)
 		.and_then(|mut vpk| vpk.extract(destination, &transaction!(), out.is_none()))
 		.map_err(|error| error.to_string())?;

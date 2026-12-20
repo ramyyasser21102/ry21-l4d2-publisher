@@ -1,9 +1,7 @@
 <script>
 	import { trimPath } from '../steam.js';
 	import { _ } from 'svelte-i18n';
-	import { gameValues } from '../i18n';
-	import { tippy } from '../tippy.js';
-	import { Box, Folder, Download, FolderAdd } from 'akar-icons-svelte';
+	import { Box, Folder, FolderAdd } from 'akar-icons-svelte';
 	import { invoke } from '@tauri-apps/api/core';
 	import Modal from './Modal.svelte';
 	import * as dialog from '@tauri-apps/plugin-dialog';
@@ -27,16 +25,12 @@
 
 		const dest = click ? this.dataset.dest : null;
 		switch(this.dataset.dest) {
-			case 'tmp':
-				extractPath = [dest, trimPath(AppData.temp_dir), AppSettings.create_folder_on_extract];
+			case 'extracted':
+				extractPath = [dest, trimPath(AppData.extracted_dir), AppSettings.create_folder_on_extract];
 				break;
 
 			case 'addons':
 				extractPath = [dest, destinationFolder('Addons', AppData, PATH_SEPARATOR), AppSettings.create_folder_on_extract];
-				break;
-
-			case 'downloads':
-				extractPath = [dest, trimPath(AppData.downloads_dir), AppSettings.create_folder_on_extract];
 				break;
 
 			default:
@@ -128,19 +122,14 @@
 			<div>{$_('browse')}</div>
 		</button>
 
-		<button type="button" class="destination" disabled={!AppData.temp_dir} class:active={extractPath[0] === 'tmp'} use:tippy={$_('extract_open_tip', { values: gameValues() })} on:mouseover={extractDestHover} on:click={updateExtractDest} on:mouseleave={extractDestHoverLeave} data-dest="tmp">
+		<button type="button" class="destination" disabled={!AppData.extracted_dir} class:active={extractPath[0] === 'extracted'} on:mouseover={extractDestHover} on:click={updateExtractDest} on:mouseleave={extractDestHoverLeave} data-dest="extracted">
 			<FolderAdd/>
-			<div>{$_('open')}</div>
+			<div>{$_('extracted_folder')}</div>
 		</button>
 
 		<button type="button" class="destination" disabled={!AppData.game_dir} class:active={extractPath[0] === 'addons'} on:mouseover={extractDestHover} on:mouseleave={extractDestHoverLeave} on:click={updateExtractDest} data-dest="addons">
 			<Box/>
 			<div>{$_('addons_folder')}</div>
-		</button>
-
-		<button type="button" class="destination" disabled={!AppData.downloads_dir} class:active={extractPath[0] === 'downloads'} on:mouseover={extractDestHover} on:mouseleave={extractDestHoverLeave} on:click={updateExtractDest} data-dest="downloads">
-			<Download/>
-			<div>{$_('downloads_folder')}</div>
 		</button>
 	</div>
 

@@ -1,4 +1,4 @@
-const KNOWN_FOLDERS = { tmp: 'Temp', addons: 'Addons', downloads: 'Downloads' };
+const KNOWN_FOLDERS = { extracted: 'Extracted', addons: 'Addons' };
 
 export function extractDestination(choice, path, createFolder) {
 	if (choice === 'browse') return createFolder ? { NamedDirectory: path } : { Directory: path };
@@ -7,7 +7,6 @@ export function extractDestination(choice, path, createFolder) {
 
 export function destinationFolder(destination, folders, separator) {
 	if (typeof destination === 'object') return destination.NamedDirectory ?? destination.Directory;
-	if (destination === 'Temp') return folders.temp_dir;
-	if (destination === 'Downloads') return folders.downloads_dir ?? '';
+	if (destination === 'Extracted') return folders.extracted_dir ?? '';
 	return folders.game_dir ? [folders.game_dir, ...folders.game.addons_folder.split('/')].join(separator) : '';
 }
