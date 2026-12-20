@@ -125,7 +125,7 @@
 				<Logo/>
 				<h2>Workshop Publisher</h2>
 				<div class="mono">v{AppData.version}</div>
-				<a class="color" href="https://github.com/ramyyasser21102/ry21-l4d2-publisher" target="_blank">{$_('settings.about.project')}</a>
+				<a class="color" href="https://github.com/ramyyasser21102/ry21-workshop-publisher" target="_blank">{$_('settings.about.project')}</a>
 				<a class="color" href="https://github.com/WilliamVenner/gmpublisher/" target="_blank">{$_('based_on')}</a>
 			</div>
 		{/if}
