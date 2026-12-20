@@ -58,7 +58,7 @@
 <nav>
 	{#await steamUser}
 		<img src="/img/steam_anonymous.jpg" id="avatar"/>
-		<span id="greeting">{$_('loading')}</span>
+		<span id="greeting">{$_('greetings.' + timeOfDay + '.anon', { values: { title } })}</span>
 	{:then [name, avatar]}
 		<img src="data:image/png;base64,{avatar}" id="avatar"/>
 		<span id="greeting">{$_('greetings.' + timeOfDay, { values: { title, name } })}</span>
