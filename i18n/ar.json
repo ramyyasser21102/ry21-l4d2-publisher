@@ -5,12 +5,16 @@
 	"my_workshop": "ورشتي",
 	"loading": "جارٍ التحميل...",
 	"greetings": {
-		"morning": "صباح الخير يا \u2068{name}\u2069!",
-		"morning.anon": "صباح الخير!",
-		"afternoon": "مساء الخير يا \u2068{name}\u2069!",
-		"afternoon.anon": "مساء الخير!",
-		"evening": "مساء الخير يا \u2068{name}\u2069!",
-		"evening.anon": "مساء الخير!"
+		"morning": "صباح الخير أيها {title} \u2068{name}\u2069!",
+		"morning.anon": "صباح الخير أيها {title}!",
+		"afternoon": "مساء الخير أيها {title} \u2068{name}\u2069!",
+		"afternoon.anon": "مساء الخير أيها {title}!",
+		"evening": "مساء الخير أيها {title} \u2068{name}\u2069!",
+		"evening.anon": "مساء الخير أيها {title}!"
+	},
+	"titles": {
+		"left4dead2": "الناجي",
+		"garrysmod": "المودر"
 	},
 	"game": "اللعبة",
 	"choose_game_busy": "انتظر حتى تنتهي المهام الجارية قبل تغيير اللعبة",

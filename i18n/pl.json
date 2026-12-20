@@ -6,12 +6,16 @@
 	"my_workshop": "Mój Warsztat",
 	"loading": "Ładowanie...",
 	"greetings": {
-		"morning": "Dobrego ranka, {name}!",
-		"morning.anon": "Dobrego ranka!",
-		"afternoon": "Dzień dobry, {name}!",
-		"afternoon.anon": "Dzień dobry!",
-		"evening": "Dobry wieczór, {name}!",
-		"evening.anon": "Dobry wieczór!"
+		"morning": "Dobrego ranka, {title} {name}!",
+		"morning.anon": "Dobrego ranka, {title}!",
+		"afternoon": "Dzień dobry, {title} {name}!",
+		"afternoon.anon": "Dzień dobry, {title}!",
+		"evening": "Dobry wieczór, {title} {name}!",
+		"evening.anon": "Dobry wieczór, {title}!"
+	},
+	"titles": {
+		"left4dead2": "ocalały",
+		"garrysmod": "moderze"
 	},
 	"game": "Gra",
 	"choose_game_busy": "Zanim zmienisz grę, poczekaj na zakończenie trwających zadań",

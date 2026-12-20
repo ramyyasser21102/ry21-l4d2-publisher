@@ -51,6 +51,8 @@
 	}
 
 	let steamUser = invoke('get_current_user');
+
+	$: title = $_('titles.' + AppData.game.id);
 </script>
 
 <nav>
@@ -59,10 +61,10 @@
 		<span id="greeting">{$_('loading')}</span>
 	{:then [name, avatar]}
 		<img src="data:image/png;base64,{avatar}" id="avatar"/>
-		<span id="greeting">{$_('greetings.' + timeOfDay, { values: { name } })}</span>
+		<span id="greeting">{$_('greetings.' + timeOfDay, { values: { title, name } })}</span>
 	{:catch}
 		<img src="/img/steam_anonymous.jpg" id="avatar"/>
-		<span id="greeting">{$_('greetings.' + timeOfDay + '.anon')}</span>
+		<span id="greeting">{$_('greetings.' + timeOfDay + '.anon', { values: { title } })}</span>
 	{/await}
 
 	<Search/>

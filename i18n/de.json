@@ -43,12 +43,16 @@
 	"my_workshop": "Mein Workshop",
 	"loading": "Lädt...",
 	"greetings": {
-		"morning": "Guten Morgen, {name}!",
-		"morning.anon": "Guten Morgen!",
-		"afternoon": "Guten Tag, {name}!",
-		"afternoon.anon": "Guten Tag!",
-		"evening": "Guten Abend, {name}!",
-		"evening.anon": "Guten Abend!"
+		"morning": "Guten Morgen, {title} {name}!",
+		"morning.anon": "Guten Morgen, {title}!",
+		"afternoon": "Guten Tag, {title} {name}!",
+		"afternoon.anon": "Guten Tag, {title}!",
+		"evening": "Guten Abend, {title} {name}!",
+		"evening.anon": "Guten Abend, {title}!"
+	},
+	"titles": {
+		"left4dead2": "Überlebender",
+		"garrysmod": "Modder"
 	},
 	"game": "Spiel",
 	"choose_game_busy": "Warte, bis die laufenden Aufgaben fertig sind, bevor du das Spiel wechselst",

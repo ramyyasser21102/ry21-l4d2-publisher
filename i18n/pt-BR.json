@@ -5,12 +5,16 @@
 	"my_workshop": "Minha Oficina",
 	"loading": "Carregando...",
 	"greetings": {
-		"morning": "Bom dia, {name}!",
-		"morning.anon": "Bom dia!",
-		"afternoon": "Boa tarde, {name}!",
-		"afternoon.anon": "Boa tarde!",
-		"evening": "Boa noite, {name}!",
-		"evening.anon": "Boa noite!"
+		"morning": "Bom dia, {title} {name}!",
+		"morning.anon": "Bom dia, {title}!",
+		"afternoon": "Boa tarde, {title} {name}!",
+		"afternoon.anon": "Boa tarde, {title}!",
+		"evening": "Boa noite, {title} {name}!",
+		"evening.anon": "Boa noite, {title}!"
+	},
+	"titles": {
+		"left4dead2": "sobrevivente",
+		"garrysmod": "modder"
 	},
 	"game": "Jogo",
 	"choose_game_busy": "Aguarde o término das tarefas em andamento antes de trocar de jogo",

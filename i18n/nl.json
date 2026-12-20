@@ -5,12 +5,16 @@
 	"my_workshop": "Mijn Workshop",
 	"loading": "Laden...",
 	"greetings": {
-		"morning": "Goede morgen, {name}!",
-		"morning.anon": "Goede morgen!",
-		"afternoon": "Goede middag, {name}!",
-		"afternoon.anon": "Goede middag!",
-		"evening": "Goede avond, {name}!",
-		"evening.anon": "Goede avond!"
+		"morning": "Goede morgen, {title} {name}!",
+		"morning.anon": "Goede morgen, {title}!",
+		"afternoon": "Goede middag, {title} {name}!",
+		"afternoon.anon": "Goede middag, {title}!",
+		"evening": "Goede avond, {title} {name}!",
+		"evening.anon": "Goede avond, {title}!"
+	},
+	"titles": {
+		"left4dead2": "overlevende",
+		"garrysmod": "modmaker"
 	},
 	"game": "Spel",
 	"choose_game_busy": "Wacht tot de lopende taken klaar zijn voordat je van spel wisselt",

@@ -5,12 +5,16 @@
 	"my_workshop": "Mon Workshop",
 	"loading": "Chargement...",
 	"greetings": {
-		"morning": "Bonjour, {name} !",
-		"morning.anon": "Bonjour !",
-		"afternoon": "Bon après-midi, {name} !",
-		"afternoon.anon": "Bon après-midi !",
-		"evening": "Bonne soirée, {name} !",
-		"evening.anon": "Bonsoir !"
+		"morning": "Bonjour, {title} {name} !",
+		"morning.anon": "Bonjour, {title} !",
+		"afternoon": "Bon après-midi, {title} {name} !",
+		"afternoon.anon": "Bon après-midi, {title} !",
+		"evening": "Bonne soirée, {title} {name} !",
+		"evening.anon": "Bonsoir, {title} !"
+	},
+	"titles": {
+		"left4dead2": "survivant",
+		"garrysmod": "moddeur"
 	},
 	"game": "Jeu",
 	"choose_game_busy": "Attendez la fin des tâches en cours avant de changer de jeu",
