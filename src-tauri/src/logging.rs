@@ -1,7 +1,9 @@
 use std::{
 	backtrace::Backtrace,
-	fs::OpenOptions,
+	fs::{self, File, OpenOptions},
+	io,
 	panic::PanicHookInfo,
+	path::Path,
 	sync::mpsc::{self, Sender},
 };
 
@@ -24,17 +26,17 @@ lazy_static! {
 	pub static ref LOG_CHANNEL: Sender<LogMessage> = {
 		let (tx, rx) = mpsc::channel();
 		std::thread::spawn(move || {
-			use std::{fs::File, io::Write};
+			use std::io::Write;
 
 			if let Err(err) = std::fs::create_dir_all(&*LOGS_DIR) {
 				return std::eprintln!("Failed to create logs directory: {:#?}", err);
 			}
 
-			let mut stdout = match File::create(LOGS_DIR.join("stdout.log")) {
+			let mut stdout = match open_log(&LOGS_DIR, "stdout") {
 				Ok(f) => f,
 				Err(err) => return std::eprintln!("Failed to open stdout log file: {:#?}", err),
 			};
-			let mut stderr = match File::create(LOGS_DIR.join("stderr.log")) {
+			let mut stderr = match open_log(&LOGS_DIR, "stderr") {
 				Ok(f) => f,
 				Err(err) => return std::eprintln!("Failed to open stderr log file: {:#?}", err),
 			};
@@ -54,6 +56,12 @@ lazy_static! {
 		});
 		tx
 	};
+}
+
+fn open_log(folder: &Path, name: &str) -> io::Result<File> {
+	let log = folder.join(format!("{name}.log"));
+	fs::rename(&log, folder.join(format!("{name}.previous.log"))).ok();
+	OpenOptions::new().append(true).create(true).open(log)
 }
 
 #[macro_export]
@@ -93,4 +101,40 @@ pub fn panic(panic: &PanicHookInfo) {
 	}
 
 	std::eprintln!("{}\n{}", panic, backtrace);
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use std::{io::Write, path::PathBuf};
+
+	fn empty_folder(name: &str) -> PathBuf {
+		let folder = std::env::temp_dir().join(format!("l4d2publisher_{name}_{}", std::process::id()));
+		fs::remove_dir_all(&folder).ok();
+		fs::create_dir_all(&folder).unwrap();
+		folder
+	}
+
+	#[test]
+	fn the_log_of_the_previous_run_is_kept() {
+		let folder = empty_folder("previous_log");
+		for run in ["first run", "second run"] {
+			open_log(&folder, "stderr").unwrap().write_all(run.as_bytes()).unwrap();
+		}
+		open_log(&folder, "stderr").unwrap();
+		assert_eq!(fs::read_to_string(folder.join("stderr.previous.log")).unwrap_or_default(), "second run");
+		assert_eq!(fs::read_to_string(folder.join("stderr.log")).unwrap(), "");
+		fs::remove_dir_all(folder).unwrap();
+	}
+
+	#[test]
+	fn a_crash_message_is_not_written_over() {
+		let folder = empty_folder("crash_message");
+		let mut log = open_log(&folder, "stderr").unwrap();
+		log.write_all(b"start\n").unwrap();
+		OpenOptions::new().append(true).open(folder.join("stderr.log")).unwrap().write_all(b"crash\n").unwrap();
+		log.write_all(b"later\n").unwrap();
+		assert_eq!(fs::read_to_string(folder.join("stderr.log")).unwrap(), "start\ncrash\nlater\n");
+		fs::remove_dir_all(folder).unwrap();
+	}
 }
