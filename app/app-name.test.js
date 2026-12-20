@@ -16,7 +16,7 @@ test('no file that shows the app name still has the old one', () => {
 test('updates still replace version 1 and find its settings', () => {
 	const config = JSON.parse(read('src-tauri/tauri.conf.json'));
 	assert.equal(config.productName, 'Workshop Publisher');
-	assert.equal(config.identifier, 'com.ry21.l4d2publisher');
+	assert.equal(config.identifier, 'com.ry21.workshop-publisher');
 	assert.equal(config.bundle.windows.wix.upgradeCode, 'B1D488BC-D416-4610-9814-EC70B5E630D7');
 	assert.match(read('src-tauri/src/appdata.rs'), /l4d2publisher\/settings\.json/);
 });
