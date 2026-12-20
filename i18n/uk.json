@@ -5,12 +5,16 @@
 	"my_workshop": "Моя майстерня",
 	"loading": "Завантаження...",
 	"greetings": {
-		"morning": "Добрий ранок, {name}!",
-		"morning.anon": "Добрий ранок!",
-		"afternoon": "Добрий день, {name}!",
-		"afternoon.anon": "Добрий день!",
-		"evening": "Добрий вечір, {name}!",
-		"evening.anon": "Добрий вечір!"
+		"morning": "Доброго раночку, {title} {name}!",
+		"morning.anon": "Доброго раночку, {title}!",
+		"afternoon": "Привіт, {title} {name}!",
+		"afternoon.anon": "Привіт, {title}!",
+		"evening": "Доброго вечора, {title} {name}!",
+		"evening.anon": "Доброго вечора, {title}!"
+	},
+	"titles": {
+		"left4dead2": "вцілілий",
+		"garrysmod": "модмейкере"
 	},
 	"game": "Гра",
 	"choose_game_busy": "Дочекайтеся завершення поточних завдань, перш ніж змінювати гру",

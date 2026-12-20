@@ -5,12 +5,16 @@
 	"my_workshop": "내 창작마당",
 	"loading": "로딩...",
 	"greetings": {
-		"morning": "좋은 아침입니다, {name}!",
-		"morning.anon": "좋은 아침입니다!",
-		"afternoon": "오늘 하루 수고하셨습니다, {name}!",
-		"afternoon.anon": "오늘 하루 수고하셨습니다!",
-		"evening": "좋은 하루 되세요, {name}!",
-		"evening.anon": "좋은 하루 되세요!"
+		"morning": "굿모닝, {title} {name}!",
+		"morning.anon": "굿모닝, {title}!",
+		"afternoon": "안녕, {title} {name}!",
+		"afternoon.anon": "안녕, {title}!",
+		"evening": "굿이브닝, {title} {name}!",
+		"evening.anon": "굿이브닝, {title}!"
+	},
+	"titles": {
+		"left4dead2": "생존자",
+		"garrysmod": "모더"
 	},
 	"game": "게임",
 	"choose_game_busy": "게임을 바꾸기 전에 실행 중인 작업이 끝날 때까지 기다려 주세요",

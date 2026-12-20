@@ -5,12 +5,16 @@
 	"my_workshop": "Mi Workshop",
 	"loading": "Cargando...",
 	"greetings": {
-		"morning": "¡Buenos días, {name}!",
-		"morning.anon": "¡Buenos días!",
-		"afternoon": "¡Buenas tardes, {name}!",
-		"afternoon.anon": "¡Buenas tardes!",
-		"evening": "¡Buenas noches, {name}!",
-		"evening.anon": "¡Buenas noches!"
+		"morning": "¡Arriba, {title} {name}!",
+		"morning.anon": "¡Arriba, {title}!",
+		"afternoon": "¡Buenas, {title} {name}!",
+		"afternoon.anon": "¡Buenas, {title}!",
+		"evening": "¡Buenas noches, {title} {name}!",
+		"evening.anon": "¡Buenas noches, {title}!"
+	},
+	"titles": {
+		"left4dead2": "superviviente",
+		"garrysmod": "modder"
 	},
 	"game": "Juego",
 	"choose_game_busy": "Espera a que terminen las tareas en curso antes de cambiar de juego",

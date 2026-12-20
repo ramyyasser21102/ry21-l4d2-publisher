@@ -119,3 +119,17 @@ test('every language explains the game picker', () => {
 		if (file !== 'en.json') assert.notEqual(strings.choose_game_busy, english.choose_game_busy, file);
 	}
 });
+
+
+test('every language greets the players of every game', () => {
+	const games = [...fs.readFileSync(new URL('../src-tauri/src/game.rs', import.meta.url), 'utf8').matchAll(/^\tid: "(\w+)"/gm)].map(match => match[1]);
+	assert.ok(games.length >= 2);
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const { titles, greetings } = readStrings(file.replace('.json', ''));
+		for (const game of games) assert.ok(titles?.[game], `${file} is missing titles/${game}`);
+		for (const time of ['morning', 'afternoon', 'evening']) {
+			assert.deepEqual(placeholders(greetings[time]), ['name', 'title'], `${file} ${time}`);
+			assert.deepEqual(placeholders(greetings[`${time}.anon`]), ['title'], `${file} ${time}.anon`);
+		}
+	}
+});

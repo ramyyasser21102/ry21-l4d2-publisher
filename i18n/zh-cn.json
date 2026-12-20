@@ -5,12 +5,16 @@
 	"my_workshop": "我的创意工坊物品",
 	"loading": "载入中...",
 	"greetings": {
-		"morning": "早安，{name}！",
-		"morning.anon": "早安！",
-		"afternoon": "下午好，{name}！",
-		"afternoon.anon": "下午好！",
-		"evening": "晚上好，{name}！",
-		"evening.anon": "晚上好！"
+		"morning": "早呀，{title} {name}！",
+		"morning.anon": "早呀，{title}！",
+		"afternoon": "嗨，{title} {name}！",
+		"afternoon.anon": "嗨，{title}！",
+		"evening": "晚上好呀，{title} {name}！",
+		"evening.anon": "晚上好呀，{title}！"
+	},
+	"titles": {
+		"left4dead2": "幸存者",
+		"garrysmod": "模组作者"
 	},
 	"game": "游戏",
 	"choose_game_busy": "请等待正在运行的任务完成后再切换游戏",

@@ -5,12 +5,16 @@
 	"my_workshop": "Atölyem",
 	"loading": "Yükleniyor...",
 	"greetings": {
-		"morning": "Günaydın, {name}!",
-		"morning.anon": "Günaydın!",
-		"afternoon": "İyi öğlenler, {name}!",
-		"afternoon.anon": "İyi öğlenler!",
-		"evening": "İyi akşamlar, {name}!",
-		"evening.anon": "İyi akşamlar!"
+		"morning": "Günaydın, {title} {name}!",
+		"morning.anon": "Günaydın, {title}!",
+		"afternoon": "Selam, {title} {name}!",
+		"afternoon.anon": "Selam, {title}!",
+		"evening": "Naber, {title} {name}!",
+		"evening.anon": "Naber, {title}!"
+	},
+	"titles": {
+		"left4dead2": "hayatta kalan",
+		"garrysmod": "modcu"
 	},
 	"game": "Oyun",
 	"choose_game_busy": "Oyunu değiştirmeden önce çalışan görevlerin bitmesini bekleyin",
