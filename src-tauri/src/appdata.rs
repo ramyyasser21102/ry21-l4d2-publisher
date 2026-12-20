@@ -155,19 +155,6 @@ impl Settings {
 	pub fn sanitize(&mut self) {
 		self.my_workshop_local_paths.retain(|_, path| path.is_absolute());
 
-		match &self.extract_destination {
-			ExtractDestination::Downloads => {
-				if app_data!().downloads_dir().is_none() {
-					self.extract_destination = ExtractDestination::default();
-				}
-			}
-			ExtractDestination::Addons => {
-				if app_data!().game_dir().is_none() {
-					self.extract_destination = ExtractDestination::default();
-				}
-			}
-			_ => {}
-		}
 	}
 }
 
@@ -504,6 +491,13 @@ mod tests {
 		let mut settings = Settings { extract_destination: ExtractDestination::NamedDirectory(missing.clone()), ..Default::default() };
 		settings.sanitize();
 		assert!(matches!(settings.extract_destination, ExtractDestination::NamedDirectory(path) if path == missing));
+	}
+
+	#[test]
+	fn a_game_that_is_not_found_does_not_change_the_extract_destination() {
+		let mut settings = Settings { extract_destination: ExtractDestination::Addons, ..Default::default() };
+		settings.sanitize();
+		assert!(matches!(settings.extract_destination, ExtractDestination::Addons));
 	}
 
 	#[test]
