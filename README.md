@@ -20,6 +20,8 @@ This is a modified version of [gmpublisher](https://github.com/WilliamVenner/gmp
 
 Windows, with Steam running and signed in to an account that owns the game. The Linux and macOS code from gmpublisher is still here, but it is not tested.
 
+The app window needs Microsoft Edge WebView2. The installer downloads it when it is missing. If it was removed later, install the app again.
+
 ## Command line
 
 ```

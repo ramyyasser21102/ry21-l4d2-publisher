@@ -64,8 +64,9 @@
 
 <Sidebar id="nav-sidebar">
 	<select id="game" aria-label={$_('game')} value={AppData.game.id} on:change={chooseGame}>
+		<button type="button"><img src="/img/{AppData.game.id}/icon.jpg" alt="" width="20" height="20"/>{AppData.game.name}</button>
 		{#each AppData.games as { id, name }}
-			<option value={id}>{name}</option>
+			<option value={id}><img src="/img/{id}/icon.jpg" alt="" width="20" height="20"/>{name}</option>
 		{/each}
 	</select>
 	{#each $pages as choice, i}

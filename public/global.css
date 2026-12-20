@@ -328,6 +328,40 @@ option {
 	background: var(--surface);
 	color: var(--text);
 }
+@supports (appearance: base-select) {
+	select#game, select#game::picker(select) {
+		appearance: base-select;
+	}
+	select#game {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	select#game::picker(select) {
+		margin-top: var(--space-1);
+		padding: var(--space-1);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+	}
+	select#game option, select#game > button {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	select#game option {
+		padding: var(--space-2);
+		border-radius: var(--radius-sm);
+		cursor: pointer;
+	}
+	select#game option:hover, select#game option:focus-visible {
+		background: var(--surface-hover);
+	}
+	select#game option::checkmark {
+		order: 1;
+		margin-inline-start: auto;
+	}
+}
 
 .panel {
 	background: var(--bg-sidebar);
