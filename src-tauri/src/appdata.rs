@@ -45,6 +45,22 @@ fn temp_folder(chosen: Option<&PathBuf>, game: &Game) -> PathBuf {
 	chosen.filter(|folder| folder.is_dir()).cloned().unwrap_or_else(|| TEMP_DIR.join(game.id))
 }
 
+fn remove_old_webview_folder(local_data: &Path) {
+	let old = local_data.join("com.ry21.l4d2publisher");
+	if old.is_dir() {
+		match fs::remove_dir_all(&old) {
+			Ok(()) => println!("Removed the old WebView folder {}", old.display()),
+			Err(error) => log!(Warn, "Could not remove the old WebView folder {}: {error}", old.display()),
+		}
+	}
+}
+
+pub fn remove_old_webview_data() {
+	if let Some(local_data) = dirs_next::data_local_dir() {
+		remove_old_webview_folder(&local_data);
+	}
+}
+
 pub fn now_in_seconds() -> u64 {
 	SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_secs())
 }
@@ -534,6 +550,23 @@ mod tests {
 		assert_eq!(with(true, None), None);
 		assert_eq!(with(true, Some("logs".into())), None);
 		assert!(!Settings::default().save_logs);
+	}
+
+	#[test]
+	fn the_webview_folder_of_the_old_identifier_is_removed() {
+		let local = std::env::temp_dir().join(format!("l4d2publisher_local_{}", std::process::id()));
+		let old = local.join("com.ry21.l4d2publisher").join("EBWebView");
+		let other = local.join("com.ry21.workshop-publisher").join("EBWebView");
+		fs::create_dir_all(&old).unwrap();
+		fs::create_dir_all(&other).unwrap();
+		fs::write(old.join("cache"), b"old").unwrap();
+
+		remove_old_webview_folder(&local);
+		remove_old_webview_folder(&local);
+		let left: Vec<_> = local.read_dir().unwrap().map(|entry| entry.unwrap().file_name()).collect();
+		fs::remove_dir_all(&local).unwrap();
+
+		assert_eq!(left, ["com.ry21.workshop-publisher"]);
 	}
 
 	#[test]

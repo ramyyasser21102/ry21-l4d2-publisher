@@ -102,6 +102,7 @@ fn main() {
 	let settings = appdata::Settings::init();
 	LOG.lock().save_to(settings.logs_folder());
 	println!("Workshop Publisher v{}", env!("CARGO_PKG_VERSION"));
+	appdata::remove_old_webview_data();
 
 	#[cfg(debug_assertions)]
 	deadlock_watchdog();
