@@ -134,13 +134,17 @@ impl AddonFile {
 		})
 	}
 
+	pub(super) fn may_replace(&self, path: &Path, temp_dir: &Path) -> bool {
+		self.id.is_some() || path.starts_with(temp_dir)
+	}
+
 	pub(super) fn unpack_replacing(
 		&self,
 		path: PathBuf,
-		mode: &ExtractionOverwriteMode,
+		mode: Option<&ExtractionOverwriteMode>,
 		on_progress: &(dyn Fn(f64) -> bool + Sync),
 	) -> Result<PathBuf, AddonError> {
-		if path.exists() && matches!(mode, ExtractionOverwriteMode::Overwrite) {
+		if path.exists() && matches!(mode, Some(ExtractionOverwriteMode::Overwrite)) {
 			return self.unpack(&path, on_progress).map(|_| path);
 		}
 
@@ -149,7 +153,11 @@ impl AddonFile {
 			fs::remove_dir_all(&unpacked).ok();
 			return Err(error);
 		}
-		let destination = clear_existing(path, mode);
+		let destination = match mode {
+			Some(mode) => clear_existing(path, mode),
+			None if path.exists() => return Ok(unpacked),
+			None => path,
+		};
 		Ok(if fs::rename(&unpacked, &destination).is_ok() { destination } else { unpacked })
 	}
 
@@ -166,7 +174,9 @@ impl AddonFile {
 				return self.unpack(&path, &on_progress).map(|_| path);
 			}
 			let mode = app_data!().settings.read().extract_overwrite_mode.clone();
-			self.unpack_replacing(destination.path(&self.extracted_name), &mode, &on_progress)
+			let path = destination.path(&self.extracted_name);
+			let mode = self.may_replace(&path, &app_data!().temp_dir()).then_some(&mode);
+			self.unpack_replacing(path, mode, &on_progress)
 		});
 		finish(&result, transaction);
 		if let (Ok(destination), true) = (&result, open_after_extract) {
