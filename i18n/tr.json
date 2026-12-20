@@ -7,10 +7,10 @@
 	"greetings": {
 		"morning": "Günaydın, {title} {name}!",
 		"morning.anon": "Günaydın, {title}!",
-		"afternoon": "İyi öğlenler, {title} {name}!",
-		"afternoon.anon": "İyi öğlenler, {title}!",
-		"evening": "İyi akşamlar, {title} {name}!",
-		"evening.anon": "İyi akşamlar, {title}!"
+		"afternoon": "Selam, {title} {name}!",
+		"afternoon.anon": "Selam, {title}!",
+		"evening": "Naber, {title} {name}!",
+		"evening.anon": "Naber, {title}!"
 	},
 	"titles": {
 		"left4dead2": "hayatta kalan",

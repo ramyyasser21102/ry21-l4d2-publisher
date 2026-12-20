@@ -5,10 +5,10 @@
 	"my_workshop": "Mi Workshop",
 	"loading": "Cargando...",
 	"greetings": {
-		"morning": "¡Buenos días, {title} {name}!",
-		"morning.anon": "¡Buenos días, {title}!",
-		"afternoon": "¡Buenas tardes, {title} {name}!",
-		"afternoon.anon": "¡Buenas tardes, {title}!",
+		"morning": "¡Arriba, {title} {name}!",
+		"morning.anon": "¡Arriba, {title}!",
+		"afternoon": "¡Buenas, {title} {name}!",
+		"afternoon.anon": "¡Buenas, {title}!",
 		"evening": "¡Buenas noches, {title} {name}!",
 		"evening.anon": "¡Buenas noches, {title}!"
 	},

@@ -5,12 +5,12 @@
 	"my_workshop": "내 창작마당",
 	"loading": "로딩...",
 	"greetings": {
-		"morning": "좋은 아침입니다, {title} {name}!",
-		"morning.anon": "좋은 아침입니다, {title}!",
-		"afternoon": "오늘 하루 수고하셨습니다, {title} {name}!",
-		"afternoon.anon": "오늘 하루 수고하셨습니다, {title}!",
-		"evening": "좋은 하루 되세요, {title} {name}!",
-		"evening.anon": "좋은 하루 되세요, {title}!"
+		"morning": "굿모닝, {title} {name}!",
+		"morning.anon": "굿모닝, {title}!",
+		"afternoon": "안녕, {title} {name}!",
+		"afternoon.anon": "안녕, {title}!",
+		"evening": "굿이브닝, {title} {name}!",
+		"evening.anon": "굿이브닝, {title}!"
 	},
 	"titles": {
 		"left4dead2": "생존자",

@@ -11,10 +11,10 @@ Two small changes before v2.0.0, each in its own branch and pull request:
 
 | Game | With a Steam name | Without one |
 | --- | --- | --- |
-| Left 4 Dead 2 | Good evening, survivor {name}! | Good evening, survivor! |
-| Garry's Mod | Good evening, modder {name}! | Good evening, modder! |
+| Left 4 Dead 2 | Evening, survivor {name}! | Evening, survivor! |
+| Garry's Mod | Evening, modder {name}! | Evening, modder! |
 
-Morning and afternoon work the same way.
+Morning and afternoon work the same way. The greetings are casual in every language, and Arabic uses the Egyptian dialect. The greeting without a name is also shown until Steam answers.
 
 - `i18n/*.json` (13 languages): add a `titles` group with one text per game id (`left4dead2`, `garrysmod`), and put `{title}` in the six `greetings` texts. Arabic keeps its direction marks around the name.
 - `app/components/Navbar.svelte`: pass `title`, looked up with `titles.` + `AppData.game.id`, to both greetings.
@@ -23,7 +23,7 @@ Morning and afternoon work the same way.
 | Language | Left 4 Dead 2 | Garry's Mod |
 | --- | --- | --- |
 | en | survivor | modder |
-| ar | الناجي (after أيها) | المودر (after أيها) |
+| ar | ناجي (after يا) | مودر (after يا) |
 | de | Überlebender | Modder |
 | es | superviviente | modder |
 | fr | survivant | moddeur |

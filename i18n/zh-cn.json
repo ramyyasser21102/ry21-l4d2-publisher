@@ -5,12 +5,12 @@
 	"my_workshop": "我的创意工坊物品",
 	"loading": "载入中...",
 	"greetings": {
-		"morning": "早安，{title} {name}！",
-		"morning.anon": "早安，{title}！",
-		"afternoon": "下午好，{title} {name}！",
-		"afternoon.anon": "下午好，{title}！",
-		"evening": "晚上好，{title} {name}！",
-		"evening.anon": "晚上好，{title}！"
+		"morning": "早呀，{title} {name}！",
+		"morning.anon": "早呀，{title}！",
+		"afternoon": "嗨，{title} {name}！",
+		"afternoon.anon": "嗨，{title}！",
+		"evening": "晚上好呀，{title} {name}！",
+		"evening.anon": "晚上好呀，{title}！"
 	},
 	"titles": {
 		"left4dead2": "幸存者",

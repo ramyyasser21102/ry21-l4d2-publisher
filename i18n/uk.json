@@ -5,12 +5,12 @@
 	"my_workshop": "Моя майстерня",
 	"loading": "Завантаження...",
 	"greetings": {
-		"morning": "Добрий ранок, {title} {name}!",
-		"morning.anon": "Добрий ранок, {title}!",
-		"afternoon": "Добрий день, {title} {name}!",
-		"afternoon.anon": "Добрий день, {title}!",
-		"evening": "Добрий вечір, {title} {name}!",
-		"evening.anon": "Добрий вечір, {title}!"
+		"morning": "Доброго раночку, {title} {name}!",
+		"morning.anon": "Доброго раночку, {title}!",
+		"afternoon": "Привіт, {title} {name}!",
+		"afternoon.anon": "Привіт, {title}!",
+		"evening": "Доброго вечора, {title} {name}!",
+		"evening.anon": "Доброго вечора, {title}!"
 	},
 	"titles": {
 		"left4dead2": "вцілілий",

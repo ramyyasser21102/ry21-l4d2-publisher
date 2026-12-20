@@ -5,12 +5,12 @@
 	"my_workshop": "Minha Oficina",
 	"loading": "Carregando...",
 	"greetings": {
-		"morning": "Bom dia, {title} {name}!",
-		"morning.anon": "Bom dia, {title}!",
-		"afternoon": "Boa tarde, {title} {name}!",
-		"afternoon.anon": "Boa tarde, {title}!",
-		"evening": "Boa noite, {title} {name}!",
-		"evening.anon": "Boa noite, {title}!"
+		"morning": "Bora acordar, {title} {name}!",
+		"morning.anon": "Bora acordar, {title}!",
+		"afternoon": "Fala, {title} {name}!",
+		"afternoon.anon": "Fala, {title}!",
+		"evening": "E aí, {title} {name}!",
+		"evening.anon": "E aí, {title}!"
 	},
 	"titles": {
 		"left4dead2": "sobrevivente",

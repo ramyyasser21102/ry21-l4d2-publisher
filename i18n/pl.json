@@ -6,12 +6,12 @@
 	"my_workshop": "Mój Warsztat",
 	"loading": "Ładowanie...",
 	"greetings": {
-		"morning": "Dobrego ranka, {title} {name}!",
-		"morning.anon": "Dobrego ranka, {title}!",
-		"afternoon": "Dzień dobry, {title} {name}!",
-		"afternoon.anon": "Dzień dobry, {title}!",
-		"evening": "Dobry wieczór, {title} {name}!",
-		"evening.anon": "Dobry wieczór, {title}!"
+		"morning": "Dzień doberek, {title} {name}!",
+		"morning.anon": "Dzień doberek, {title}!",
+		"afternoon": "Siema, {title} {name}!",
+		"afternoon.anon": "Siema, {title}!",
+		"evening": "Siemanko, {title} {name}!",
+		"evening.anon": "Siemanko, {title}!"
 	},
 	"titles": {
 		"left4dead2": "ocalały",

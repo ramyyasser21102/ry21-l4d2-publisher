@@ -43,12 +43,12 @@
 	"my_workshop": "Mein Workshop",
 	"loading": "Lädt...",
 	"greetings": {
-		"morning": "Guten Morgen, {title} {name}!",
-		"morning.anon": "Guten Morgen, {title}!",
-		"afternoon": "Guten Tag, {title} {name}!",
-		"afternoon.anon": "Guten Tag, {title}!",
-		"evening": "Guten Abend, {title} {name}!",
-		"evening.anon": "Guten Abend, {title}!"
+		"morning": "Morgen, {title} {name}!",
+		"morning.anon": "Morgen, {title}!",
+		"afternoon": "Hey, {title} {name}!",
+		"afternoon.anon": "Hey, {title}!",
+		"evening": "Nabend, {title} {name}!",
+		"evening.anon": "Nabend, {title}!"
 	},
 	"titles": {
 		"left4dead2": "Überlebender",

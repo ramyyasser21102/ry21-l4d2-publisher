@@ -5,12 +5,12 @@
 	"my_workshop": "Mijn Workshop",
 	"loading": "Laden...",
 	"greetings": {
-		"morning": "Goede morgen, {title} {name}!",
-		"morning.anon": "Goede morgen, {title}!",
-		"afternoon": "Goede middag, {title} {name}!",
-		"afternoon.anon": "Goede middag, {title}!",
-		"evening": "Goede avond, {title} {name}!",
-		"evening.anon": "Goede avond, {title}!"
+		"morning": "Goeiemorgen, {title} {name}!",
+		"morning.anon": "Goeiemorgen, {title}!",
+		"afternoon": "Hoi, {title} {name}!",
+		"afternoon.anon": "Hoi, {title}!",
+		"evening": "Goeienavond, {title} {name}!",
+		"evening.anon": "Goeienavond, {title}!"
 	},
 	"titles": {
 		"left4dead2": "overlevende",
