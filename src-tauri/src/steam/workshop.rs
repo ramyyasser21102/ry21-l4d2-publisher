@@ -84,6 +84,15 @@ lazy_static! {
 	static ref FETCHER_BACKLOG: FetcherBacklog = FetcherBacklog(RefCell::new(VecDeque::new()));
 	static ref FETCHER_NEXT: AtomicBool = AtomicBool::new(false);
 }
+fn wait_for_answer<T>(answer: &Mutex<Option<T>>, wait: impl Fn()) -> T {
+	loop {
+		if let Some(found) = answer.lock().take() {
+			return found;
+		}
+		wait();
+	}
+}
+
 impl Steam {
 	pub fn workshop_fetcher() {
 		loop {
@@ -193,12 +202,12 @@ impl Steam {
 						data.total_results(),
 						data.iter()
 							.enumerate()
-							.map(|(i, x)| {
-								let mut item: WorkshopItem = x.unwrap().into();
+							.filter_map(|(i, found)| {
+								let mut item: WorkshopItem = found?.into();
 								item.preview_url = data.preview_url(i as u32);
 								item.subscriptions = data.statistic(i as u32, steamworks::UGCStatisticType::Subscriptions).unwrap_or(0);
 								search!().add(&item);
-								item.into()
+								Some(item.into())
 							})
 							.collect::<Vec<Addon>>(),
 					)));
@@ -207,11 +216,7 @@ impl Steam {
 				}
 			});
 
-		mutex_wait!(results, {
-			self.run_callbacks();
-		});
-
-		Arc::try_unwrap(results).unwrap().into_inner().unwrap()
+		wait_for_answer(&results, || self.run_callbacks())
 	}
 }
 
@@ -238,4 +243,17 @@ pub fn workshop_item_channel() -> u32 {
 
 pub fn free_caches() {
 	*steam!().workshop.write_sync() = (HashSet::new(), Vec::new());
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn an_answer_is_taken_while_the_callback_still_holds_it() {
+		let answer = Arc::new(Mutex::new(None));
+		let held_by_callback = answer.clone();
+		let found = wait_for_answer(&answer, || *held_by_callback.lock() = Some(7));
+		assert_eq!(found, 7);
+	}
 }
