@@ -94,5 +94,6 @@ static RELOADED: AtomicBool = AtomicBool::new(false);
 pub fn reloaded() {
 	if RELOADED.fetch_or(true, std::sync::atomic::Ordering::SeqCst) {
 		crate::commands::free_caches();
+		app_data!().send();
 	}
 }
