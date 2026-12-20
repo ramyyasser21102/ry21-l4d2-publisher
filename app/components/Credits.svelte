@@ -2,7 +2,7 @@
 	import { _ } from 'svelte-i18n';
 
 	const AUTHOR = 'ramyyasser21102';
-	const PROJECT = `https://github.com/${AUTHOR}/ry21-workshop-publisher`;
+	const PROJECT = `https://github.com/${AUTHOR}/workshop-publisher`;
 
 	function removePicture() {
 		this.remove();

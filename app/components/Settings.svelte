@@ -160,7 +160,7 @@
 				<Logo/>
 				<h2>Workshop Publisher</h2>
 				<div class="mono">v{AppData.version}</div>
-				<a class="color" href="https://github.com/ramyyasser21102/ry21-workshop-publisher" target="_blank">{$_('settings.about.project')}</a>
+				<a class="color" href="https://github.com/ramyyasser21102/workshop-publisher" target="_blank">{$_('settings.about.project')}</a>
 				<Credits/>
 			</div>
 		{/if}
