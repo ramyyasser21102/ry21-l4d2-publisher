@@ -1,5 +1,6 @@
 <script>
-	import { Folder } from "akar-icons-svelte";
+	import Icon from './Icon.svelte';
+	import { FolderIcon } from '../icons.js';
 	import Switch from "./Switch.svelte";
 	import * as dialog from '@tauri-apps/plugin-dialog';
 	import { invoke } from '@tauri-apps/api/core';
@@ -92,7 +93,7 @@
 		{#if type === 'directory'}
 			<div class="path-container">
 				<input type="text" dir="ltr" {id} name={id} placeholder={initial} {value} readonly={onBrowse != null} on:change={beforeChange || afterChange ? change : null} required={initial == null ? true : null}/>
-				<button type="button" class="btn icon-only" aria-label={$_('browse')} on:click={onBrowse ?? browse}><Folder size="1rem"/></button>
+				<button type="button" class="btn icon-only" aria-label={$_('browse')} on:click={onBrowse ?? browse}><Icon svg={FolderIcon} size="1rem"/></button>
 			</div>
 		{/if}
 	{/if}

@@ -38,7 +38,8 @@
 	import SidebarItem from './SidebarItem.svelte';
 	import { activeItem } from '../navigation';
 	import About, { PROJECT } from './About.svelte';
-	import { Bug, Info, LinkOut, Star } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { BugReportIcon, InfoIcon, OpenInNewIcon, StarBorderIcon } from '../icons.js';
 	import { invoke } from '@tauri-apps/api/core';
 	import { isPublishing, leaveEditor } from '../addon-editor';
 	import { isTaskRunning, Transaction } from '../transactions';
@@ -83,9 +84,9 @@
 				<div class="mono version">v{AppData.version}</div>
 			</div>
 		</div>
-		<button type="button" class="row" on:click={() => showingAbout = true}><Info size="1rem"/><span>{$_('credits.about_credits')}</span></button>
-		<a class="row nostyle" href={PROJECT} target="_blank"><Star size="1rem"/><span>{$_('credits.star_on_github')}</span><LinkOut size=".85rem"/></a>
-		<a class="row nostyle" href="{PROJECT}/issues/new" target="_blank"><Bug size="1rem"/><span>{$_('report_problem')}</span><LinkOut size=".85rem"/></a>
+		<button type="button" class="row" on:click={() => showingAbout = true}><Icon svg={InfoIcon} size="1rem"/><span>{$_('credits.about_credits')}</span></button>
+		<a class="row nostyle" href={PROJECT} target="_blank"><Icon svg={StarBorderIcon} size="1rem"/><span>{$_('credits.star_on_github')}</span><Icon svg={OpenInNewIcon} size=".85rem"/></a>
+		<a class="row nostyle" href="{PROJECT}/issues/new" target="_blank"><Icon svg={BugReportIcon} size="1rem"/><span>{$_('report_problem')}</span><Icon svg={OpenInNewIcon} size=".85rem"/></a>
 	</div>
 </Sidebar>
 

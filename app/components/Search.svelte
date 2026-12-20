@@ -1,6 +1,7 @@
 <script>
 	import { _ } from 'svelte-i18n';
-	import { Search, Cross } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { CloseIcon, SearchIcon } from '../icons.js';
 	import { invoke } from '@tauri-apps/api/core';
 	import { Transaction } from '../transactions';
 	import Loading from './Loading.svelte';
@@ -109,9 +110,9 @@
 	<div id="input-container">
 		<input type="text" id="search" dir="auto" placeholder={$_('search')} on:input={updateSearch} bind:this={searchInput}/>
 		{#if isSearching}
-			<button type="button" id="cancel-search" aria-label={$_('cancel')} on:click={clearSearch}><Cross size="1rem"/></button>
+			<button type="button" id="cancel-search" aria-label={$_('cancel')} on:click={clearSearch}><Icon svg={CloseIcon} size="1rem"/></button>
 		{:else}
-			<Search id="search-icon" size="1rem"/>
+			<Icon svg={SearchIcon} id="search-icon" size="1rem"/>
 		{/if}
 	</div>
 	<div id="search-results" class="hide-scroll" class:loading={isLoading}>

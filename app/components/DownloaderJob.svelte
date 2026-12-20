@@ -1,5 +1,6 @@
 <script>
-	import { CircleAlert, Cross, LinkChain } from "akar-icons-svelte";
+	import Icon from './Icon.svelte';
+	import { CloseIcon, ErrorIcon, LinkIcon } from '../icons.js';
 	import Dead from "./Dead.svelte";
 	import { _ } from 'svelte-i18n';
 	import { Steam } from '../steam';
@@ -32,9 +33,9 @@
 
 <tr>
 	<td class="controls">
-		<button type="button" aria-label={$_('cancel')} on:click={() => remove(job)}><Cross size="1rem"/></button>
+		<button type="button" aria-label={$_('cancel')} on:click={() => remove(job)}><Icon svg={CloseIcon} size="1rem"/></button>
 		{#if job.ws_id}
-			<a target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={job.ws_id}"><LinkChain size="1rem"/></a>
+			<a target="_blank" href="https://steamcommunity.com/sharedfiles/filedetails/?id={job.ws_id}"><Icon svg={LinkIcon} size="1rem"/></a>
 		{/if}
 	</td>
 	<td class="details"><bdi>
@@ -89,7 +90,7 @@
 	{:else if job.transaction.error}
 		<td class="progress filled" use:tippyFollow={translateError(...job.transaction.error)}>
 			<div class="progress error" style="width: calc(100% - .6rem)"></div>
-			<div class="pct"><CircleAlert size="1rem"/> {$_('error')}</div>
+			<div class="pct"><Icon svg={ErrorIcon} size="1rem"/> {$_('error')}</div>
 		</td>
 	{:else}
 		<td class="progress">

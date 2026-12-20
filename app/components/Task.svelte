@@ -1,7 +1,8 @@
 <svelte:options accessors={true}/>
 
 <script>
-	import { Cross, Check, CircleAlert } from "akar-icons-svelte";
+	import Icon from './Icon.svelte';
+	import { CheckIcon, CloseIcon, ErrorIcon } from '../icons.js';
 	import { tippyFollow } from '../tippy.js';
 	import { _ } from 'svelte-i18n';
 	import { translateError } from '../i18n';
@@ -104,8 +105,8 @@
 		<div id="content">
 			<div id="status">
 				<Loading inline={true}/>
-				<Check id="finished" stroke-width="3"/>
-				<CircleAlert id="error" stroke-width="3"/>
+				<Icon svg={CheckIcon} id="finished"/>
+				<Icon svg={ErrorIcon} id="error"/>
 			</div>
 			<div id="message">
 				{#if error}
@@ -124,7 +125,7 @@
 			</div>
 		</div>
 		{#if transaction && !finished && !cancelled && !expired}
-			<button type="button" class="cancel" aria-label={$_('cancel')} use:tippyFollow={$_('cancel')} on:click={cancel}><Cross stroke-width="3"/></button>
+			<button type="button" class="cancel" aria-label={$_('cancel')} use:tippyFollow={$_('cancel')} on:click={cancel}><Icon svg={CloseIcon}/></button>
 		{/if}
 	</div>
 </div>

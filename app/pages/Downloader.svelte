@@ -6,7 +6,8 @@
 </script>
 
 <script>
-	import { CircleAlert, CloudDownload, Cross, Folder, FolderAdd, LinkChain } from 'akar-icons-svelte';
+	import Icon from '../components/Icon.svelte';
+	import { CloseIcon, CloudDownloadIcon, CreateNewFolderIcon, ErrorIcon, FolderIcon, LinkIcon } from '../icons.js';
 	import { _ } from 'svelte-i18n';
 	import { gameValues } from '../i18n';
 	import { invoke } from '@tauri-apps/api/core';
@@ -311,14 +312,14 @@
 <main class="hide-scroll">
 	<div id="top-controls">
 		<button type="button" class="btn icon-only" aria-label={$_('bulk_extract_vpks', { values: gameValues() })} on:click={browseVPK} use:tippyFollow={$_('bulk_extract_vpks', { values: gameValues() })}>
-			<Folder size="1.2rem"/>
+			<Icon svg={FolderIcon} size="1.2rem"/>
 		</button>
 		<div id="download-input-container">
 			<input type="text" id="download-input" dir="ltr" class:error={hasInvalidInput} aria-invalid={hasInvalidInput} placeholder={$_('download-input')} on:paste={parseInput} on:change={parseInput} on:input={checkEmptyInput} on:focus={showFocusTip} on:blur={hideFocusTip}/>
 			{#if hasInvalidInput}
-				<CircleAlert size="1rem"/>
+				<Icon svg={ErrorIcon} size="1rem"/>
 			{:else}
-				<LinkChain size="1rem"/>
+				<Icon svg={LinkIcon} size="1rem"/>
 			{/if}
 		</div>
 	</div>
@@ -326,7 +327,7 @@
 	<div id="layout">
 		<div id="downloading">
 			<h2>
-				<CloudDownload size="2rem"/>
+				<Icon svg={CloudDownloadIcon} size="2rem"/>
 				{$_('downloading')}
 				{#if downloadingWorkers > 0 || lookups > 0}
 					<span class="working"><Loading size="1.2rem" inline/></span>
@@ -363,7 +364,7 @@
 
 		<div id="extracting">
 			<h2>
-				<FolderAdd size="2rem"/>
+				<Icon svg={CreateNewFolderIcon} size="2rem"/>
 				{$_('extracting')}
 				{#if extractingWorkers > 0}
 					<span class="working"><Loading size="1.2rem" inline/></span>
@@ -373,7 +374,7 @@
 				<table>
 					<thead>
 						<tr>
-							<th class="controls"><Cross size="1rem"/><LinkChain size="1rem"/></th>
+							<th class="controls"><Icon svg={CloseIcon} size="1rem"/><Icon svg={LinkIcon} size="1rem"/></th>
 							<th class="details">{$_('addon')}</th>
 							<th class="speed">{$_('speed')}</th>
 							<th class="total">{$_('total_filesize')}</th>

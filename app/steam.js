@@ -114,52 +114,52 @@ function trimPath(path) {
 function getFileIcon(extension) {
 	switch(extension) {
 		case 'nut':
-			return 'script_code.png';
+			return 'CodeIcon';
 
 		case 'mp3':
 		case 'ogg':
 		case 'wav':
-			return 'sound.png';
+			return 'AudioFileIcon';
 
 		case 'png':
 		case 'jpg':
 		case 'jpeg':
-			return 'photo.png';
+			return 'ImageIcon';
 
 		case 'bsp':
 		case 'nav':
 		case 'ain':
 		case 'fgd':
-			return 'map.png';
+			return 'MapIcon';
 
 		case 'pcf':
-			return 'wand.png';
+			return 'AutoFixHighIcon';
 
 		case 'vcd':
-			return 'comments.png';
+			return 'ChatIcon';
 
 		case 'ttf':
-			return 'font.png';
+			return 'FontDownloadIcon';
 
 		case 'txt':
-			return 'page_white_text.png';
+			return 'DescriptionIcon';
 
 		case 'properties':
-			return 'page_white_wrench.png';
+			return 'SettingsIcon';
 
 		case 'vmt':
 		case 'vtf':
-			return 'picture_link.png';
+			return 'TextureIcon';
 
 		case 'mdl':
 		case 'vtx':
 		case 'phy':
 		case 'ani':
 		case 'vvd':
-			return 'bricks.png';
+			return 'ViewInArIcon';
 
 		default:
-			return 'page_white.png';
+			return 'InsertDriveFileIcon';
 	}
 	// TODO remove unused
 }

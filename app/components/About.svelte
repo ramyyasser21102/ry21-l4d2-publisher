@@ -5,7 +5,8 @@
 
 <script>
 	import { _ } from 'svelte-i18n';
-	import { Bug, Cross, LinkOut, Star } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { BugReportIcon, CloseIcon, OpenInNewIcon, StarBorderIcon } from '../icons.js';
 	import Modal from './Modal.svelte';
 
 	export let active;
@@ -23,7 +24,7 @@
 
 <Modal id="about-dialog" {active} cancel={close}>
 	<div class="about" role="dialog" aria-modal="true" aria-labelledby="about-title">
-		<button type="button" class="close" aria-label={$_('credits.close')} on:click={close}><Cross size="1rem"/></button>
+		<button type="button" class="close" aria-label={$_('credits.close')} on:click={close}><Icon svg={CloseIcon} size="1rem"/></button>
 
 		<header>
 			<img class="app-icon" src="/img/logo.png" alt="" width="64" height="64"/>
@@ -41,14 +42,14 @@
 						<span class="name"><span>{person.name}</span>{#if person.handle}<span class="handle" dir="ltr">{person.handle}</span>{/if}</span>
 						<span class="role">{$_(person.role)}</span>
 					</span>
-					<LinkOut size="1rem"/>
+					<Icon svg={OpenInNewIcon} size="1rem"/>
 				</a>
 			</section>
 		{/each}
 
 		<div class="actions">
-			<a class="btn primary nostyle" href={PROJECT} target="_blank"><Star size="1rem"/>{$_('credits.star_project')}</a>
-			<a class="btn nostyle" href="{PROJECT}/issues/new" target="_blank"><Bug size="1rem"/>{$_('credits.report_issue')}</a>
+			<a class="btn primary nostyle" href={PROJECT} target="_blank"><Icon svg={StarBorderIcon} size="1rem"/>{$_('credits.star_project')}</a>
+			<a class="btn nostyle" href="{PROJECT}/issues/new" target="_blank"><Icon svg={BugReportIcon} size="1rem"/>{$_('credits.report_issue')}</a>
 		</div>
 
 		<p class="disclaimer">{$_('credits.not_affiliated')}</p>

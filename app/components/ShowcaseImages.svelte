@@ -1,6 +1,7 @@
 <script>
 	import { _ } from 'svelte-i18n';
-	import { ChevronLeft, ChevronRight, CircleAlert, Plus, Video } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { AddIcon, ChevronLeftIcon, ChevronRightIcon, ErrorIcon, VideocamIcon } from '../icons.js';
 	import * as dialog from '@tauri-apps/plugin-dialog';
 	import { invoke } from '@tauri-apps/api/core';
 	import { tick } from 'svelte';
@@ -116,16 +117,16 @@
 <div id="showcase-images">
 	<div role="alert">
 		{#if error}
-			<p class="alert"><CircleAlert size="1rem"/> {$_('editor.images_failed', { values: { data: error } })}</p>
+			<p class="alert"><Icon svg={ErrorIcon} size="1rem"/> {$_('editor.images_failed', { values: { data: error } })}</p>
 		{/if}
 		{#each invalidFiles as name}
-			<p class="alert"><CircleAlert size="1rem"/> {$_('editor.image_invalid', { values: { name } })}</p>
+			<p class="alert"><Icon svg={ErrorIcon} size="1rem"/> {$_('editor.image_invalid', { values: { name } })}</p>
 		{/each}
 		{#if isLinkInvalid}
-			<p class="alert"><CircleAlert size="1rem"/> {$_('editor.video_invalid')}</p>
+			<p class="alert"><Icon svg={ErrorIcon} size="1rem"/> {$_('editor.video_invalid')}</p>
 		{/if}
 		{#if loadError}
-			<p class="alert"><CircleAlert size="1rem"/> {loadError} <button type="button" class="btn" on:click={reload}>{$_('editor.try_again')}</button></p>
+			<p class="alert"><Icon svg={ErrorIcon} size="1rem"/> {loadError} <button type="button" class="btn" on:click={reload}>{$_('editor.try_again')}</button></p>
 		{/if}
 	</div>
 
@@ -139,11 +140,11 @@
 			<div class="heading">
 				<h3>{section.title}</h3>
 				{#if section.id === 'image-list'}
-					<button type="button" id="add-images" class="btn" on:click={addImages}><Plus size="1rem"/>{$_('editor.add_images')}</button>
+					<button type="button" id="add-images" class="btn" on:click={addImages}><Icon svg={AddIcon} size="1rem"/>{$_('editor.add_images')}</button>
 				{:else}
 					<form on:submit|preventDefault={addVideo}>
 						<input type="text" id="new-video" dir="ltr" class:error={isLinkInvalid && replacingVideo === null} aria-label={$_('editor.video_link')} placeholder="https://www.youtube.com/watch?v=" bind:value={newLink}/>
-						<button type="submit" class="btn"><Plus size="1rem"/>{$_('editor.add_video')}</button>
+						<button type="submit" class="btn"><Icon svg={AddIcon} size="1rem"/>{$_('editor.add_video')}</button>
 					</form>
 				{/if}
 			</div>
@@ -158,16 +159,16 @@
 						{:else if item.kind === 'video'}
 							<img src={thumbnail(item.content?.video ?? item.url)} alt={item.content?.video ?? item.url} referrerpolicy="no-referrer"/>
 						{:else}
-							<div class="other"><Video size="3rem"/></div>
+							<div class="other"><Icon svg={VideocamIcon} size="3rem"/></div>
 						{/if}
 						{#if !item.removed}
 							<div class="order panel">
 								{#if canMove && remaining.length > 1}
-									<button type="button" aria-label={$_('editor.move_earlier')} aria-disabled={position === 0} use:tippy={$_('editor.move_earlier')} on:click={event => move(item, -1, event.currentTarget)}><ChevronLeft size="1rem"/></button>
+									<button type="button" aria-label={$_('editor.move_earlier')} aria-disabled={position === 0} use:tippy={$_('editor.move_earlier')} on:click={event => move(item, -1, event.currentTarget)}><Icon svg={ChevronLeftIcon} size="1rem"/></button>
 								{/if}
 								<span>{position + 1}</span>
 								{#if canMove && remaining.length > 1}
-									<button type="button" aria-label={$_('editor.move_later')} aria-disabled={position === remaining.length - 1} use:tippy={$_('editor.move_later')} on:click={event => move(item, 1, event.currentTarget)}><ChevronRight size="1rem"/></button>
+									<button type="button" aria-label={$_('editor.move_later')} aria-disabled={position === remaining.length - 1} use:tippy={$_('editor.move_later')} on:click={event => move(item, 1, event.currentTarget)}><Icon svg={ChevronRightIcon} size="1rem"/></button>
 								{/if}
 							</div>
 						{/if}

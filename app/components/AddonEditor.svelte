@@ -1,6 +1,7 @@
 <script>
 	import { _ } from 'svelte-i18n';
-	import { ChevronLeft, CircleAlert, CloudUpload, Cross, File, Folder, LinkOut } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { ChevronLeftIcon, CloseIcon, CloudUploadIcon, ErrorIcon, FolderIcon, InsertDriveFileIcon, OpenInNewIcon } from '../icons.js';
 	import { tippyFollow, tippy } from '../tippy';
 	import * as dialog from '@tauri-apps/plugin-dialog';
 	import { invoke } from '@tauri-apps/api/core';
@@ -325,7 +326,7 @@
 <div id="addon-editor" tabindex="-1" bind:this={page}>
 	<header>
 		<div id="location">
-			<button type="button" id="back" class="btn" on:click={() => leaveEditor()}><ChevronLeft size="1rem"/>{$_('editor.back')}</button>
+			<button type="button" id="back" class="btn" on:click={() => leaveEditor()}><Icon svg={ChevronLeftIcon} size="1rem"/>{$_('editor.back')}</button>
 			<nav>
 				<button type="button" on:click={() => leaveEditor()}>{$_('my_workshop')}</button>
 				<span aria-hidden="true">›</span>
@@ -334,7 +335,7 @@
 				<strong>{sectionNames[section]}</strong>
 			</nav>
 			{#if published}
-				<a class="color" href="https://steamcommunity.com/sharedfiles/filedetails/?id={published.id}" target="_blank">{$_('workshop_page')} <LinkOut size=".8rem"/></a>
+				<a class="color" href="https://steamcommunity.com/sharedfiles/filedetails/?id={published.id}" target="_blank">{$_('workshop_page')} <Icon svg={OpenInNewIcon} size=".8rem"/></a>
 			{/if}
 		</div>
 		<div id="sections">
@@ -342,7 +343,7 @@
 				<button type="button" class:active={section === name} aria-current={section === name ? 'page' : undefined} on:click={() => section = name}>
 					{sectionNames[name]}
 					{#if name === 'files' && pathFailMessage}
-						<span class="alert"><CircleAlert size="1rem"/></span>
+						<span class="alert"><Icon svg={ErrorIcon} size="1rem"/></span>
 					{:else if editedSections.includes(name)}
 						<span class="edited"></span>
 					{/if}
@@ -371,12 +372,12 @@
 				</button>
 				<div id="icon-buttons">
 					{#if vpkIconPath}
-						<button type="button" class="btn" on:click={removeIcon}><Cross size="1rem"/>{$_('remove_icon')}</button>
+						<button type="button" class="btn" on:click={removeIcon}><Icon svg={CloseIcon} size="1rem"/>{$_('remove_icon')}</button>
 					{:else}
-						<button type="button" class="btn" on:click={browseIcon}><Folder size="1rem"/>{$_('browse')}</button>
+						<button type="button" class="btn" on:click={browseIcon}><Icon svg={FolderIcon} size="1rem"/>{$_('browse')}</button>
 					{/if}
 					{#if published}
-						<button type="button" class="btn primary icon-only" aria-label={$_('publish_icon')} on:click={publishIcon} use:tippy={$_('publish_icon')} class:disabled={!vpkIconPath} aria-disabled={!vpkIconPath}><CloudUpload size="1rem"/></button>
+						<button type="button" class="btn primary icon-only" aria-label={$_('publish_icon')} on:click={publishIcon} use:tippy={$_('publish_icon')} class:disabled={!vpkIconPath} aria-disabled={!vpkIconPath}><Icon svg={CloudUploadIcon} size="1rem"/></button>
 					{/if}
 				</div>
 				<p>{$_('icon_instructions')}</p>
@@ -429,11 +430,11 @@
 				<label class="label" for="addon-path">{$_('editor.content', { values: gameValues() })}</label>
 				<div id="path-container">
 					<input type="text" id="addon-path" dir="ltr" class:error={pathFailMessage} aria-invalid={pathFailMessage !== null} aria-describedby="path-error" on:change={e => changePath(e.target.value.trim())} value={pathValue}/>
-					<button type="button" class="btn icon-only" aria-label={$_('browse_folder')} on:click={() => browseAddon({ directory: true })} use:tippy={$_('browse_folder')}><Folder size="1rem"/></button>
-					<button type="button" class="btn icon-only" aria-label={$_('browse_vpk', { values: gameValues() })} on:click={() => browseAddon({ filters: [{ extensions: [format], name: format.toUpperCase() }] })} use:tippy={$_('browse_vpk', { values: gameValues() })}><File size="1rem"/></button>
+					<button type="button" class="btn icon-only" aria-label={$_('browse_folder')} on:click={() => browseAddon({ directory: true })} use:tippy={$_('browse_folder')}><Icon svg={FolderIcon} size="1rem"/></button>
+					<button type="button" class="btn icon-only" aria-label={$_('browse_vpk', { values: gameValues() })} on:click={() => browseAddon({ filters: [{ extensions: [format], name: format.toUpperCase() }] })} use:tippy={$_('browse_vpk', { values: gameValues() })}><Icon svg={InsertDriveFileIcon} size="1rem"/></button>
 				</div>
 				<div id="path-error" role="alert">
-					{#if pathFailMessage}<CircleAlert size="1rem"/> {pathFailMessage}{/if}
+					{#if pathFailMessage}<Icon svg={ErrorIcon} size="1rem"/> {pathFailMessage}{/if}
 				</div>
 				{#if published}
 					<label id="send-files" class:disabled={!pathValue}>
@@ -470,7 +471,7 @@
 						<dt>{$_('fields.' + field)}</dt>
 						<dd>
 							{#if missing.includes(field)}
-								<span class="alert"><CircleAlert size="1rem"/> {$_('editor.needed')}</span>
+								<span class="alert"><Icon svg={ErrorIcon} size="1rem"/> {$_('editor.needed')}</span>
 							{:else}
 								{#if published && !['path', 'preview', 'images'].includes(field)}
 									<del dir="auto">{fieldText(field, published)}</del>
@@ -488,7 +489,7 @@
 					<div class="label">{$_('editor.earlier_notes')}</div>
 					<div class="panel">
 						{#if earlierNotesError}
-							<div class="note alert"><CircleAlert size="1rem"/> {earlierNotesError}</div>
+							<div class="note alert"><Icon svg={ErrorIcon} size="1rem"/> {earlierNotesError}</div>
 						{:else}
 							{#each earlierNotes as note}
 								<div class="note">
@@ -512,7 +513,7 @@
 	<footer>
 		<div id="summary">
 			{#if sendFiles && pathFailMessage}
-				<span class="alert"><CircleAlert size="1rem"/> {pathFailMessage}</span>
+				<span class="alert"><Icon svg={ErrorIcon} size="1rem"/> {pathFailMessage}</span>
 			{:else if missing.length > 0}
 				{$_('editor.missing', { values: { fields: fieldNames(missing) } })}
 			{:else if !published}
@@ -528,7 +529,7 @@
 			{#if $isPublishing}
 				<Loading size="1.1rem"/>
 			{:else}
-				<CloudUpload size="1.1rem"/>{$_(published ? 'update_exclamation' : 'publish_exclamation')}
+				<Icon svg={CloudUploadIcon} size="1.1rem"/>{$_(published ? 'update_exclamation' : 'publish_exclamation')}
 			{/if}
 		</button>
 	</footer>

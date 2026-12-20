@@ -5,7 +5,8 @@
 	import { destinationFolder } from '../extract-destination';
 	import { tippy } from '../tippy';
 	import { getLocaleFromNavigator, _ } from 'svelte-i18n';
-	import { CircleAlert, Gear } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { ErrorIcon, SettingsIcon } from '../icons.js';
 	import * as dialog from '@tauri-apps/plugin-dialog';
 	import Modal from './Modal.svelte';
 	import Sidebar from './Sidebar.svelte';
@@ -142,7 +143,7 @@
 				<Setting beforeChange={requireFolder} {afterChange} id="logs" type="directory" value={AppSettings.logs}>{$_('settings.general.logs')}</Setting>
 			{/if}
 			{#if logsFailed}
-				<p id="logs-failed" role="alert"><CircleAlert size="1rem"/> {$_('settings.general.logs_failed')}</p>
+				<p id="logs-failed" role="alert"><Icon svg={ErrorIcon} size="1rem"/> {$_('settings.general.logs_failed')}</p>
 			{/if}
 		{:else if $activeItem === 'paths'}
 			<Setting afterChange={changeGameFolder} id="game" type="directory" initial={AppData.game_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.game_folders[AppData.game.id] ?? null} beforeChange={validateGameDir}>{$_('settings.paths.game', { values: { game: AppData.game.name } })}</Setting>
@@ -169,7 +170,7 @@
 
 <DestinationSelect text={$_('set_destination')} active={choosingDestination} callback={chooseDestination} cancel={() => choosingDestination = false} forceCreateFolder={true}/>
 
-<button type="button" class="nav-icon" aria-label={$_('settings.settings')} use:tippy={$_('settings.settings')} on:click={toggle}><Gear size="1.5rem" stroke-width="1.5" id="settings"/></button>
+<button type="button" class="nav-icon" aria-label={$_('settings.settings')} use:tippy={$_('settings.settings')} on:click={toggle}><Icon svg={SettingsIcon} size="1.5rem" id="settings"/></button>
 
 <style>
 	:global(#settings-sidebar) {
