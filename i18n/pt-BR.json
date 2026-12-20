@@ -111,7 +111,11 @@
 			"general": "Geral",
 			"language": "Idioma",
 			"automatic": "Automático",
-			"sounds": "Sons"
+			"sounds": "Sons",
+			"save_logs": "Salvar arquivos de log",
+			"save_logs_hint": "Anota em um arquivo de texto o que o aplicativo faz, para ajudar a encontrar problemas. Pode conter caminhos de pastas, que costumam incluir seu nome do Windows.",
+			"logs": "Pasta de logs",
+			"logs_failed": "Os logs não estão sendo salvos. Verifique se a pasta existe e se o aplicativo pode gravar nela."
 		},
 		"paths": {
 			"paths": "Pastas",

@@ -89,6 +89,9 @@ pub struct Settings {
 
 	pub color_blind: bool,
 	pub reduce_motion: bool,
+
+	pub save_logs: bool,
+	pub logs: Option<PathBuf>,
 }
 impl Default for Settings {
 	fn default() -> Self {
@@ -118,6 +121,9 @@ impl Default for Settings {
 
 			color_blind: false,
 			reduce_motion: false,
+
+			save_logs: false,
+			logs: None,
 		}
 	}
 }
@@ -137,6 +143,10 @@ impl Settings {
 
 	pub fn game_folder(&self) -> Option<&PathBuf> {
 		self.game_folders.get(game().id)
+	}
+
+	pub fn logs_folder(&self) -> Option<PathBuf> {
+		self.logs.clone().filter(|folder| self.save_logs && folder.is_absolute())
 	}
 
 	pub fn save(&self) -> Result<(), anyhow::Error> {
@@ -328,6 +338,8 @@ pub fn update_settings(mut settings: Settings) -> bool {
 	};
 
 	ignore! { app_data!().settings.read().save() };
+	let logs_folder = app_data!().settings.read().logs_folder();
+	crate::LOG.lock().save_to(logs_folder);
 
 	if rediscover_addons {
 		game_addons!().refresh();
@@ -491,6 +503,17 @@ mod tests {
 		let mut settings = Settings { extract_destination: ExtractDestination::NamedDirectory(missing.clone()), ..Default::default() };
 		settings.sanitize();
 		assert!(matches!(settings.extract_destination, ExtractDestination::NamedDirectory(path) if path == missing));
+	}
+
+	#[test]
+	fn logs_need_the_switch_and_a_folder() {
+		let folder = std::env::temp_dir();
+		let with = |save_logs, logs| Settings { save_logs, logs, ..Default::default() }.logs_folder();
+		assert_eq!(with(true, Some(folder.clone())), Some(folder.clone()));
+		assert_eq!(with(false, Some(folder)), None);
+		assert_eq!(with(true, None), None);
+		assert_eq!(with(true, Some("logs".into())), None);
+		assert!(!Settings::default().save_logs);
 	}
 
 	#[test]

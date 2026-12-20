@@ -218,6 +218,7 @@ fn finish(result: &Result<PathBuf, AddonError>, transaction: &Transaction) {
 
 #[tauri::command]
 pub fn extract_vpk(vpk_path: PathBuf, dest: ExtractDestination) -> Option<u32> {
+	println!("Extracting {}", vpk_path.display());
 	let mut vpk = AddonFile::open(vpk_path).ok()?;
 
 	let transaction = transaction!();

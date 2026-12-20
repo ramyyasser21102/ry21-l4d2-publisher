@@ -4,7 +4,8 @@
 	import { destinationFolder } from '../extract-destination';
 	import { tippy } from '../tippy';
 	import { getLocaleFromNavigator, _ } from 'svelte-i18n';
-	import { Gear } from 'akar-icons-svelte';
+	import { CircleAlert, Gear } from 'akar-icons-svelte';
+	import * as dialog from '@tauri-apps/plugin-dialog';
 	import Modal from './Modal.svelte';
 	import Sidebar from './Sidebar.svelte';
 	import { writable } from 'svelte/store';
@@ -18,13 +19,39 @@
 	function toggle() {
 		active = !active;
 		destination = AppSettings.extract_destination;
+		checkLogs();
 	}
 
 	let activeItem = writable('general');
 
 	function saveSettings(e) {
 		e.preventDefault();
-		invoke('update_settings', { settings: AppSettings });
+		invoke('update_settings', { settings: AppSettings }).then(checkLogs);
+	}
+
+	let saveLogs = AppSettings.save_logs;
+	let logsFailed = false;
+	async function checkLogs() {
+		logsFailed = AppSettings.save_logs && !(await invoke('is_saving_logs'));
+	}
+
+	const isFolder = path => invoke('check_dir', { path });
+
+	async function chooseLogFolder(isOn) {
+		if (!isOn || (AppSettings.logs && await isFolder(AppSettings.logs))) return isOn;
+		const folder = await dialog.open({ directory: true });
+		if (!folder) return false;
+		AppSettings.logs = folder;
+		return true;
+	}
+
+	async function requireFolder(before, after) {
+		return after.trim() && await isFolder(after) ? after : before;
+	}
+
+	function changeLogs() {
+		afterChange.call(this);
+		saveLogs = AppSettings.save_logs;
 	}
 
 	async function validateGameDir(before, after) {
@@ -109,6 +136,13 @@
 		{#if $activeItem === 'general'}
 			<Setting id="language" type="select" value={AppSettings.language ?? 'default'} choices={languages} afterChange={chooseLanguage}>{$_('settings.general.language')}</Setting>
 			<Setting {afterChange} id="sounds" type="bool" value={AppSettings.sounds}>{$_('settings.general.sounds')}</Setting>
+			<Setting beforeChange={chooseLogFolder} afterChange={changeLogs} id="save_logs" type="bool" value={AppSettings.save_logs} hint={$_('settings.general.save_logs_hint')}>{$_('settings.general.save_logs')}</Setting>
+			{#if saveLogs}
+				<Setting beforeChange={requireFolder} {afterChange} id="logs" type="directory" value={AppSettings.logs}>{$_('settings.general.logs')}</Setting>
+			{/if}
+			{#if logsFailed}
+				<p id="logs-failed" role="alert"><CircleAlert size="1rem"/> {$_('settings.general.logs_failed')}</p>
+			{/if}
 		{:else if $activeItem === 'paths'}
 			<Setting afterChange={changeGameFolder} id="game" type="directory" initial={AppData.game_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.game_folders[AppData.game.id] ?? null} beforeChange={validateGameDir}>{$_('settings.paths.game', { values: { game: AppData.game.name } })}</Setting>
 			<Setting {afterChange} id="downloads" type="directory" initial={AppData.downloads_dir} value={AppSettings.downloads}>{$_('settings.paths.downloads')}</Setting>
@@ -158,6 +192,14 @@
 		margin: var(--space-2) 0 var(--space-4);
 		padding-top: var(--space-5);
 		border-top: 1px solid var(--border);
+	}
+	#logs-failed {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin: 0;
+		font-size: .9em;
+		color: var(--status-danger-text);
 	}
 	#about {
 		margin: auto;

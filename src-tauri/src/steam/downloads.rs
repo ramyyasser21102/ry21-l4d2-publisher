@@ -221,14 +221,14 @@ impl Downloads {
 				if let Ok(pos) = in_progress.binary_search_by_key(&result.published_file_id.0, |download| download.0) {
 					let download = in_progress.remove(pos);
 					if let Some(error) = result.error {
-						dprintln!("ISteamUGC Download ERROR: {:?}", download.item);
+						println!("ISteamUGC Download ERROR: {:?}", download.item);
 						download.transaction.error("ERR_STEAM_ERROR", error);
 					} else if let Some(path) = downloaded_file(&steam!().client().ugc(), download.item) {
-						dprintln!("ISteamUGC Download SUCCESS: {:?}", download.item);
+						println!("ISteamUGC Download SUCCESS: {:?}", download.item);
 						download.transaction.finished(turbonone!());
 						Downloads::ready_to_extract(path, download.item);
 					} else {
-						dprintln!("ISteamUGC Download MISSING: {:?}", download.item);
+						println!("ISteamUGC Download MISSING: {:?}", download.item);
 						download.transaction.error("ERR_DOWNLOAD_MISSING", turbonone!());
 					}
 				} else {
@@ -251,7 +251,7 @@ impl Downloads {
 						download.transaction.error("ERR_DOWNLOAD_FAILED", turbonone!());
 						continue;
 					} else {
-						dprintln!("Starting ISteamUGC Download for {:?}", download.item);
+						println!("Starting ISteamUGC Download for {:?}", download.item);
 					}
 
 					let pos = in_progress.partition_point(|other| other.item < download.item);

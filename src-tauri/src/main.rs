@@ -99,12 +99,14 @@ fn main() {
 		std::process::exit(exit_code);
 	}
 
+	let settings = appdata::Settings::init();
+	LOG.lock().save_to(settings.logs_folder());
 	println!("Workshop Publisher v{}", env!("CARGO_PKG_VERSION"));
 
 	#[cfg(debug_assertions)]
 	deadlock_watchdog();
 
-	if let Some(last_game) = appdata::Settings::init().last_game {
+	if let Some(last_game) = settings.last_game {
 		game::open_with(last_game);
 	}
 	globals::init_globals();

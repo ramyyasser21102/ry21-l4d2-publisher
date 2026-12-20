@@ -111,7 +111,11 @@
 			"general": "General",
 			"language": "Idioma",
 			"automatic": "Automático",
-			"sounds": "Sonidos"
+			"sounds": "Sonidos",
+			"save_logs": "Guardar archivos de registro",
+			"save_logs_hint": "Anota en un archivo de texto lo que hace la aplicación, para encontrar problemas. Puede contener rutas de carpetas, que suelen incluir tu nombre de Windows.",
+			"logs": "Carpeta de registros",
+			"logs_failed": "Los registros no se están guardando. Comprueba que la carpeta existe y que la aplicación puede escribir en ella."
 		},
 		"paths": {
 			"paths": "Carpetas",
