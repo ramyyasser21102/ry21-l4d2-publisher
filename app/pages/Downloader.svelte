@@ -351,7 +351,7 @@
 				</table>
 				{#if downloadingJobs.length === 0}
 					<DownloaderEmpty title={$_('downloading_empty')} hint={$_('downloading_empty_hint')}>
-						<a class="btn" href="https://steamcommunity.com/app/550/workshop/" target="_blank">{$_('open_workshop')}</a>
+						<a class="btn" href="https://steamcommunity.com/app/{AppData.game.app_id}/workshop/" target="_blank">{$_('open_workshop')}</a>
 					</DownloaderEmpty>
 				{/if}
 			</div>
