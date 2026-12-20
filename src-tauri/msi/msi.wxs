@@ -98,6 +98,7 @@
         <Directory Id="TARGETDIR" Name="SourceDir">
             <Directory Id="$(var.PlatformProgramFilesFolder)" Name="PFiles">
                 <Directory Id="INSTALLDIR" Name="{{product_name}}"/>
+                <Directory Id="OldInstallFolder" Name="L4D2 Publisher"/>
             </Directory>
             <Directory Id="ProgramMenuFolder"/>
         </Directory>
@@ -107,6 +108,9 @@
                 <RegistryKey Root="HKCU" Key="Software\\{{manufacturer}}\\{{product_name}}">
                     <RegistryValue Name="InstallDir" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
                 </RegistryKey>
+                <RemoveFile Id="OldShortcut" Directory="ProgramMenuFolder" Name="L4D2 Publisher.lnk" On="install"/>
+                <RemoveFile Id="OldUninstallShortcut" Directory="OldInstallFolder" Name="Uninstall L4D2 Publisher.lnk" On="install"/>
+                <RemoveFolder Id="OldInstallFolder" Directory="OldInstallFolder" On="install"/>
                 <!-- Change the Root to HKCU for perUser installations -->
                 {{#each deep_link_protocols as |protocol| ~}}
                 <RegistryKey Root="HKLM" Key="Software\Classes\\{{protocol}}">
