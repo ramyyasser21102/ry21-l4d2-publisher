@@ -3,6 +3,19 @@
 	"created_by": "作者：{name}",
 	"star_project": "在 GitHub 上为项目加星",
 	"report_problem": "报告问题",
+	"credits": {
+		"about_credits": "关于与致谢",
+		"star_on_github": "在 GitHub 上加星",
+		"description": "一款独立的多游戏 Steam 创意工坊发布工具。",
+		"development": "开发",
+		"developer": "Workshop Publisher 开发者",
+		"acknowledgements": "致谢",
+		"original_creator": "gmpublisher 原作者",
+		"star_project": "加星",
+		"report_issue": "报告问题",
+		"not_affiliated": "与 Valve Corporation 无关。",
+		"close": "关闭"
+	},
 	"LANGUAGE_NAME": "简体中文",
 
 	"my_workshop": "我的创意工坊物品",

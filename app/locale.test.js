@@ -141,3 +141,17 @@ test('every language credits the author and links to the project', () => {
 		for (const key of ['star_project', 'report_problem']) assert.ok(strings[key], `${file} is missing ${key}`);
 	}
 });
+
+
+test('every language has the About dialog texts', () => {
+	const keys = ['about_credits', 'star_on_github', 'description', 'development', 'developer', 'acknowledgements', 'original_creator', 'star_project', 'report_issue', 'not_affiliated', 'close'];
+	const english = readStrings('en').credits ?? {};
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const language = file.replace('.json', '');
+		const credits = readStrings(language).credits ?? {};
+		for (const key of keys) {
+			assert.ok(credits[key], `${language} is missing credits.${key}`);
+			if (language !== 'en') assert.notEqual(credits[key], english[key], `${language} has credits.${key} in English`);
+		}
+	}
+});

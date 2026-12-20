@@ -5,6 +5,19 @@
 	"created_by": "Created by {name}",
 	"star_project": "Star the project on GitHub",
 	"report_problem": "Report a problem",
+	"credits": {
+		"about_credits": "About & Credits",
+		"star_on_github": "Star on GitHub",
+		"description": "An independent, multi-game Steam Workshop publishing utility.",
+		"development": "Development",
+		"developer": "Workshop Publisher developer",
+		"acknowledgements": "Acknowledgements",
+		"original_creator": "Original creator of gmpublisher",
+		"star_project": "Star project",
+		"report_issue": "Report issue",
+		"not_affiliated": "Not affiliated with Valve Corporation.",
+		"close": "Close"
+	},
 	"my_workshop": "My Workshop",
 	"loading": "Loading...",
 	"greetings": {

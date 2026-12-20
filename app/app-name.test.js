@@ -6,7 +6,7 @@ const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'ut
 
 test('no file that shows the app name still has the old one', () => {
 	const files = [
-		'README.md', 'package.json', 'app/index.html', 'app/components/NavSidebar.svelte', 'app/components/Settings.svelte', 'app/components/Credits.svelte',
+		'README.md', 'package.json', 'app/index.html', 'app/components/NavSidebar.svelte', 'app/components/Settings.svelte', 'app/components/Credits.svelte', 'app/components/About.svelte',
 		'src-tauri/Cargo.toml', 'src-tauri/tauri.conf.json', 'src-tauri/src/cli.rs', 'src-tauri/src/main.rs',
 		'src-tauri/src/steam/mod.rs', '.github/workflows/release.yml',
 	];

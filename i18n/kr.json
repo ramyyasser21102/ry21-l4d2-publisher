@@ -3,6 +3,19 @@
 	"created_by": "제작: {name}",
 	"star_project": "GitHub에서 프로젝트에 별 주기",
 	"report_problem": "문제 신고",
+	"credits": {
+		"about_credits": "정보 및 크레딧",
+		"star_on_github": "GitHub에서 별표",
+		"description": "여러 게임을 지원하는 독립 Steam 창작마당 게시 도구입니다.",
+		"development": "개발",
+		"developer": "Workshop Publisher 개발자",
+		"acknowledgements": "감사의 말",
+		"original_creator": "gmpublisher 원작자",
+		"star_project": "별표 누르기",
+		"report_issue": "문제 신고",
+		"not_affiliated": "Valve Corporation과 관련이 없습니다.",
+		"close": "닫기"
+	},
 	"LANGUAGE_NAME": "한국어",
 
 	"my_workshop": "내 창작마당",

@@ -1,8 +1,6 @@
 <script>
 	import { _ } from 'svelte-i18n';
-
-	const AUTHOR = 'ramyyasser21102';
-	const PROJECT = `https://github.com/${AUTHOR}/workshop-publisher`;
+	import { AUTHOR, PROJECT } from './About.svelte';
 
 	function removePicture() {
 		this.remove();

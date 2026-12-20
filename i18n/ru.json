@@ -3,6 +3,19 @@
 	"created_by": "Автор: {name}",
 	"star_project": "Поставить проекту звезду на GitHub",
 	"report_problem": "Сообщить о проблеме",
+	"credits": {
+		"about_credits": "О программе и авторы",
+		"star_on_github": "Отметить звездой на GitHub",
+		"description": "Независимый инструмент для публикации в Мастерской Steam для нескольких игр.",
+		"development": "Разработка",
+		"developer": "Разработчик Workshop Publisher",
+		"acknowledgements": "Благодарности",
+		"original_creator": "Автор оригинального gmpublisher",
+		"star_project": "Поставить звезду",
+		"report_issue": "Сообщить о проблеме",
+		"not_affiliated": "Не связано с Valve Corporation.",
+		"close": "Закрыть"
+	},
 	"LANGUAGE_NAME": "Русский",
 
 	"reset_settings": "Сбросить настройки",

@@ -3,6 +3,19 @@
 	"created_by": "Автор: {name}",
 	"star_project": "Поставити проєкту зірку на GitHub",
 	"report_problem": "Повідомити про проблему",
+	"credits": {
+		"about_credits": "Про програму та автори",
+		"star_on_github": "Поставити зірку на GitHub",
+		"description": "Незалежний інструмент для публікації в Майстерні Steam для кількох ігор.",
+		"development": "Розробка",
+		"developer": "Розробник Workshop Publisher",
+		"acknowledgements": "Подяки",
+		"original_creator": "Автор оригінального gmpublisher",
+		"star_project": "Поставити зірку",
+		"report_issue": "Повідомити про проблему",
+		"not_affiliated": "Не пов’язано з Valve Corporation.",
+		"close": "Закрити"
+	},
 	"LANGUAGE_NAME": "Українська",
 
 	"my_workshop": "Моя майстерня",

@@ -5,6 +5,19 @@
 	"created_by": "من تطوير \u2068{name}\u2069",
 	"star_project": "ادعم المشروع بنجمة على GitHub",
 	"report_problem": "أبلغ عن مشكلة",
+	"credits": {
+		"about_credits": "حول التطبيق والشكر",
+		"star_on_github": "ضع نجمة على GitHub",
+		"description": "أداة مستقلة لنشر الإضافات على Steam Workshop لأكثر من لعبة.",
+		"development": "التطوير",
+		"developer": "مطوّر Workshop Publisher",
+		"acknowledgements": "شكر وتقدير",
+		"original_creator": "المنشئ الأصلي لـ gmpublisher",
+		"star_project": "ضع نجمة",
+		"report_issue": "أبلغ عن مشكلة",
+		"not_affiliated": "لا يتبع شركة Valve.",
+		"close": "إغلاق"
+	},
 	"my_workshop": "ورشتي",
 	"loading": "جارٍ التحميل...",
 	"greetings": {

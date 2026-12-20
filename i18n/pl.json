@@ -3,6 +3,19 @@
 	"created_by": "Autor: {name}",
 	"star_project": "Daj projektowi gwiazdkę na GitHubie",
 	"report_problem": "Zgłoś problem",
+	"credits": {
+		"about_credits": "O programie i podziękowania",
+		"star_on_github": "Daj gwiazdkę na GitHubie",
+		"description": "Niezależne narzędzie do publikowania w Warsztacie Steam dla wielu gier.",
+		"development": "Rozwój",
+		"developer": "Twórca Workshop Publisher",
+		"acknowledgements": "Podziękowania",
+		"original_creator": "Pierwotny twórca gmpublisher",
+		"star_project": "Daj gwiazdkę",
+		"report_issue": "Zgłoś problem",
+		"not_affiliated": "Brak powiązań z Valve Corporation.",
+		"close": "Zamknij"
+	},
 	"LANGUAGE_NAME": "Polski",
 
 	"reset_settings": "Zresetuj ustawienia",
