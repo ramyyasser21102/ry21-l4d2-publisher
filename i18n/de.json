@@ -3,6 +3,19 @@
 	"created_by": "Erstellt von {name}",
 	"star_project": "Dem Projekt auf GitHub einen Stern geben",
 	"report_problem": "Problem melden",
+	"credits": {
+		"about_credits": "Info & Danksagungen",
+		"star_on_github": "Auf GitHub markieren",
+		"description": "Ein unabhängiges Werkzeug zum Veröffentlichen im Steam Workshop, für mehrere Spiele.",
+		"development": "Entwicklung",
+		"developer": "Entwickler von Workshop Publisher",
+		"acknowledgements": "Danksagungen",
+		"original_creator": "Ursprünglicher Entwickler von gmpublisher",
+		"star_project": "Projekt markieren",
+		"report_issue": "Problem melden",
+		"not_affiliated": "Nicht mit der Valve Corporation verbunden.",
+		"close": "Schließen"
+	},
 	"LANGUAGE_NAME": "Deutsch",
 
 	"settings": {

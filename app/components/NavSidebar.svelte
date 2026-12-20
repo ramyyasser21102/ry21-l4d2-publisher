@@ -37,11 +37,13 @@
 	import MyWorkshop from '../pages/MyWorkshop.svelte';
 	import SidebarItem from './SidebarItem.svelte';
 	import { activeItem } from '../navigation';
-	import Credits from './Credits.svelte';
-	import Logo from './Logo.svelte';
+	import About, { PROJECT } from './About.svelte';
+	import { Bug, Info, LinkOut, Star } from 'akar-icons-svelte';
 	import { invoke } from '@tauri-apps/api/core';
 	import { isPublishing, leaveEditor } from '../addon-editor';
 	import { isTaskRunning, Transaction } from '../transactions';
+
+	let showingAbout = false;
 
 	function selectPage(page) {
 		$pages[page].created = true;
@@ -74,11 +76,20 @@
 	{/each}
 
 	<div id="credits" slot="footer">
-		<Logo/><br>
-		Workshop Publisher v{AppData.version}<br>
-		<Credits/>
+		<div class="app">
+			<img src="/img/logo.png" alt="" width="38" height="38"/>
+			<div>
+				<div class="name">Workshop Publisher</div>
+				<div class="mono version">v{AppData.version}</div>
+			</div>
+		</div>
+		<button type="button" class="row" on:click={() => showingAbout = true}><Info size="1rem"/><span>{$_('credits.about_credits')}</span></button>
+		<a class="row nostyle" href={PROJECT} target="_blank"><Star size="1rem"/><span>{$_('credits.star_on_github')}</span><LinkOut size=".85rem"/></a>
+		<a class="row nostyle" href="{PROJECT}/issues/new" target="_blank"><Bug size="1rem"/><span>{$_('report_problem')}</span><LinkOut size=".85rem"/></a>
 	</div>
 </Sidebar>
+
+<About active={showingAbout} close={() => showingAbout = false}/>
 
 <style>
 	:global(#nav-sidebar) {
@@ -99,17 +110,53 @@
 	}
 
 	#credits {
-		text-align: center;
-		font-size: .8rem;
-		padding-top: var(--space-4);
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding-top: var(--space-3);
 		border-top: 1px solid var(--border);
-		line-height: 1.8em;
+		font-size: .85rem;
 		color: var(--text-secondary);
 	}
 
-	:global(#nav-sidebar #logo) {
-		margin-bottom: var(--space-2);
-		width: min(calc(100% - 1rem), 64px);
-		height: auto;
+	.app {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: 0 var(--space-2) var(--space-2);
+	}
+	.app img {
+		flex: none;
+	}
+	.name {
+		color: var(--text);
+		font-weight: 600;
+	}
+	.version {
+		color: var(--text-muted);
+		font-size: .8em;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 34px;
+		padding: 0 var(--space-2);
+		border-radius: var(--radius-md);
+		color: var(--text-secondary);
+		text-align: start;
+		transition: background-color .1s, color .1s;
+	}
+	.row:hover, .row:focus-visible {
+		background: var(--surface-hover);
+		color: var(--text);
+	}
+	.row :global(svg) {
+		flex: none;
+	}
+	.row span {
+		flex: 1;
+		min-width: 0;
 	}
 </style>

@@ -3,6 +3,19 @@
 	"created_by": "Gemaakt door {name}",
 	"star_project": "Geef het project een ster op GitHub",
 	"report_problem": "Een probleem melden",
+	"credits": {
+		"about_credits": "Over en credits",
+		"star_on_github": "Ster geven op GitHub",
+		"description": "Een onafhankelijke tool om te publiceren in de Steam Workshop, voor meerdere spellen.",
+		"development": "Ontwikkeling",
+		"developer": "Ontwikkelaar van Workshop Publisher",
+		"acknowledgements": "Dankbetuigingen",
+		"original_creator": "Oorspronkelijke maker van gmpublisher",
+		"star_project": "Ster geven",
+		"report_issue": "Probleem melden",
+		"not_affiliated": "Niet verbonden aan Valve Corporation.",
+		"close": "Sluiten"
+	},
 	"LANGUAGE_NAME": "Nederlands",
 
 	"my_workshop": "Mijn Workshop",

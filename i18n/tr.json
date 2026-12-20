@@ -3,6 +3,19 @@
 	"created_by": "Geliştiren: {name}",
 	"star_project": "Projeye GitHub'da yıldız ver",
 	"report_problem": "Sorun bildir",
+	"credits": {
+		"about_credits": "Hakkında ve emeği geçenler",
+		"star_on_github": "GitHub'da yıldız ver",
+		"description": "Birden çok oyun için bağımsız bir Steam Atölyesi yayınlama aracı.",
+		"development": "Geliştirme",
+		"developer": "Workshop Publisher geliştiricisi",
+		"acknowledgements": "Teşekkürler",
+		"original_creator": "gmpublisher'ın asıl yapımcısı",
+		"star_project": "Yıldız ver",
+		"report_issue": "Sorun bildir",
+		"not_affiliated": "Valve Corporation ile bağlantılı değildir.",
+		"close": "Kapat"
+	},
 	"LANGUAGE_NAME": "Türkçe",
 
 	"my_workshop": "Atölyem",
