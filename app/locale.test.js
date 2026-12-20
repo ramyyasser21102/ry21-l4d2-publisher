@@ -133,3 +133,11 @@ test('every language greets the players of every game', () => {
 		}
 	}
 });
+
+test('every language credits the author and links to the project', () => {
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const strings = readStrings(file.replace('.json', ''));
+		assert.match(strings.created_by ?? '', /\{name\}/, file);
+		for (const key of ['star_project', 'report_problem']) assert.ok(strings[key], `${file} is missing ${key}`);
+	}
+});

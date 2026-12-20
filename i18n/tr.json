@@ -1,5 +1,8 @@
 {
 	"based_on": "William Venner'ın gmpublisher uygulamasını temel alır",
+	"created_by": "Geliştiren: {name}",
+	"star_project": "Projeye GitHub'da yıldız ver",
+	"report_problem": "Sorun bildir",
 	"LANGUAGE_NAME": "Türkçe",
 
 	"my_workshop": "Atölyem",

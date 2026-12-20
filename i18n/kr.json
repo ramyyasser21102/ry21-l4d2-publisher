@@ -1,5 +1,8 @@
 {
 	"based_on": "William Venner의 gmpublisher 기반",
+	"created_by": "제작: {name}",
+	"star_project": "GitHub에서 프로젝트에 별 주기",
+	"report_problem": "문제 신고",
 	"LANGUAGE_NAME": "한국어",
 
 	"my_workshop": "내 창작마당",

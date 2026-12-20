@@ -2,6 +2,9 @@
 	"LANGUAGE_NAME": "English",
 
 	"based_on": "Based on gmpublisher by William Venner",
+	"created_by": "Created by {name}",
+	"star_project": "Star the project on GitHub",
+	"report_problem": "Report a problem",
 	"my_workshop": "My Workshop",
 	"loading": "Loading...",
 	"greetings": {
