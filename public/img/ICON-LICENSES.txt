@@ -23,3 +23,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+The game icons, public/img/left4dead2/icon.jpg and public/img/garrysmod/icon.jpg,
+are the icons Steam shows for these games. They belong to their owners and only
+show which game is chosen. They are not under the MIT License.
