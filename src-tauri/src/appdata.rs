@@ -26,8 +26,23 @@ lazy_static! {
 	static ref APP_SETTINGS_PATH: PathBuf = dirs_next::config_dir()
 		.unwrap_or_else(|| dirs_next::data_dir().unwrap_or_else(|| std::env::current_exe().unwrap_or_else(|_| std::env::temp_dir())))
 		.join("l4d2publisher/settings.json");
-	static ref TEMP_DIR: PathBuf = std::env::temp_dir().join("l4d2publisher");
+	static ref TEMP_DIR: PathBuf = std::env::temp_dir().join("workshop-publisher");
 	static ref DOWNLOADS_DIR: Option<PathBuf> = dirs_next::download_dir();
+}
+
+const DOWNLOADS: &str = "Downloads";
+const EXTRACTED: &str = "Extracted";
+
+fn main_folder(chosen: Option<&PathBuf>, downloads: Option<&PathBuf>) -> Option<PathBuf> {
+	chosen.filter(|folder| folder.is_absolute()).cloned().or_else(|| downloads.map(|folder| folder.join("Workshop Publisher")))
+}
+
+fn per_game_folder(main: &Path, game: &Game, kind: &str) -> PathBuf {
+	main.join(game.name).join(kind)
+}
+
+fn temp_folder(chosen: Option<&PathBuf>, game: &Game) -> PathBuf {
+	chosen.filter(|folder| folder.is_dir()).cloned().unwrap_or_else(|| TEMP_DIR.join(game.id))
 }
 
 pub fn now_in_seconds() -> u64 {
@@ -182,8 +197,10 @@ pub struct AppData {
 	game_dir: Option<PathBuf>,
 	#[serde(serialize_with = "serde_user_data_dir")]
 	user_data_dir: PathBuf,
-	#[serde(serialize_with = "serde_downloads_dir")]
-	downloads_dir: Option<PathBuf>,
+	#[serde(serialize_with = "serde_main_dir")]
+	main_dir: Option<PathBuf>,
+	#[serde(serialize_with = "serde_extracted_dir")]
+	extracted_dir: Option<PathBuf>,
 }
 impl AppData {
 	pub fn init() -> Self {
@@ -198,7 +215,8 @@ impl AppData {
 			temp_dir: PathBuf::new(),
 			user_data_dir: PathBuf::new(),
 			game_dir: None,
-			downloads_dir: None,
+			main_dir: None,
+			extracted_dir: None,
 		}
 	}
 
@@ -248,15 +266,8 @@ impl AppData {
 		}
 	}
 
-	pub fn temp_dir(&self) -> RwLockCow<'_, PathBuf> {
-		let lock = self.settings.read();
-		if let Some(ref temp) = lock.temp {
-			if temp.is_dir() {
-				return RwLockCow::Locked(RwLockReadGuard::map(lock, |s| s.temp.as_ref().unwrap()));
-			}
-		}
-
-		RwLockCow::Borrowed(&*TEMP_DIR)
+	pub fn temp_dir(&self) -> PathBuf {
+		temp_folder(self.settings.read().temp.as_ref(), game())
 	}
 
 	pub fn user_data_dir(&self) -> RwLockCow<'_, PathBuf> {
@@ -270,15 +281,16 @@ impl AppData {
 		RwLockCow::Borrowed(&*USER_DATA_DIR)
 	}
 
-	pub fn downloads_dir(&self) -> RwLockCow<'_, Option<PathBuf>> {
-		let lock = self.settings.read();
-		if let Some(ref downloads) = lock.downloads {
-			if downloads.is_dir() {
-				return RwLockCow::Locked(RwLockReadGuard::map(lock, |s| &s.downloads));
-			}
-		}
+	pub fn main_dir(&self) -> Option<PathBuf> {
+		main_folder(self.settings.read().downloads.as_ref(), DOWNLOADS_DIR.as_ref())
+	}
 
-		RwLockCow::Borrowed(&*DOWNLOADS_DIR)
+	pub fn downloads_dir(&self) -> Option<PathBuf> {
+		self.main_dir().map(|main| per_game_folder(&main, game(), DOWNLOADS))
+	}
+
+	pub fn extracted_dir(&self) -> Option<PathBuf> {
+		self.main_dir().map(|main| per_game_folder(&main, game(), EXTRACTED))
 	}
 }
 
@@ -413,16 +425,24 @@ where
 	app_data!().user_data_dir().serialize(serializer)
 }
 
-fn serde_downloads_dir<S>(_: &Option<PathBuf>, serializer: S) -> Result<S::Ok, S::Error>
+fn serde_main_dir<S>(_: &Option<PathBuf>, serializer: S) -> Result<S::Ok, S::Error>
 where
 	S: serde::Serializer,
 {
-	app_data!().downloads_dir().serialize(serializer)
+	app_data!().main_dir().serialize(serializer)
+}
+
+fn serde_extracted_dir<S>(_: &Option<PathBuf>, serializer: S) -> Result<S::Ok, S::Error>
+where
+	S: serde::Serializer,
+{
+	app_data!().extracted_dir().serialize(serializer)
 }
 
 #[cfg(test)]
 mod tests {
 	use super::*;
+	use crate::game::{GARRYS_MOD, LEFT_4_DEAD_2};
 	use std::{fs::File, io::Read};
 
 	#[test]
@@ -514,6 +534,44 @@ mod tests {
 		assert_eq!(with(true, None), None);
 		assert_eq!(with(true, Some("logs".into())), None);
 		assert!(!Settings::default().save_logs);
+	}
+
+	#[test]
+	fn each_game_gets_its_own_folders_inside_the_main_folder() {
+		let main = PathBuf::from("C:\\Main");
+		assert_eq!(per_game_folder(&main, &LEFT_4_DEAD_2, DOWNLOADS), PathBuf::from("C:\\Main\\Left 4 Dead 2\\Downloads"));
+		assert_eq!(per_game_folder(&main, &GARRYS_MOD, EXTRACTED), PathBuf::from("C:\\Main\\Garry's Mod\\Extracted"));
+	}
+
+	#[test]
+	fn the_main_folder_is_in_downloads_unless_another_is_chosen() {
+		let downloads = PathBuf::from("C:\\Users\\Me\\Downloads");
+		let chosen = PathBuf::from("D:\\Mods");
+		assert_eq!(main_folder(None, Some(&downloads)), Some(downloads.join("Workshop Publisher")));
+		assert_eq!(main_folder(Some(&chosen), Some(&downloads)), Some(chosen.clone()));
+		assert_eq!(main_folder(Some(&chosen), None), Some(chosen));
+		assert_eq!(main_folder(Some(&"relative".into()), Some(&downloads)), Some(downloads.join("Workshop Publisher")));
+		assert_eq!(main_folder(None, None), None);
+	}
+
+	#[test]
+	fn work_files_go_to_a_temporary_folder_for_each_game() {
+		let base = std::env::temp_dir().join("workshop-publisher");
+		assert_eq!(temp_folder(None, &LEFT_4_DEAD_2), base.join("left4dead2"));
+		assert_eq!(temp_folder(None, &GARRYS_MOD), base.join("garrysmod"));
+		assert_eq!(temp_folder(Some(&"Z:\\missing".into()), &GARRYS_MOD), base.join("garrysmod"));
+		let chosen = std::env::temp_dir();
+		assert_eq!(temp_folder(Some(&chosen), &GARRYS_MOD), chosen);
+	}
+
+	#[test]
+	fn old_temporary_and_downloads_choices_move_to_the_extracted_folder() {
+		for old in ["Temp", "Downloads"] {
+			let settings: Settings = serde_json::from_str(&format!(r#"{{"extract_destination":"{old}","language":"ar"}}"#)).unwrap();
+			assert!(matches!(settings.extract_destination, ExtractDestination::Extracted));
+			assert_eq!(settings.language.as_deref(), Some("ar"));
+		}
+		assert!(matches!(Settings::default().extract_destination, ExtractDestination::Extracted));
 	}
 
 	#[test]

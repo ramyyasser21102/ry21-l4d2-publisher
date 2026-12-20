@@ -146,7 +146,7 @@
 			{/if}
 		{:else if $activeItem === 'paths'}
 			<Setting afterChange={changeGameFolder} id="game" type="directory" initial={AppData.game_dir ?? $_('ERR_UNKNOWN')} value={AppSettings.game_folders[AppData.game.id] ?? null} beforeChange={validateGameDir}>{$_('settings.paths.game', { values: { game: AppData.game.name } })}</Setting>
-			<Setting {afterChange} id="downloads" type="directory" initial={AppData.downloads_dir} value={AppSettings.downloads}>{$_('settings.paths.downloads')}</Setting>
+			<Setting {afterChange} id="downloads" type="directory" initial={AppData.main_dir} value={AppSettings.downloads} hint={$_('settings.paths.downloads_hint')}>{$_('settings.paths.downloads')}</Setting>
 			<Setting id="extract_destination" type="directory" value={destinationFolder(destination, AppData, PATH_SEPARATOR)} onBrowse={() => choosingDestination = true}>{$_('settings.paths.extract_destination')}</Setting>
 			<Setting {afterChange} id="extract_overwrite_mode" type="select" value={AppSettings.extract_overwrite_mode} choices={extractOverwriteModes}>{$_('settings.extract_overwrite_mode.extract_overwrite_mode')}</Setting>
 			<h3>{$_('settings.paths.advanced')}</h3>

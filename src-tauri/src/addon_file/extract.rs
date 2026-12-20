@@ -36,8 +36,8 @@ pub enum ExtractionOverwriteMode {
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub enum ExtractDestination {
 	#[default]
-	Temp,
-	Downloads,
+	#[serde(alias = "Temp", alias = "Downloads")]
+	Extracted,
 	Addons,
 	/// path/to/addon/*
 	Directory(PathBuf),
@@ -54,17 +54,15 @@ impl ExtractDestination {
 		};
 
 		match self {
-			Temp => None,
+			Extracted => app_data!().extracted_dir().and_then(push_extracted_name),
 
 			Directory(path) => Some(path),
 
 			Addons => app_data!().game_dir().map(|game_dir| crate::game().addons_dir(&game_dir).join(extracted_name.as_ref())),
 
-			Downloads => app_data!().downloads_dir().to_owned().and_then(push_extracted_name),
-
 			NamedDirectory(path) => push_extracted_name(path),
 		}
-		.unwrap_or_else(|| push_extracted_name(app_data!().temp_dir().to_owned()).unwrap())
+		.unwrap_or_else(|| push_extracted_name(app_data!().temp_dir()).unwrap())
 	}
 }
 
