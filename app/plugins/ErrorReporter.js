@@ -26,15 +26,12 @@ console.log('Listening for errors');
 	let _warn = window.console.warn;
 	let _log = window.console.log;
 
+	window.console.warn = (...data) => {
+		report('warn', { message: stringify(...data) });
+		_warn(...data);
+	};
+
 	if (DEBUG_MODE) {
-		_warn = window.console.warn;
-		_log = window.console.log;
-
-		window.console.warn = (...data) => {
-			report('warn', { message: stringify(...data) });
-			_warn(...data);
-		};
-
 		window.console.log = (...data) => {
 			report('info', { message: stringify(...data) });
 			_log(...data);
@@ -51,8 +48,15 @@ console.log('Listening for errors');
 
 	window.addEventListener('error', e => {
 		report('js_error', {
-			message: e.error.message,
-			stack: e.error.stack
+			message: e.error?.message ?? e.message,
+			stack: e.error?.stack ?? ''
+		});
+	});
+
+	window.addEventListener('unhandledrejection', ({ reason }) => {
+		report('js_error', {
+			message: String(reason?.message ?? reason),
+			stack: reason?.stack ?? ''
 		});
 	});
 

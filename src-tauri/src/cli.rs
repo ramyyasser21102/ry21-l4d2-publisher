@@ -100,7 +100,7 @@ fn upload_request(arguments: &ArgMatches) -> Result<UploadRequest, PublishError>
 	})
 }
 
-fn english(error: &str) -> String {
+pub fn english(error: &str) -> String {
 	let texts: serde_json::Value = serde_json::from_str(include_str!("../../i18n/en.json")).unwrap();
 	let (key, data) = error.split_once(':').unwrap_or((error, ""));
 	match texts[key].as_str() {

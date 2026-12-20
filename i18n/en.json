@@ -112,7 +112,11 @@
 			"general": "General",
 			"language": "Language",
 			"automatic": "Automatic",
-			"sounds": "Sounds"
+			"sounds": "Sounds",
+			"save_logs": "Save log files",
+			"save_logs_hint": "Notes what the app does in a text file, which helps to find problems. It can contain folder paths, which often include your Windows name.",
+			"logs": "Log folder",
+			"logs_failed": "Logs are not being saved. Check that the folder exists and that the app can write to it."
 		},
 		"paths": {
 			"paths": "Folders",

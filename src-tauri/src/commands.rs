@@ -6,6 +6,7 @@ pub fn invoke_handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
 		path_exists,
 		open,
 		open_file_location,
+		crate::logging::is_saving_logs,
 		crate::webview::reloaded,
 		crate::webview::js_error,
 		crate::webview::error,

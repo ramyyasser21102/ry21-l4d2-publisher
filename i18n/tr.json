@@ -111,7 +111,11 @@
 			"general": "Genel",
 			"language": "Dil",
 			"automatic": "Otomatik",
-			"sounds": "Sesler"
+			"sounds": "Sesler",
+			"save_logs": "Günlük dosyalarını kaydet",
+			"save_logs_hint": "Uygulamanın yaptıklarını bir metin dosyasına yazar, böylece sorunları bulmak kolaylaşır. Çoğu zaman Windows adını içeren klasör yolları bulunabilir.",
+			"logs": "Günlük klasörü",
+			"logs_failed": "Günlükler kaydedilmiyor. Klasörün var olduğunu ve uygulamanın oraya yazabildiğini kontrol et."
 		},
 		"paths": {
 			"paths": "Klasörler",

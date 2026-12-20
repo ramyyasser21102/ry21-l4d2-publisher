@@ -111,7 +111,11 @@
 			"general": "Algemeen",
 			"language": "Taal",
 			"automatic": "Automatisch",
-			"sounds": "Geluiden"
+			"sounds": "Geluiden",
+			"save_logs": "Logbestanden opslaan",
+			"save_logs_hint": "Noteert in een tekstbestand wat de app doet, zodat problemen makkelijker te vinden zijn. Het kan mappaden bevatten, vaak met je Windows-naam.",
+			"logs": "Map voor logs",
+			"logs_failed": "Logs worden niet opgeslagen. Controleer of de map bestaat en of de app erin kan schrijven."
 		},
 		"paths": {
 			"paths": "Mappen",

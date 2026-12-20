@@ -111,7 +111,11 @@
 			"general": "Ogólne",
 			"language": "Język",
 			"automatic": "Automatycznie",
-			"sounds": "Dźwięki"
+			"sounds": "Dźwięki",
+			"save_logs": "Zapisuj pliki dziennika",
+			"save_logs_hint": "Zapisuje w pliku tekstowym, co robi aplikacja, co pomaga znaleźć problemy. Może zawierać ścieżki folderów, często z twoją nazwą użytkownika Windows.",
+			"logs": "Folder dzienników",
+			"logs_failed": "Dzienniki nie są zapisywane. Sprawdź, czy folder istnieje i czy aplikacja może w nim zapisywać."
 		},
 		"paths": {
 			"paths": "Foldery",

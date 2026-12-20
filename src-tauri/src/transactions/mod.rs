@@ -95,6 +95,10 @@ impl TransactionInner {
 		if *crate::cli::CLI_MODE {
 			return;
 		}
+		if let TransactionMessage::Error(_, error, data) = &message {
+			let details = if data.is_null() { String::new() } else { format!(": {data}") };
+			eprintln!("Task failed: {} ({error}){details}", crate::cli::english(error));
+		}
 
 		if let Some(ref websocket) = TRANSACTIONS.websocket {
 			websocket.send(message);

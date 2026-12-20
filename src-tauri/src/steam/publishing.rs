@@ -471,6 +471,7 @@ fn upload_in_own_process(request: &UploadRequest, transaction: &Transaction) -> 
 	if transaction.aborted() {
 		return Err(PublishError::Cancelled.to_string());
 	}
+	println!("Uploading {}", request.id.map_or("a new addon".to_owned(), |id| format!("addon {id}")));
 	let io_error = |error: std::io::Error| PublishError::from(error).to_string();
 
 	let mut command = own_process(&[UPLOAD_PROCESS_ARGUMENT]).map_err(io_error)?;
@@ -525,6 +526,10 @@ pub fn publish(mut request: UploadRequest) -> u32 {
 
 	rayon::spawn(move || match one_at_a_time(|| upload_in_own_process(&request, &transaction)) {
 		Ok(published) => {
+			println!("Published addon {}", published.id);
+			if let Some(error) = &published.images_error {
+				log!(Warn, "The showcase was not published: {error}");
+			}
 			if let Some(changes) = &request.changes {
 				crate::change_notes::remember(PublishedFileId(published.id), changes);
 			}

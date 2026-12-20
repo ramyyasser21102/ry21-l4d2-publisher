@@ -8,7 +8,11 @@
 			"general": "Allgemein",
 			"language": "Sprache",
 			"automatic": "Automatisch",
-			"sounds": "Töne"
+			"sounds": "Töne",
+			"save_logs": "Protokolldateien speichern",
+			"save_logs_hint": "Schreibt in eine Textdatei, was die App macht. Das hilft bei der Fehlersuche. Sie kann Ordnerpfade enthalten, oft mit deinem Windows-Namen.",
+			"logs": "Protokollordner",
+			"logs_failed": "Protokolle werden nicht gespeichert. Prüfe, ob der Ordner existiert und die App darin schreiben darf."
 		},
 		"paths": {
 			"paths": "Ordner",

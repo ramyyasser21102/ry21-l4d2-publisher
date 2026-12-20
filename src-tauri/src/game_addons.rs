@@ -278,6 +278,7 @@ pub fn downloader_extract_vpks(vpks: Vec<VPKToExtract>) {
 		if transaction.aborted() {
 			continue;
 		}
+		println!("Extracting {}", path.display());
 		match AddonFile::open(&path) {
 			Ok(mut vpk) => {
 				let title = workshop_id.and_then(|id| {

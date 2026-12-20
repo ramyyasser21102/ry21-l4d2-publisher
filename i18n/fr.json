@@ -111,7 +111,11 @@
 			"general": "Général",
 			"language": "Langue",
 			"automatic": "Automatique",
-			"sounds": "Sons"
+			"sounds": "Sons",
+			"save_logs": "Enregistrer des fichiers journaux",
+			"save_logs_hint": "Note dans un fichier texte ce que fait l’application, pour aider à trouver les problèmes. Il peut contenir des chemins de dossiers, souvent avec votre nom Windows.",
+			"logs": "Dossier des journaux",
+			"logs_failed": "Les journaux ne sont pas enregistrés. Vérifiez que le dossier existe et que l’application peut y écrire."
 		},
 		"paths": {
 			"paths": "Dossiers",
