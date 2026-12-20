@@ -1,6 +1,7 @@
 <script>
 	import { _ } from 'svelte-i18n';
-	import { Check, Copy } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { CheckIcon, ContentCopyIcon } from '../icons.js';
 	import { onDestroy } from 'svelte';
 
 	export let text;
@@ -18,6 +19,6 @@
 </script>
 
 <button type="button" class="btn" class:disabled={!text} aria-disabled={!text} on:click={copy}>
-	{#if copied}<Check size="1rem"/>{:else}<Copy size="1rem"/>{/if}
+	{#if copied}<Icon svg={CheckIcon} size="1rem"/>{:else}<Icon svg={ContentCopyIcon} size="1rem"/>{/if}
 	<span aria-live="polite">{$_(copied ? 'editor.copied' : 'editor.copy')}</span>
 </button>

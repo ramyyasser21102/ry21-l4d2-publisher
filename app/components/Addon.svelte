@@ -1,6 +1,7 @@
 <script>
 	import { _ } from 'svelte-i18n';
-	import { CirclePlus } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { AddCircleOutlineIcon } from '../icons.js';
 	import { Steam } from '../steam';
 	import Loading from './Loading.svelte';
 	import AddonThumbnail from './AddonThumbnail.svelte';
@@ -76,7 +77,7 @@
 
 		{#if newAddon}
 			<div id="preview" class="new">
-				<CirclePlus size="4rem"/>
+				<Icon svg={AddCircleOutlineIcon} size="4rem"/>
 			</div>
 			<div id="title">{$_('publish_new')}</div>
 		{:else}

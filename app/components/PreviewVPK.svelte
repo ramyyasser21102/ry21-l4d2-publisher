@@ -4,7 +4,8 @@
 	import filesize from 'filesize';
 	import Dead from './Dead.svelte';
 	import { steam2Id } from '../steam-id.js';
-	import { LinkOut } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { OpenInNewIcon } from '../icons.js';
 	import { invoke } from '@tauri-apps/api/core';
 	import Timestamp from './Timestamp.svelte';
 	import { onDestroy } from 'svelte';
@@ -186,7 +187,7 @@
 							</tbody>
 						</table>
 						{#if (vpk && vpk.id) || workshop}
-							<div id="ws-link"><a class="color" href="https://steamcommunity.com/sharedfiles/filedetails/?id={vpk?.id ?? workshop.id}" target="_blank">{$_('steam_workshop')}<LinkOut size=".8rem"/></a></div>
+							<div id="ws-link"><a class="color" href="https://steamcommunity.com/sharedfiles/filedetails/?id={vpk?.id ?? workshop.id}" target="_blank">{$_('steam_workshop')}<Icon svg={OpenInNewIcon} size=".8rem"/></a></div>
 						{/if}
 						{#if workshop && workshop.description}
 							<p id="description" class="select" dir="auto">{workshop.description}</p>

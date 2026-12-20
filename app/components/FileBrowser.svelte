@@ -3,7 +3,9 @@
 	import { _ } from 'svelte-i18n';
 	import filesize from 'filesize';
 	import { tippyFollow } from '../tippy.js';
-	import { ChevronUp, Copy, Folder, FolderAdd } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import * as icons from '../icons.js';
+	import { ContentCopyIcon, CreateNewFolderIcon, ExpandLessIcon, FolderIcon } from '../icons.js';
 	import { afterUpdate, onDestroy, tick } from 'svelte';
 	import { clickOnEnter } from '../keyboard';
 	import Dead from './Dead.svelte';
@@ -150,7 +152,7 @@
 <main id="file-browser">
 	<div id="nav">
 		{#if browsePath}
-			<button type="button" class="control" aria-label=".." on:click={goUp}><ChevronUp size="1rem"/></button>
+			<button type="button" class="control" aria-label=".." on:click={goUp}><Icon svg={ExpandLessIcon} size="1rem"/></button>
 			<div id="path" class="select hide-scroll" dir="ltr" bind:this={pathContainer}>
 				{#if browsing}
 					{browsePath.replace(/\\/g, '/')}{browsing.path.length > 0 ? '/' : ''}{browsing.path}
@@ -158,8 +160,8 @@
 					{browsePath.replace(/\\/g, '/')}
 				{/if}
 			</div>
-			<button type="button" class="control" aria-label={$_('copy_path')} on:click={copy} use:tippyFollow={$_('copy_path')}><Copy size="1rem"/></button>
-			<button type="button" class="control" aria-label={$_('open_addon_location')} on:click={open} use:tippyFollow={$_('open_addon_location')}><Folder size="1rem"/></button>
+			<button type="button" class="control" aria-label={$_('copy_path')} on:click={copy} use:tippyFollow={$_('copy_path')}><Icon svg={ContentCopyIcon} size="1rem"/></button>
+			<button type="button" class="control" aria-label={$_('open_addon_location')} on:click={open} use:tippyFollow={$_('open_addon_location')}><Icon svg={FolderIcon} size="1rem"/></button>
 		{:else}
 			<div id="path" class="select hide-scroll" bind:this={pathContainer}>
 				<div style="text-align:center">{$_('file_browser')}</div>
@@ -171,7 +173,7 @@
 		{#if !browsePath && fileSelect}
 			<button type="button" id="file-select" on:click={selectFile}>
 				<div>
-					<FolderAdd size="4rem" stroke-width="1"/>
+					<Icon svg={CreateNewFolderIcon} size="4rem"/>
 					<div>{$_('file_browser_select')}</div>
 				</div>
 			</button>
@@ -188,7 +190,7 @@
 					{#each Object.entries(browsing.dirs) as [dir, entries]}
 						{#if dir !== "../"}
 							<tr tabindex="0" on:keydown={clickOnEnter} on:click={browseDirectory} data-path={dir}>
-								<td><img use:tippyFollow={$_('file_types.folder')} src="/img/silkicons/folder.png" alt=""/></td>
+								<td><span class="type" use:tippyFollow={$_('file_types.folder')}><Icon svg={FolderIcon} size="16"/></span></td>
 								<td colspan="3">
 									{#if entries.shortcut}
 										<span dir="ltr"><span class="shortcut">{entries.shortcut}/</span><span>{entries.shortcut_dest}</span></span>
@@ -201,7 +203,7 @@
 					{/each}
 					{#each browsing.files as entry}
 						<tr tabindex="0" on:keydown={clickOnEnter} on:click={() => openEntry(entry.path)}>
-							<td><img class="icon" use:tippyFollow={entry.typeTip} src="/img/silkicons/{entry.icon}" alt=""/></td>
+							<td><span class="type" use:tippyFollow={entry.typeTip}><Icon svg={icons[entry.icon]} size="16"/></span></td>
 							<td><span dir="ltr">{entry.name}</span></td>
 							<td><span>{entry.typeTip}</span></td>
 							<td><span dir="ltr">{filesize(entry.size)}</span></td>
@@ -272,9 +274,9 @@
 		width: 1px;
 		white-space: nowrap;
 	}
-	#entries td:first-child img {
-		width: 16px;
-		height: 16px;
+	#entries .type {
+		display: flex;
+		color: var(--text-secondary);
 	}
 	#entries .shortcut {
 		color: var(--text-muted);

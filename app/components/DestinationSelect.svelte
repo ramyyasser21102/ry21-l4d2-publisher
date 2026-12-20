@@ -1,7 +1,8 @@
 <script>
 	import { trimPath } from '../steam.js';
 	import { _ } from 'svelte-i18n';
-	import { Box, Folder, FolderAdd } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { CreateNewFolderIcon, FolderIcon, Inventory2Icon } from '../icons.js';
 	import { invoke } from '@tauri-apps/api/core';
 	import Modal from './Modal.svelte';
 	import * as dialog from '@tauri-apps/plugin-dialog';
@@ -118,17 +119,17 @@
 
 	<div id="destinations">
 		<button type="button" class="destination" class:active={extractPath[0] === 'browse'} on:hover={extractDestHover} on:click={extractDestBrowse} data-dest="browse">
-			<Folder/>
+			<Icon svg={FolderIcon}/>
 			<div>{$_('browse')}</div>
 		</button>
 
 		<button type="button" class="destination" disabled={!AppData.extracted_dir} class:active={extractPath[0] === 'extracted'} on:mouseover={extractDestHover} on:click={updateExtractDest} on:mouseleave={extractDestHoverLeave} data-dest="extracted">
-			<FolderAdd/>
+			<Icon svg={CreateNewFolderIcon}/>
 			<div>{$_('extracted_folder')}</div>
 		</button>
 
 		<button type="button" class="destination" disabled={!AppData.game_dir} class:active={extractPath[0] === 'addons'} on:mouseover={extractDestHover} on:mouseleave={extractDestHoverLeave} on:click={updateExtractDest} data-dest="addons">
-			<Box/>
+			<Icon svg={Inventory2Icon}/>
 			<div>{$_('addons_folder')}</div>
 		</button>
 	</div>

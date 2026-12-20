@@ -57,7 +57,8 @@
 
 <script>
 	import { _ } from 'svelte-i18n';
-	import { Folder, FolderAdd, LinkChain, LinkOut, Image, CloudDownload } from 'akar-icons-svelte';
+	import Icon from './Icon.svelte';
+	import { CloudDownloadIcon, CreateNewFolderIcon, FolderIcon, ImageIcon, LinkIcon, OpenInNewIcon } from '../icons.js';
 	import { get, writable } from 'svelte/store';
 	import Loading from './Loading.svelte';
 	import { onDestroy, onMount } from 'svelte';
@@ -223,11 +224,11 @@ import { playSound } from '../sounds';
 				{#if vpk}
 					{#if vpk.path}
 						<ContextMenuItem click={chooseExtractDestination}>
-							<span slot="icon"><FolderAdd size="1rem"/></span>
+							<span slot="icon"><Icon svg={CreateNewFolderIcon} size="1rem"/></span>
 							<span slot="label">{$_('extract')}</span>
 						</ContextMenuItem>
 						<ContextMenuItem click={openAddonLocation}>
-							<span slot="icon"><Folder size="1rem"/></span>
+							<span slot="icon"><Icon svg={FolderIcon} size="1rem"/></span>
 							<span slot="label">{$_('open_addon_location')}</span>
 						</ContextMenuItem>
 					{/if}
@@ -244,17 +245,17 @@ import { playSound } from '../sounds';
 				{#if workshop && !workshop.dead}
 					<a class="nostyle" tabindex="-1" href="https://steamcommunity.com/sharedfiles/filedetails/?id={workshop.id}" target="_blank">
 						<ContextMenuItem>
-							<span slot="icon"><LinkOut size="1rem"/></span>
+							<span slot="icon"><Icon svg={OpenInNewIcon} size="1rem"/></span>
 							<span slot="label">{$_('steam_workshop')}</span>
 						</ContextMenuItem>
 					</a>
 					<ContextMenuItem click={copyLink}>
-						<span slot="icon"><LinkChain size="1rem"/></span>
+						<span slot="icon"><Icon svg={LinkIcon} size="1rem"/></span>
 						<span slot="label">{$_('copy_link')}</span>
 					</ContextMenuItem>
 					{#if !disableDownload}
 						<ContextMenuItem click={download}>
-							<span slot="icon"><CloudDownload size="1rem"/></span>
+							<span slot="icon"><Icon svg={CloudDownloadIcon} size="1rem"/></span>
 							<span slot="label">{$_('download')}</span>
 						</ContextMenuItem>
 					{/if}
@@ -262,12 +263,12 @@ import { playSound } from '../sounds';
 						<div class="divider"></div>
 						<a class="nostyle" tabindex="-1" href={workshop.previewUrl} target="_blank">
 							<ContextMenuItem>
-								<span slot="icon"><LinkOut size="1rem"/></span>
+								<span slot="icon"><Icon svg={OpenInNewIcon} size="1rem"/></span>
 								<span slot="label">{$_('open_image')}</span>
 							</ContextMenuItem>
 						</a>
 						<ContextMenuItem click={copyImageLink}>
-							<span slot="icon"><Image size="1rem"/></span>
+							<span slot="icon"><Icon svg={ImageIcon} size="1rem"/></span>
 							<span slot="label">{$_('copy_image_link')}</span>
 						</ContextMenuItem>
 					{/if}
