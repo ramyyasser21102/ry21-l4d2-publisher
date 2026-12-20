@@ -2,6 +2,9 @@
 	"LANGUAGE_NAME": "العربية",
 
 	"based_on": "مبني على gmpublisher من William Venner",
+	"created_by": "من تطوير \u2068{name}\u2069",
+	"star_project": "ادعم المشروع بنجمة على GitHub",
+	"report_problem": "أبلغ عن مشكلة",
 	"my_workshop": "ورشتي",
 	"loading": "جارٍ التحميل...",
 	"greetings": {

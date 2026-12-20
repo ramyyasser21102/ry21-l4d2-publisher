@@ -37,6 +37,7 @@
 	import MyWorkshop from '../pages/MyWorkshop.svelte';
 	import SidebarItem from './SidebarItem.svelte';
 	import { activeItem } from '../navigation';
+	import Credits from './Credits.svelte';
 	import Logo from './Logo.svelte';
 	import { invoke } from '@tauri-apps/api/core';
 	import { isPublishing, leaveEditor } from '../addon-editor';
@@ -74,7 +75,7 @@
 	<div id="credits" slot="footer">
 		<Logo/><br>
 		Workshop Publisher v{AppData.version}<br>
-		<a tabindex="-1" href="https://github.com/WilliamVenner/gmpublisher/" target="_blank">{$_('based_on')}</a>
+		<Credits/>
 	</div>
 </Sidebar>
 
@@ -103,13 +104,6 @@
 		border-top: 1px solid var(--border);
 		line-height: 1.8em;
 		color: var(--text-secondary);
-	}
-	#credits a {
-		color: var(--text-muted);
-		transition: color .1s;
-	}
-	#credits a:hover {
-		color: var(--text);
 	}
 
 	:global(#nav-sidebar #logo) {

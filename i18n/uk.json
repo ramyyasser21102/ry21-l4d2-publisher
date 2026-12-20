@@ -1,5 +1,8 @@
 {
 	"based_on": "На основі gmpublisher від William Venner",
+	"created_by": "Автор: {name}",
+	"star_project": "Поставити проєкту зірку на GitHub",
+	"report_problem": "Повідомити про проблему",
 	"LANGUAGE_NAME": "Українська",
 
 	"my_workshop": "Моя майстерня",

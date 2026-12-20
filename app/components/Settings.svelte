@@ -1,4 +1,5 @@
 <script>
+	import Credits from './Credits.svelte';
 	import DestinationSelect from './DestinationSelect.svelte';
 	import Logo from './Logo.svelte';
 	import { destinationFolder } from '../extract-destination';
@@ -160,7 +161,7 @@
 				<h2>Workshop Publisher</h2>
 				<div class="mono">v{AppData.version}</div>
 				<a class="color" href="https://github.com/ramyyasser21102/ry21-workshop-publisher" target="_blank">{$_('settings.about.project')}</a>
-				<a class="color" href="https://github.com/WilliamVenner/gmpublisher/" target="_blank">{$_('based_on')}</a>
+				<Credits/>
 			</div>
 		{/if}
 	</form>
