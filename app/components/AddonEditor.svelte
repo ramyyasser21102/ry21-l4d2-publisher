@@ -36,7 +36,7 @@
 	let section = addon?.unsentImages ? 'images' : 'details';
 	let published = addon && { ...addon, tags: knownTags(addon.tags, TAG_GROUPS) };
 	let start = {
-		path: (addon && AppSettings.my_workshop_local_paths[addon.id]) ?? '',
+		path: '',
 		preview: null,
 		title: addon?.title ?? '',
 		description: addon?.description ?? '',
@@ -46,7 +46,8 @@
 	};
 
 	let { title, description, visibility, tags, changes } = start;
-	let pathValue = start.path;
+	let pathValue = (addon && AppSettings.my_workshop_local_paths[addon.id]) ?? '';
+	let sendFiles = !addon;
 	let pathFailMessage = null;
 
 	let vpkIconPath = null;
@@ -61,6 +62,7 @@
 	function browseAddon(options) {
 		dialog.open(options).then(path => {
 			if (path && path.length > 0) {
+				sendFiles = true;
 				checkPath(path);
 			}
 		});
@@ -143,7 +145,10 @@
 	}
 
 	function changePath(path) {
-		if (path.length > 0) return checkPath(path, true);
+		if (path.length > 0) {
+			sendFiles = true;
+			return checkPath(path, true);
+		}
 		latestPathCheck++;
 		$vpkEntries = [];
 		vpkSize = 0;
@@ -152,7 +157,7 @@
 	}
 
 	$: form = {
-		path: pathValue,
+		path: sendFiles ? pathValue : '',
 		preview: vpkIconPath,
 		upscale: canUpscale && upscale,
 		title,
@@ -165,7 +170,7 @@
 	$: request = uploadRequest(form, published);
 	$: missing = missingFields(request, TAG_GROUPS);
 	$: changed = changedFields(request);
-	$: canPublish = !$isPublishing && pathFailMessage === null && isComplete(request, TAG_GROUPS);
+	$: canPublish = !$isPublishing && (!sendFiles || pathFailMessage === null) && isComplete(request, TAG_GROUPS);
 	$: edited = [...editedFields(form, start), ...(form.images ? ['images'] : [])];
 	$: hasUnsavedChanges.set(edited.length > 0);
 	$: editedSections = edited.map(field => SECTION_OF_FIELD[field] ?? 'details');
@@ -225,9 +230,11 @@
 			const previewUrl = request.preview ? vpkIconBase64 : published.previewUrl;
 			Steam.replaceWorkshopItem(publishedAfter({ ...published, previewUrl }, request));
 		}
-		if (!isOpen) return;
-
 		const error = images_error && translateError(images_error);
+		if (!isOpen) {
+			if (error) new Transaction(-1, () => '').setError('editor.images_failed', error);
+			return;
+		}
 		if (error) playSound('error');
 		if (!request.id) {
 			if (!error) return closeEditor();
@@ -237,7 +244,7 @@
 
 		published = publishedAfter(published, request);
 		start = { ...start, title: published.title, description: published.description, visibility: published.visibility, tags: published.tags };
-		if (request.path) start.path = request.path;
+		if (request.path) sendFiles = false;
 		if (request.preview) {
 			vpkIconPath = null;
 			canUpscale = false;
@@ -300,7 +307,7 @@
 		if (await invoke('path_exists', { path: pathValue })) {
 			checkPath(pathValue);
 		} else {
-			start.path = pathValue = '';
+			pathValue = '';
 		}
 	});
 
@@ -428,6 +435,12 @@
 				<div id="path-error" role="alert">
 					{#if pathFailMessage}<CircleAlert size="1rem"/> {pathFailMessage}{/if}
 				</div>
+				{#if published}
+					<label id="send-files" class:disabled={!pathValue}>
+						<input type="checkbox" bind:checked={sendFiles} disabled={!pathValue}/>
+						{$_('editor.send_files')}
+					</label>
+				{/if}
 				<FileBrowser fileSelect={path => changePath(path)} background={true} browsePath={pathValue || null} entriesList={vpkEntries} {openEntry} open={openAddon} size={vpkSize}/>
 			</div>
 
@@ -498,7 +511,7 @@
 
 	<footer>
 		<div id="summary">
-			{#if pathFailMessage}
+			{#if sendFiles && pathFailMessage}
 				<span class="alert"><CircleAlert size="1rem"/> {pathFailMessage}</span>
 			{:else if missing.length > 0}
 				{$_('editor.missing', { values: { fields: fieldNames(missing) } })}
@@ -694,19 +707,22 @@
 		font-size: .85em;
 		color: var(--text-secondary);
 	}
-	#upscale {
+	#upscale, #send-files {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
 		font-size: .9em;
 		cursor: pointer;
 	}
-	#upscale.disabled {
+	#upscale.disabled, #send-files.disabled {
 		color: var(--text-muted);
 		cursor: default;
 	}
-	#upscale > input {
+	#upscale > input, #send-files > input {
 		margin: 0;
+	}
+	#send-files {
+		margin-bottom: var(--space-3);
 	}
 
 	#texts {

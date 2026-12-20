@@ -8,6 +8,7 @@ use std::{
 };
 
 use image::{DynamicImage, GenericImageView, ImageError, ImageFormat};
+use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use steamworks::PublishedFileId;
 
@@ -460,7 +461,16 @@ pub fn own_process(arguments: &[&str]) -> std::io::Result<Command> {
 	Ok(command)
 }
 
+fn one_at_a_time<T>(upload: impl FnOnce() -> T) -> T {
+	static UPLOADING: Mutex<()> = parking_lot::const_mutex(());
+	let _uploading = UPLOADING.lock();
+	upload()
+}
+
 fn upload_in_own_process(request: &UploadRequest, transaction: &Transaction) -> Result<Published, String> {
+	if transaction.aborted() {
+		return Err(PublishError::Cancelled.to_string());
+	}
 	let io_error = |error: std::io::Error| PublishError::from(error).to_string();
 
 	let mut command = own_process(&[UPLOAD_PROCESS_ARGUMENT]).map_err(io_error)?;
@@ -513,7 +523,7 @@ pub fn publish(mut request: UploadRequest) -> u32 {
 	let transaction_id = transaction.id;
 	request.ignore = app_data!().settings.read().ignore_globs.clone();
 
-	rayon::spawn(move || match upload_in_own_process(&request, &transaction) {
+	rayon::spawn(move || match one_at_a_time(|| upload_in_own_process(&request, &transaction)) {
 		Ok(published) => {
 			if let Some(changes) = &request.changes {
 				crate::change_notes::remember(PublishedFileId(published.id), changes);
@@ -556,4 +566,31 @@ pub fn verify_icon(path: PathBuf) -> Result<(String, bool), Transaction> {
 			transaction.error(error.to_string(), turbonone!());
 			transaction
 		})
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn uploads_wait_for_each_other() {
+		let running = std::sync::atomic::AtomicUsize::new(0);
+		std::thread::scope(|threads| {
+			let uploads: Vec<_> = (0..4)
+				.map(|_| {
+					threads.spawn(|| {
+						one_at_a_time(|| {
+							let others = running.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+							sleep_ms!(20);
+							running.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+							others
+						})
+					})
+				})
+				.collect();
+			for upload in uploads {
+				assert_eq!(upload.join().unwrap(), 0);
+			}
+		});
+	}
 }

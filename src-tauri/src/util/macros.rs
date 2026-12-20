@@ -52,20 +52,6 @@ macro_rules! json {
 	};
 }
 
-#[macro_export]
-macro_rules! mutex_wait {
-	( $mutex:expr, $loop:block ) => {
-		loop {
-			if let Some(lock) = $mutex.try_lock() {
-				if lock.is_some() {
-					break;
-				}
-			}
-			$loop
-		}
-	};
-}
-
 lazy_static! {
 	pub static ref NUM_THREADS: usize = usize::max(std::thread::available_parallelism().map_or(1, usize::from).saturating_sub(2), 2);
 }

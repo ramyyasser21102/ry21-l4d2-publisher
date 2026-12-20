@@ -33,9 +33,7 @@
 	function updateSearch() {
 		var query = this.value.trim();
 		if (query.length === 0) {
-			searchResults = [];
-			isLoading = false;
-			isSearching = false;
+			forgetResults();
 		} else {
 			const steamLink = query.match(/https?:\/\/(?:www\.)?steamcommunity\.com\/sharedfiles\/filedetails\/.*?[?&]id=(\d+)/i);
 			if (steamLink) {
@@ -48,12 +46,17 @@
 		}
 	}
 
-	function clearSearch() {
-		searchInput.value = '';
-		searchInput.focus();
+	function forgetResults() {
+		prevSalt = null;
 		searchResults = [];
 		isLoading = false;
 		isSearching = false;
+	}
+
+	function clearSearch() {
+		searchInput.value = '';
+		searchInput.focus();
+		forgetResults();
 	}
 
 	invoke('search_channel').then(transaction_id => {
@@ -104,7 +107,7 @@
 
 <main class:results={searchResults.length > 0}>
 	<div id="input-container">
-		<input type="text" id="search" dir="auto" placeholder={$_('search')} on:input={updateSearch} on:paste={updateSearch} on:change={updateSearch} on:keydown={updateSearch} bind:this={searchInput}/>
+		<input type="text" id="search" dir="auto" placeholder={$_('search')} on:input={updateSearch} bind:this={searchInput}/>
 		{#if isSearching}
 			<button type="button" id="cancel-search" aria-label={$_('cancel')} on:click={clearSearch}><Cross size="1rem"/></button>
 		{:else}

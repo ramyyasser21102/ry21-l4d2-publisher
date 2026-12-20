@@ -5,9 +5,9 @@ use std::{
 	collections::HashSet, path::PathBuf, sync::{atomic::AtomicBool, Arc}
 };
 
-use steamworks::{ClientManager, FileType, ItemState, PublishedFileId, QueryResults, UGC};
+use steamworks::{AppId, ClientManager, FileType, ItemState, PublishedFileId, QueryResults, UGC};
 
-use crate::{game, game_addons::addon_files, transactions::Transaction};
+use crate::{game, game::Game, game_addons::addon_files, transactions::Transaction};
 
 lazy_static! {
 	pub static ref DOWNLOADS: Downloads = Downloads::init();
@@ -47,6 +47,10 @@ enum QueriedItem {
 pub struct FoundAddon {
 	id: PublishedFileId,
 	size: u32,
+}
+
+fn belongs_to(game: &Game, app_id: Option<AppId>) -> bool {
+	app_id.map_or(true, |app_id| app_id == game.app_id)
 }
 
 fn downloaded_file(ugc: &UGC<ClientManager>, item: PublishedFileId) -> Option<PathBuf> {
@@ -165,9 +169,9 @@ impl Downloads {
 						.iter()
 						.enumerate()
 						.map(|(i, item)| {
-							item.map(|item| match item.file_type {
-								FileType::Collection => QueriedItem::Collection(results.get_children(i as u32).unwrap_or_default()),
-								_ => QueriedItem::Addon(item.file_size),
+							item.and_then(|item| match item.file_type {
+								FileType::Collection => Some(QueriedItem::Collection(results.get_children(i as u32).unwrap_or_default())),
+								_ => belongs_to(game(), item.consumer_app_id).then_some(QueriedItem::Addon(item.file_size)),
 							})
 						})
 						.collect()
@@ -290,6 +294,16 @@ pub fn find_workshop_addons(ids: Vec<PublishedFileId>) -> Vec<FoundAddon> {
 #[cfg(test)]
 mod tests {
 	use super::*;
+	use crate::game::{GARRYS_MOD, LEFT_4_DEAD_2};
+
+	#[test]
+	fn only_items_of_the_current_game_are_downloaded() {
+		assert!(belongs_to(&LEFT_4_DEAD_2, Some(AppId(550))));
+		assert!(belongs_to(&GARRYS_MOD, Some(AppId(4000))));
+		assert!(!belongs_to(&LEFT_4_DEAD_2, Some(AppId(4000))));
+		assert!(!belongs_to(&GARRYS_MOD, Some(AppId(550))));
+		assert!(belongs_to(&GARRYS_MOD, None));
+	}
 
 	fn download(id: u64) -> Download {
 		Arc::new(DownloadInner {

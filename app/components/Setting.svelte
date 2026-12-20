@@ -29,7 +29,7 @@
 		};
 	}
 
-	let prevVal = '';
+	let prevVal = value ?? '';
 
 	function browse() {
 		const input = this.parentNode.querySelector(':scope > input');

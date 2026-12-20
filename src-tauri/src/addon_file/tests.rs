@@ -327,7 +327,7 @@ fn a_failed_or_cancelled_extraction_keeps_the_old_folder() {
 		let vpk = opened(&package);
 		fs::write(&package, &content[..readable]).unwrap();
 		let folder = TestFolder::with_files(&[("addon/old.txt", b"old")]);
-		let result = vpk.unpack_replacing(folder.join("addon"), &ExtractionOverwriteMode::Delete, &|_| keep_going);
+		let result = vpk.unpack_replacing(folder.join("addon"), Some(&ExtractionOverwriteMode::Delete), &|_| keep_going);
 		assert!(result.is_err());
 		assert_eq!(fs::read(folder.join("addon/old.txt")).unwrap(), b"old");
 		assert_eq!(folder.read_dir().unwrap().count(), 1);
@@ -338,7 +338,7 @@ fn a_failed_or_cancelled_extraction_keeps_the_old_folder() {
 fn a_finished_extraction_replaces_the_old_folder() {
 	let (_package, package) = TestFolder::vpk(&raw_vpk(1, &[RawEntry { length: 4, ..Default::default() }], b"data"));
 	let folder = TestFolder::with_files(&[("addon/old.txt", b"old")]);
-	let destination = opened(&package).unpack_replacing(folder.join("addon"), &ExtractionOverwriteMode::Delete, &|_| true).unwrap();
+	let destination = opened(&package).unpack_replacing(folder.join("addon"), Some(&ExtractionOverwriteMode::Delete), &|_| true).unwrap();
 	assert_eq!(destination, folder.join("addon"));
 	assert!(!destination.join("old.txt").exists());
 	assert_eq!(fs::read(destination.join("scripts/a.txt")).unwrap(), b"data");
@@ -349,8 +349,33 @@ fn a_finished_extraction_replaces_the_old_folder() {
 fn overwriting_mixes_the_new_files_into_the_old_folder() {
 	let (_package, package) = TestFolder::vpk(&raw_vpk(1, &[RawEntry { length: 4, ..Default::default() }], b"data"));
 	let folder = TestFolder::with_files(&[("addon/old.txt", b"old")]);
-	let destination = opened(&package).unpack_replacing(folder.join("addon"), &ExtractionOverwriteMode::Overwrite, &|_| true).unwrap();
+	let destination = opened(&package).unpack_replacing(folder.join("addon"), Some(&ExtractionOverwriteMode::Overwrite), &|_| true).unwrap();
 	assert_eq!(destination, folder.join("addon"));
 	assert!(destination.join("old.txt").exists());
 	assert!(destination.join("scripts/a.txt").exists());
+}
+
+#[test]
+fn a_local_addon_never_replaces_an_existing_folder() {
+	let (_package, package) = TestFolder::vpk(&raw_vpk(1, &[RawEntry { length: 4, ..Default::default() }], b"data"));
+	let folder = TestFolder::with_files(&[("workshop/keep.vpk", b"keep")]);
+	let destination = opened(&package).unpack_replacing(folder.join("workshop"), None, &|_| true).unwrap();
+	assert_eq!(destination, folder.join("workshop (1)"));
+	assert_eq!(fs::read(folder.join("workshop/keep.vpk")).unwrap(), b"keep");
+	assert_eq!(fs::read(destination.join("scripts/a.txt")).unwrap(), b"data");
+
+	let destination = opened(&package).unpack_replacing(folder.join("new"), None, &|_| true).unwrap();
+	assert_eq!(destination, folder.join("new"));
+}
+
+#[test]
+fn only_workshop_addons_and_temporary_folders_are_replaced() {
+	let (_package, package) = TestFolder::vpk(&raw_vpk(1, &[], b""));
+	let temp = Path::new("temp");
+	let mut addon = opened(&package);
+	addon.id = None;
+	assert!(!addon.may_replace(Path::new("addons/workshop"), temp));
+	assert!(addon.may_replace(Path::new("temp/workshop"), temp));
+	addon.set_ws_id(steamworks::PublishedFileId(5));
+	assert!(addon.may_replace(Path::new("addons/workshop_5"), temp));
 }

@@ -23,17 +23,19 @@ Windows, with Steam running and signed in to an account that owns the game. The 
 ## Command line
 
 ```
-workshop-publisher publish --path <folder|file> --title "My Mod" --description-file description.txt --tags "Scripts,Weapons" --preview icon.jpg
-workshop-publisher update --id <id> --path <folder|file> --changes "What changed"
-workshop-publisher --extract addon.vpk --out folder
-workshop-publisher publish --game garrysmod --path <folder|file> --title "My Tool" --description "What it does" --tags "tool,fun"
+"C:\Program Files\Workshop Publisher\workshop-publisher.exe" publish --path <folder|file> --title "My Mod" --description-file description.txt --tags "Scripts,Weapons" --preview icon.jpg
+"C:\Program Files\Workshop Publisher\workshop-publisher.exe" update --id <id> --path <folder|file> --changes "What changed"
+"C:\Program Files\Workshop Publisher\workshop-publisher.exe" --extract addon.vpk --out folder
+"C:\Program Files\Workshop Publisher\workshop-publisher.exe" publish --game garrysmod --path <folder|file> --title "My Tool" --description "What it does" --tags "tool,fun"
 ```
 
+- The program is not on the `PATH`, so use its full path. In PowerShell, put `&` before it.
+- The program was renamed in version 2. Scripts written for version 1 need the new path.
 - Commands are for Left 4 Dead 2 unless you add `--game garrysmod`.
 - New items are private unless `--visibility` says otherwise.
 - `publish` and `update` print the item ID. Everything else goes to the error output.
 - A failure returns a non-zero exit code.
-- `cmd` and PowerShell do not wait for a windowed program. Use `start /wait` in `cmd`, `Start-Process -Wait` in PowerShell, or call it from a script.
+- `cmd` and PowerShell do not wait for a windowed program. Use `start /wait ""` before the path in `cmd`, `Start-Process -Wait` in PowerShell, or call it from a script.
 
 A Left 4 Dead 2 addon folder needs `addoninfo.txt` at its top level, and file names are stored in lower case. A Garry's Mod addon folder may only hold the file types that Garry's Mod allows. The `ignore` list of its `addon.json` is followed.
 

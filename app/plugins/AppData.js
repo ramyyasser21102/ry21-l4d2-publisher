@@ -1,6 +1,4 @@
 window.__GMPUBLISHER__ = appDataCallback => {
-	__TAURI__.core.invoke('reloaded');
-
 	{
 		const AppDataPtr = {};
 		window.AppData = new Proxy(AppDataPtr, {
@@ -21,7 +19,7 @@ window.__GMPUBLISHER__ = appDataCallback => {
 		}
 
 		updateAppData(JSON.parse('{$_APP_DATA_$}'));
-		__TAURI__.event.listen('UpdateAppData', ({ payload }) => updateAppData(payload));
+		__TAURI__.event.listen('UpdateAppData', ({ payload }) => updateAppData(payload)).then(() => __TAURI__.core.invoke('reloaded'));
 	}
 };
 

@@ -39,7 +39,6 @@ pub struct Game {
 	pub id: &'static str,
 	pub name: &'static str,
 	pub format: Format,
-	#[serde(skip)]
 	pub app_id: AppId,
 	#[serde(skip)]
 	pub upload_system: UploadSystem,
@@ -315,6 +314,12 @@ mod tests {
 		assert_eq!(first_choice(Some(&LEFT_4_DEAD_2), Some("garrysmod")).id, "left4dead2");
 		assert_eq!(first_choice(None, Some("tf2")).id, "left4dead2");
 		assert_eq!(first_choice(None, None).id, "left4dead2");
+	}
+
+	#[test]
+	fn the_window_knows_the_steam_number_of_the_game() {
+		assert_eq!(json!(&LEFT_4_DEAD_2)["app_id"], 550);
+		assert_eq!(json!(&GARRYS_MOD)["app_id"], 4000);
 	}
 
 	#[test]
