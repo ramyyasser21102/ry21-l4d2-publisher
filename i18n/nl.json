@@ -244,6 +244,7 @@
 		"details": "Details",
 		"release": "Publicatie",
 		"content": "Addonmap of {format}-bestand",
+		"send_files": "Ook de bestanden uploaden",
 		"change_notes": "Wijzigingsnotities",
 		"what_changes": "Wat er verandert in de Workshop",
 		"will_change": "Wordt gewijzigd: {fields}",

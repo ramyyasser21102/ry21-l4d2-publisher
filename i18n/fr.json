@@ -246,6 +246,7 @@
 		"details": "Détails",
 		"release": "Publication",
 		"content": "Dossier de l’addon ou fichier {format}",
+		"send_files": "Envoyer aussi les fichiers",
 		"change_notes": "Notes de version",
 		"what_changes": "Ce qui va changer sur le Workshop",
 		"will_change": "Va changer : {fields}",

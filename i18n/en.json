@@ -272,6 +272,7 @@
 		"details": "Details",
 		"release": "Release",
 		"content": "Addon folder or {format} file",
+		"send_files": "Also upload the files",
 		"change_notes": "Change notes",
 		"what_changes": "What will change on the Workshop",
 		"will_change": "Will change: {fields}",

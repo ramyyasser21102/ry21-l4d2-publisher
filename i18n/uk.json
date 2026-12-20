@@ -246,6 +246,7 @@
 		"details": "Відомості",
 		"release": "Випуск",
 		"content": "Папка аддона або файл {format}",
+		"send_files": "Також завантажити файли",
 		"change_notes": "Список змін",
 		"what_changes": "Що зміниться в майстерні",
 		"will_change": "Зміниться: {fields}",

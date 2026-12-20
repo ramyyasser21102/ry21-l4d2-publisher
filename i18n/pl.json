@@ -242,6 +242,7 @@
 		"details": "Szczegóły",
 		"release": "Wydanie",
 		"content": "Folder dodatku lub plik {format}",
+		"send_files": "Prześlij także pliki",
 		"change_notes": "Lista zmian",
 		"what_changes": "Co zmieni się w Warsztacie",
 		"will_change": "Zmieni się: {fields}",

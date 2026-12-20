@@ -247,6 +247,7 @@
 		"details": "Ayrıntılar",
 		"release": "Yayın",
 		"content": "Eklenti klasörü veya {format} dosyası",
+		"send_files": "Dosyaları da yükle",
 		"change_notes": "Değişiklik notları",
 		"what_changes": "Atölyede neler değişecek",
 		"will_change": "Değişecek: {fields}",

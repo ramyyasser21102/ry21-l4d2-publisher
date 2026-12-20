@@ -246,6 +246,7 @@
 		"details": "Detalles",
 		"release": "Publicación",
 		"content": "Carpeta del addon o archivo {format}",
+		"send_files": "Subir también los archivos",
 		"change_notes": "Notas de cambios",
 		"what_changes": "Lo que cambiará en el Workshop",
 		"will_change": "Cambiará: {fields}",

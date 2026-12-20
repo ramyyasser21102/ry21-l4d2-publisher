@@ -246,6 +246,7 @@
 		"details": "세부 정보",
 		"release": "배포",
 		"content": "애드온 폴더 또는 {format} 파일",
+		"send_files": "파일도 함께 업로드",
 		"change_notes": "변경 사항",
 		"what_changes": "창작마당에서 바뀌는 내용",
 		"will_change": "변경됨: {fields}",

@@ -273,6 +273,7 @@
 		"details": "التفاصيل",
 		"release": "الإصدار",
 		"content": "مجلد الإضافة أو ملف {format}",
+		"send_files": "ارفع الملفات أيضًا",
 		"change_notes": "ملاحظات التغيير",
 		"what_changes": "ما سيتغير في الورشة",
 		"will_change": "سيتغير: {fields}",
