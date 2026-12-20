@@ -276,7 +276,7 @@
 		"no_images": "Цей аддон ще не має зображень для показу.",
 		"images_hint": "JPG, PNG або GIF, до 1 МБ кожне.",
 		"image_invalid": "{name} — не JPG, PNG або GIF розміром до 1 МБ.",
-		"images_failed": "Аддон опубліковано, а галерею — ні: {error}",
+		"images_failed": "Аддон опубліковано, а галерею — ні: {data}",
 		"images_summary": "Додано: {added}, замінено: {replaced}, вилучено: {removed}",
 		"try_again": "Спробувати ще раз",
 		"images": "Зображення",

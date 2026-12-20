@@ -274,7 +274,7 @@
 		"no_images": "Este addon ainda não tem imagens de destaque.",
 		"images_hint": "JPG, PNG ou GIF, até 1 MB cada.",
 		"image_invalid": "{name} não é um JPG, PNG ou GIF de até 1 MB.",
-		"images_failed": "O addon foi publicado, mas a galeria não: {error}",
+		"images_failed": "O addon foi publicado, mas a galeria não: {data}",
 		"images_summary": "Adicionadas: {added}, substituídas: {replaced}, removidas: {removed}",
 		"try_again": "Tentar de novo",
 		"images": "Imagens",

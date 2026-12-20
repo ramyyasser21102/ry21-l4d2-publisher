@@ -225,9 +225,11 @@
 			const previewUrl = request.preview ? vpkIconBase64 : published.previewUrl;
 			Steam.replaceWorkshopItem(publishedAfter({ ...published, previewUrl }, request));
 		}
-		if (!isOpen) return;
-
 		const error = images_error && translateError(images_error);
+		if (!isOpen) {
+			if (error) new Transaction(-1, () => '').setError('editor.images_failed', error);
+			return;
+		}
 		if (error) playSound('error');
 		if (!request.id) {
 			if (!error) return closeEditor();

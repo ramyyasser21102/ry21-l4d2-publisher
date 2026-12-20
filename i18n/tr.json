@@ -277,7 +277,7 @@
 		"no_images": "Bu eklentinin henüz tanıtım görseli yok.",
 		"images_hint": "JPG, PNG veya GIF, her biri en fazla 1 MB.",
 		"image_invalid": "{name}, en fazla 1 MB boyutunda bir JPG, PNG veya GIF değil.",
-		"images_failed": "Eklenti yayınlandı ama vitrin yayınlanmadı: {error}",
+		"images_failed": "Eklenti yayınlandı ama vitrin yayınlanmadı: {data}",
 		"images_summary": "Eklenen: {added}, değiştirilen: {replaced}, kaldırılan: {removed}",
 		"try_again": "Tekrar dene",
 		"images": "Görseller",

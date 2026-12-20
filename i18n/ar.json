@@ -303,7 +303,7 @@
 		"no_images": "لا توجد صور عرض لهذه الإضافة بعد.",
 		"images_hint": "صور JPG أو PNG أو GIF بحجم يصل إلى 1 ميغابايت لكل صورة.",
 		"image_invalid": "{name} ليس صورة JPG أو PNG أو GIF بحجم يصل إلى 1 ميغابايت.",
-		"images_failed": "نُشرت الإضافة، لكن لم يُنشر المعرض: {error}",
+		"images_failed": "نُشرت الإضافة، لكن لم يُنشر المعرض: {data}",
 		"images_summary": "مضافة: {added}، مستبدلة: {replaced}، محذوفة: {removed}",
 		"try_again": "إعادة المحاولة",
 		"images": "الصور",

@@ -276,7 +276,7 @@
 		"no_images": "此模组还没有展示图片。",
 		"images_hint": "JPG、PNG 或 GIF，每张不超过 1 MB。",
 		"image_invalid": "{name} 不是 1 MB 以内的 JPG、PNG 或 GIF。",
-		"images_failed": "模组已发布，但展示内容未发布：{error}",
+		"images_failed": "模组已发布，但展示内容未发布：{data}",
 		"images_summary": "添加：{added}，替换：{replaced}，移除：{removed}",
 		"try_again": "重试",
 		"images": "图片",

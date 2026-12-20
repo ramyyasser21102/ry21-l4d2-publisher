@@ -274,7 +274,7 @@
 		"no_images": "Deze addon heeft nog geen showcase-afbeeldingen.",
 		"images_hint": "JPG, PNG of GIF, maximaal 1 MB per stuk.",
 		"image_invalid": "{name} is geen JPG, PNG of GIF van maximaal 1 MB.",
-		"images_failed": "De addon is gepubliceerd, maar de showcase niet: {error}",
+		"images_failed": "De addon is gepubliceerd, maar de showcase niet: {data}",
 		"images_summary": "Toegevoegd: {added}, vervangen: {replaced}, verwijderd: {removed}",
 		"try_again": "Opnieuw proberen",
 		"images": "Afbeeldingen",

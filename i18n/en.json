@@ -302,7 +302,7 @@
 		"no_images": "This addon has no showcase images yet.",
 		"images_hint": "JPG, PNG or GIF, up to 1 MB each.",
 		"image_invalid": "{name} is not a JPG, PNG or GIF of up to 1 MB.",
-		"images_failed": "The addon was published, but the showcase was not: {error}",
+		"images_failed": "The addon was published, but the showcase was not: {data}",
 		"images_summary": "Added: {added}, replaced: {replaced}, removed: {removed}",
 		"try_again": "Try again",
 		"images": "Images",

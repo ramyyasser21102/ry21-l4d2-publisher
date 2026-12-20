@@ -276,7 +276,7 @@
 		"no_images": "이 애드온에는 아직 소개 이미지가 없습니다.",
 		"images_hint": "JPG, PNG 또는 GIF, 각각 최대 1MB.",
 		"image_invalid": "{name}은(는) 1MB 이하의 JPG, PNG 또는 GIF가 아닙니다.",
-		"images_failed": "애드온은 게시되었지만 갤러리는 게시되지 않았습니다: {error}",
+		"images_failed": "애드온은 게시되었지만 갤러리는 게시되지 않았습니다: {data}",
 		"images_summary": "추가: {added}, 교체: {replaced}, 제거: {removed}",
 		"try_again": "다시 시도",
 		"images": "이미지",

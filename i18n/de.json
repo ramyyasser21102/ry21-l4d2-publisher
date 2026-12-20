@@ -220,7 +220,7 @@
 		"no_images": "Dieses Addon hat noch keine Vorschaubilder.",
 		"images_hint": "JPG, PNG oder GIF, je bis zu 1 MB.",
 		"image_invalid": "{name} ist kein JPG, PNG oder GIF mit bis zu 1 MB.",
-		"images_failed": "Das Addon wurde veröffentlicht, die Galerie aber nicht: {error}",
+		"images_failed": "Das Addon wurde veröffentlicht, die Galerie aber nicht: {data}",
 		"images_summary": "Hinzugefügt: {added}, ersetzt: {replaced}, entfernt: {removed}",
 		"try_again": "Erneut versuchen",
 		"images": "Bilder",

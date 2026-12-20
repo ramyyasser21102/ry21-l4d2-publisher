@@ -116,7 +116,7 @@
 <div id="showcase-images">
 	<div role="alert">
 		{#if error}
-			<p class="alert"><CircleAlert size="1rem"/> {$_('editor.images_failed', { values: { error } })}</p>
+			<p class="alert"><CircleAlert size="1rem"/> {$_('editor.images_failed', { values: { data: error } })}</p>
 		{/if}
 		{#each invalidFiles as name}
 			<p class="alert"><CircleAlert size="1rem"/> {$_('editor.image_invalid', { values: { name } })}</p>
