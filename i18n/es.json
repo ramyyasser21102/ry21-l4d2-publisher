@@ -16,6 +16,15 @@
 		"not_affiliated": "Sin afiliación con Valve Corporation.",
 		"close": "Cerrar"
 	},
+	"policy": {
+		"title": "Política de uso aceptable",
+		"purpose": "Workshop Publisher es una herramienta de uso general para publicar y gestionar contenido de Steam Workshop.",
+		"prohibited": "Está prohibido usar esta aplicación para publicar, distribuir o promocionar contenido pornográfico, sexualmente explícito o ilegal.",
+		"acknowledge": "He leído y acepto la Política de uso aceptable. Entiendo que soy responsable del contenido que publico con Workshop Publisher.",
+		"accept": "Aceptar y continuar",
+		"decline": "Rechazar y salir",
+		"notice": "Al publicar o actualizar este artículo, confirmas que su contenido cumple la |Política de uso aceptable| de Workshop Publisher y las políticas aplicables de Steam Workshop."
+	},
 	"LANGUAGE_NAME": "Español",
 
 	"my_workshop": "Mi Workshop",

@@ -13,6 +13,7 @@
 	import filesize from 'filesize';
 	import Loading from './Loading.svelte';
 	import AddonPicker from './AddonPicker.svelte';
+	import PolicyDialog from './PolicyDialog.svelte';
 	import ShowcaseImages from './ShowcaseImages.svelte';
 	import CopyButton from './CopyButton.svelte';
 	import Timestamp from './Timestamp.svelte';
@@ -92,6 +93,9 @@
 		vpkIconBase64 = null;
 		canUpscale = false;
 	}
+
+	let showingPolicy = false;
+	$: [noticeStart, noticeLink, noticeEnd] = $_('policy.notice').split('|');
 
 	let pickingAddon = false;
 	function useDescriptionOf(otherAddon) {
@@ -511,6 +515,7 @@
 	</div>
 
 	<footer>
+		<p id="policy-notice">{noticeStart}<button type="button" on:click={() => showingPolicy = true}>{noticeLink}</button>{noticeEnd}</p>
 		<div id="summary">
 			{#if sendFiles && pathFailMessage}
 				<span class="alert"><Icon svg={ErrorIcon} size="1rem"/> {pathFailMessage}</span>
@@ -536,6 +541,8 @@
 </div>
 
 <AddonPicker active={pickingAddon} pick={useDescriptionOf} cancel={() => pickingAddon = false}/>
+
+<PolicyDialog active={showingPolicy} close={() => showingPolicy = false}/>
 
 <style>
 	#addon-editor {
@@ -931,11 +938,28 @@
 
 	footer {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-4);
+		gap: var(--space-2) var(--space-4);
 		padding: var(--space-3) var(--space-5);
 		background-color: var(--bg-sidebar);
 		border-top: 1px solid var(--border);
+	}
+	#policy-notice {
+		flex: 0 0 100%;
+		margin: 0;
+		font-size: .8em;
+		line-height: 1.4;
+		color: var(--text-secondary);
+	}
+	#policy-notice > button {
+		display: inline;
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	#policy-notice > button:hover {
+		color: var(--accent-hover);
 	}
 	#summary {
 		flex: 1;

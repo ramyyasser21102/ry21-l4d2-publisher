@@ -59,6 +59,12 @@ npm test
 cd src-tauri && cargo test
 ```
 
+## Acceptable Use Policy
+
+Workshop Publisher is intended for legitimate Steam Workshop publishing and management activities. The use of this application to publish, distribute, or promote pornographic, sexually explicit, or illegal content is prohibited.
+
+Please review the [Acceptable Use Policy](./ACCEPTABLE_USE_POLICY.md) before using the application.
+
 ## License
 
 [GPL-3.0](LICENSE), the same as gmpublisher.

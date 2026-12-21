@@ -6,11 +6,14 @@
 <script>
 	import { _ } from 'svelte-i18n';
 	import Icon from './Icon.svelte';
-	import { BugReportIcon, CloseIcon, OpenInNewIcon, StarBorderIcon } from '../icons.js';
+	import { BugReportIcon, CloseIcon, OpenInNewIcon, ShieldIcon, StarBorderIcon } from '../icons.js';
 	import Modal from './Modal.svelte';
+	import PolicyDialog from './PolicyDialog.svelte';
 
 	export let active;
 	export let close;
+
+	let showingPolicy = false;
 
 	const people = [
 		{ section: 'credits.development', name: 'RY21', handle: `@${AUTHOR}`, role: 'credits.developer', initials: 'RY21', url: `https://github.com/${AUTHOR}`, picture: `https://github.com/${AUTHOR}.png?size=80` },
@@ -52,9 +55,13 @@
 			<a class="btn nostyle" href="{PROJECT}/issues/new" target="_blank"><Icon svg={BugReportIcon} size="1rem"/>{$_('credits.report_issue')}</a>
 		</div>
 
+		<button type="button" class="btn" on:click={() => showingPolicy = true}><Icon svg={ShieldIcon} size="1rem"/>{$_('policy.title')}</button>
+
 		<p class="disclaimer">{$_('credits.not_affiliated')}</p>
 	</div>
 </Modal>
+
+<PolicyDialog active={showingPolicy} close={() => showingPolicy = false}/>
 
 <style>
 	.about {

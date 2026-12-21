@@ -16,6 +16,15 @@
 		"not_affiliated": "Niet verbonden aan Valve Corporation.",
 		"close": "Sluiten"
 	},
+	"policy": {
+		"title": "Beleid voor acceptabel gebruik",
+		"purpose": "Workshop Publisher is een algemeen hulpmiddel om Steam Workshop-inhoud te publiceren en te beheren.",
+		"prohibited": "Het is verboden deze applicatie te gebruiken om pornografische, seksueel expliciete of illegale inhoud te publiceren, te verspreiden of te promoten.",
+		"acknowledge": "Ik heb het Beleid voor acceptabel gebruik gelezen en ga ermee akkoord. Ik begrijp dat ik verantwoordelijk ben voor de inhoud die ik met Workshop Publisher publiceer.",
+		"accept": "Accepteren en doorgaan",
+		"decline": "Weigeren en afsluiten",
+		"notice": "Door dit item te publiceren of bij te werken, bevestig je dat de inhoud voldoet aan het |Beleid voor acceptabel gebruik| van Workshop Publisher en het toepasselijke beleid van de Steam Workshop."
+	},
 	"LANGUAGE_NAME": "Nederlands",
 
 	"my_workshop": "Mijn Workshop",
