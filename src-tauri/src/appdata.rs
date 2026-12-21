@@ -20,18 +20,42 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use steamworks::PublishedFileId;
 
 lazy_static! {
-	static ref USER_DATA_DIR: PathBuf = dirs_next::data_dir()
-		.unwrap_or_else(|| std::env::current_exe().unwrap_or_else(|_| std::env::temp_dir()))
-		.join("l4d2publisher");
-	static ref APP_SETTINGS_PATH: PathBuf = dirs_next::config_dir()
-		.unwrap_or_else(|| dirs_next::data_dir().unwrap_or_else(|| std::env::current_exe().unwrap_or_else(|_| std::env::temp_dir())))
-		.join("l4d2publisher/settings.json");
+	static ref USER_DATA_DIR: PathBuf =
+		data_folder(dirs_next::data_dir().unwrap_or_else(|| std::env::current_exe().unwrap_or_else(|_| std::env::temp_dir())));
+	static ref APP_SETTINGS_PATH: PathBuf =
+		dirs_next::config_dir().map_or_else(|| USER_DATA_DIR.clone(), data_folder).join("settings.json");
 	static ref TEMP_DIR: PathBuf = std::env::temp_dir().join("workshop-publisher");
 	static ref DOWNLOADS_DIR: Option<PathBuf> = dirs_next::download_dir();
 }
 
 const DOWNLOADS: &str = "Downloads";
 const EXTRACTED: &str = "Extracted";
+
+fn data_folder(base: PathBuf) -> PathBuf {
+	let old = base.join("l4d2publisher");
+	let new = base.join("workshop-publisher");
+	if old.exists() && !new.exists() {
+		old
+	} else {
+		new
+	}
+}
+
+fn rename_old_folder(base: PathBuf) {
+	let current = data_folder(base.clone());
+	let new = base.join("workshop-publisher");
+	if current != new {
+		if let Err(error) = fs::rename(&current, new) {
+			log!(Warn, "Could not rename the data folder {}: {error}", current.display());
+		}
+	}
+}
+
+pub fn rename_old_data_folders() {
+	for base in [dirs_next::data_dir(), dirs_next::config_dir()].into_iter().flatten() {
+		rename_old_folder(base);
+	}
+}
 
 fn main_folder(chosen: Option<&PathBuf>, downloads: Option<&PathBuf>) -> Option<PathBuf> {
 	chosen.filter(|folder| folder.is_absolute()).cloned().or_else(|| downloads.map(|folder| folder.join("Workshop Publisher")))
@@ -581,6 +605,69 @@ mod tests {
 		fs::remove_dir_all(&local).unwrap();
 
 		assert_eq!(left, ["com.ry21.workshop-publisher"]);
+	}
+
+	fn base_folder_with_old_settings(name: &str) -> PathBuf {
+		let base = std::env::temp_dir().join(format!("l4d2publisher_{name}_{}", std::process::id()));
+		fs::create_dir_all(base.join("l4d2publisher")).unwrap();
+		fs::write(base.join("l4d2publisher").join("settings.json"), "old").unwrap();
+		base
+	}
+
+	#[test]
+	fn the_old_data_folder_is_renamed_with_its_files() {
+		let base = base_folder_with_old_settings("rename");
+		let before = data_folder(base.clone());
+		rename_old_folder(base.clone());
+		rename_old_folder(base.clone());
+		let after = data_folder(base.clone());
+		let settings = fs::read_to_string(base.join("workshop-publisher").join("settings.json"));
+		let is_old_left = base.join("l4d2publisher").exists();
+		fs::remove_dir_all(&base).unwrap();
+
+		assert_eq!(before, base.join("l4d2publisher"));
+		assert_eq!(after, base.join("workshop-publisher"));
+		assert_eq!(settings.unwrap(), "old");
+		assert!(!is_old_left);
+	}
+
+	#[test]
+	fn an_existing_data_folder_is_never_replaced_by_the_old_one() {
+		let base = base_folder_with_old_settings("both");
+		let new = base.join("workshop-publisher");
+		fs::create_dir_all(&new).unwrap();
+		fs::write(new.join("settings.json"), "new").unwrap();
+
+		rename_old_folder(base.clone());
+		let folder = data_folder(base.clone());
+		let read = |name: &str| fs::read_to_string(base.join(name).join("settings.json")).unwrap();
+		let contents = [read("workshop-publisher"), read("l4d2publisher")];
+		fs::remove_dir_all(&base).unwrap();
+
+		assert_eq!(folder, new);
+		assert_eq!(contents, ["new", "old"]);
+	}
+
+	#[test]
+	#[cfg(target_os = "windows")]
+	fn a_data_folder_in_use_keeps_its_old_name_until_it_can_be_renamed() {
+		let base = base_folder_with_old_settings("in_use");
+		let in_use = File::open(base.join("l4d2publisher").join("settings.json")).unwrap();
+		rename_old_folder(base.clone());
+		let while_in_use = data_folder(base.clone());
+		drop(in_use);
+		rename_old_folder(base.clone());
+		let afterwards = data_folder(base.clone());
+		fs::remove_dir_all(&base).unwrap();
+
+		assert_eq!(while_in_use, base.join("l4d2publisher"));
+		assert_eq!(afterwards, base.join("workshop-publisher"));
+	}
+
+	#[test]
+	fn a_new_install_uses_the_new_data_folder() {
+		let base = std::env::temp_dir().join("l4d2publisher_missing_folder");
+		assert_eq!(data_folder(base.clone()), base.join("workshop-publisher"));
 	}
 
 	#[test]

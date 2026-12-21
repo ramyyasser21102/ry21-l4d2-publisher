@@ -95,6 +95,8 @@ fn main() {
 		_ => {}
 	}
 
+	appdata::rename_old_data_folders();
+
 	if let Some(exit_code) = cli::run() {
 		std::process::exit(exit_code);
 	}
