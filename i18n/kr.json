@@ -16,6 +16,15 @@
 		"not_affiliated": "Valve Corporation과 관련이 없습니다.",
 		"close": "닫기"
 	},
+	"policy": {
+		"title": "이용 정책",
+		"purpose": "Workshop Publisher는 Steam 창작마당 콘텐츠를 게시하고 관리하는 범용 도구입니다.",
+		"prohibited": "이 애플리케이션을 사용하여 음란물, 노골적인 성적 콘텐츠 또는 불법 콘텐츠를 게시, 배포 또는 홍보하는 것은 금지됩니다.",
+		"acknowledge": "이용 정책을 읽었으며 이에 동의합니다. Workshop Publisher로 게시하는 콘텐츠에 대한 책임이 본인에게 있음을 이해합니다.",
+		"accept": "동의하고 계속",
+		"decline": "거부하고 종료",
+		"notice": "이 항목을 게시하거나 업데이트하면 해당 콘텐츠가 Workshop Publisher |이용 정책| 및 관련 Steam 창작마당 정책을 준수함을 확인하는 것입니다."
+	},
 	"LANGUAGE_NAME": "한국어",
 
 	"my_workshop": "내 창작마당",

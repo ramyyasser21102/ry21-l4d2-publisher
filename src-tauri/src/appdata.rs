@@ -123,6 +123,8 @@ pub struct Settings {
 
 	pub save_logs: bool,
 	pub logs: Option<PathBuf>,
+
+	pub accepted_policy_version: Option<u32>,
 }
 impl Default for Settings {
 	fn default() -> Self {
@@ -155,6 +157,8 @@ impl Default for Settings {
 
 			save_logs: false,
 			logs: None,
+
+			accepted_policy_version: None,
 		}
 	}
 }
@@ -521,6 +525,16 @@ mod tests {
 		let mut saved: Settings = serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
 		saved.move_old_game_folder();
 		assert_eq!(saved.game_folders, expected);
+	}
+
+	#[test]
+	fn only_an_accepted_policy_version_is_remembered() {
+		let mut settings: Settings = serde_json::from_str(r#"{"language":"ar"}"#).unwrap();
+		assert_eq!(settings.accepted_policy_version, None);
+
+		settings.accepted_policy_version = Some(1);
+		let saved: Settings = serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
+		assert_eq!(saved.accepted_policy_version, Some(1));
 	}
 
 	#[test]

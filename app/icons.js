@@ -28,6 +28,7 @@ export { default as OpenInNewIcon } from '@material-design-icons/svg/outlined/op
 export { default as RssFeedIcon } from '@material-design-icons/svg/outlined/rss_feed.svg?raw';
 export { default as SearchIcon } from '@material-design-icons/svg/outlined/search.svg?raw';
 export { default as SettingsIcon } from '@material-design-icons/svg/outlined/settings.svg?raw';
+export { default as ShieldIcon } from '@material-design-icons/svg/outlined/shield.svg?raw';
 export { default as StarIcon } from '@material-design-icons/svg/outlined/star.svg?raw';
 export { default as StarBorderIcon } from '@material-design-icons/svg/outlined/star_border.svg?raw';
 export { default as TextureIcon } from '@material-design-icons/svg/outlined/texture.svg?raw';

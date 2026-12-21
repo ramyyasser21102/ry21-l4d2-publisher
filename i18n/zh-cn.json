@@ -16,6 +16,15 @@
 		"not_affiliated": "与 Valve Corporation 无关。",
 		"close": "关闭"
 	},
+	"policy": {
+		"title": "可接受使用政策",
+		"purpose": "Workshop Publisher 是一款用于发布和管理 Steam 创意工坊内容的通用工具。",
+		"prohibited": "禁止使用本应用发布、传播或推广色情、露骨性内容或非法内容。",
+		"acknowledge": "我已阅读并同意《可接受使用政策》。我明白自己须对使用 Workshop Publisher 发布的内容负责。",
+		"accept": "接受并继续",
+		"decline": "拒绝并退出",
+		"notice": "发布或更新此物品即表示您确认其内容符合 Workshop Publisher |《可接受使用政策》|以及适用的 Steam 创意工坊政策。"
+	},
 	"LANGUAGE_NAME": "简体中文",
 
 	"my_workshop": "我的创意工坊物品",

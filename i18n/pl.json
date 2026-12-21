@@ -16,6 +16,15 @@
 		"not_affiliated": "Brak powiązań z Valve Corporation.",
 		"close": "Zamknij"
 	},
+	"policy": {
+		"title": "Zasady dopuszczalnego użytkowania",
+		"purpose": "Workshop Publisher to uniwersalne narzędzie do publikowania zawartości Warsztatu Steam i zarządzania nią.",
+		"prohibited": "Używanie tej aplikacji do publikowania, rozpowszechniania lub promowania treści pornograficznych, o charakterze jednoznacznie seksualnym lub nielegalnych jest zabronione.",
+		"acknowledge": "Znam i akceptuję Zasady dopuszczalnego użytkowania. Rozumiem, że odpowiadam za treści, które publikuję za pomocą Workshop Publisher.",
+		"accept": "Akceptuj i kontynuuj",
+		"decline": "Odrzuć i zamknij",
+		"notice": "Publikując lub aktualizując ten element, potwierdzasz, że jego zawartość jest zgodna z |Zasadami dopuszczalnego użytkowania| Workshop Publisher i obowiązującymi zasadami Warsztatu Steam."
+	},
 	"LANGUAGE_NAME": "Polski",
 
 	"reset_settings": "Zresetuj ustawienia",

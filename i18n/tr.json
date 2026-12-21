@@ -16,6 +16,15 @@
 		"not_affiliated": "Valve Corporation ile bağlantılı değildir.",
 		"close": "Kapat"
 	},
+	"policy": {
+		"title": "Kabul Edilebilir Kullanım Politikası",
+		"purpose": "Workshop Publisher, Steam Atölyesi içeriklerini yayınlamak ve yönetmek için genel amaçlı bir araçtır.",
+		"prohibited": "Bu uygulamanın pornografik, açıkça cinsel veya yasa dışı içerik yayınlamak, dağıtmak ya da tanıtmak için kullanılması yasaktır.",
+		"acknowledge": "Kabul Edilebilir Kullanım Politikası’nı okudum ve kabul ediyorum. Workshop Publisher ile yayınladığım içerikten sorumlu olduğumu anlıyorum.",
+		"accept": "Kabul et ve devam et",
+		"decline": "Reddet ve çık",
+		"notice": "Bu öğeyi yayınlayarak veya güncelleyerek içeriğinin Workshop Publisher |Kabul Edilebilir Kullanım Politikası|’na ve geçerli Steam Atölyesi politikalarına uygun olduğunu onaylarsınız."
+	},
 	"LANGUAGE_NAME": "Türkçe",
 
 	"my_workshop": "Atölyem",

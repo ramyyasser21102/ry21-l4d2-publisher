@@ -18,6 +18,15 @@
 		"not_affiliated": "Not affiliated with Valve Corporation.",
 		"close": "Close"
 	},
+	"policy": {
+		"title": "Acceptable Use Policy",
+		"purpose": "Workshop Publisher is a general-purpose utility for publishing and managing Steam Workshop content.",
+		"prohibited": "Using this application to publish, distribute, or promote pornographic, sexually explicit, or illegal content is prohibited.",
+		"acknowledge": "I have read and agree to the Acceptable Use Policy. I understand that I am responsible for the content I publish using Workshop Publisher.",
+		"accept": "Accept & Continue",
+		"decline": "Decline & Exit",
+		"notice": "By publishing or updating this item, you confirm that its content complies with the Workshop Publisher |Acceptable Use Policy| and applicable Steam Workshop policies."
+	},
 	"my_workshop": "My Workshop",
 	"loading": "Loading...",
 	"greetings": {

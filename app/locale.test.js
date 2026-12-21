@@ -155,3 +155,18 @@ test('every language has the About dialog texts', () => {
 		}
 	}
 });
+
+test('every language has the policy texts and one link in the publishing notice', () => {
+	const english = readStrings('en').policy ?? {};
+	for (const file of fs.readdirSync(new URL('../i18n/', import.meta.url))) {
+		const language = file.replace('.json', '');
+		const policy = readStrings(language).policy ?? {};
+		for (const key of ['title', 'purpose', 'prohibited', 'acknowledge', 'accept', 'decline', 'notice']) {
+			assert.ok(policy[key], `${language} is missing policy.${key}`);
+			if (language !== 'en') assert.notEqual(policy[key], english[key], `${language} has policy.${key} in English`);
+		}
+		const parts = policy.notice.split('|');
+		assert.equal(parts.length, 3, language);
+		assert.ok(parts[1].trim(), language);
+	}
+});
