@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "sobrevivente",
-		"garrysmod": "modder"
+		"garrysmod": "modder",
+		"sourcefilmmaker": "cineasta"
 	},
 	"game": "Jogo",
 	"choose_game_busy": "Aguarde o término das tarefas em andamento antes de trocar de jogo",
@@ -261,7 +262,10 @@
 		"content": "Conteúdo",
 		"modes": "Modos de jogo",
 		"weapons": "Armas",
-		"items": "Itens"
+		"items": "Itens",
+		"universe": "Universo",
+		"models": "Modelos",
+		"sounds": "Sons"
 	},
 	"browse_folder": "Escolher uma pasta de addon",
 	"browse_vpk": "Escolher um arquivo {format}",

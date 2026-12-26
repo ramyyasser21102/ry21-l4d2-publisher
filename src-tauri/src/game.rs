@@ -45,6 +45,9 @@ pub struct Game {
 	pub addons_folder: &'static str,
 	pub tags: &'static [TagGroup],
 	#[serde(skip)]
+	pub tag_on_every_item: Option<&'static str>,
+	pub lists_installed_addons: bool,
+	#[serde(skip)]
 	pub default_icon: &'static [u8],
 }
 impl Game {
@@ -75,6 +78,10 @@ impl Game {
 			}
 		}
 		Ok(())
+	}
+
+	pub fn upload_tags(&self, tags: &[String]) -> Vec<String> {
+		self.tag_on_every_item.map(str::to_owned).into_iter().chain(tags.iter().cloned()).collect()
 	}
 
 	pub fn tags_in_group(&self, group: &str, tags: &[String]) -> Vec<&'static str> {
@@ -158,6 +165,8 @@ pub static LEFT_4_DEAD_2: Game = Game {
 		),
 		TagGroup::unlimited("items", &["Adrenaline", "Defibrillator", "Medkit", "Pills", "Other"]),
 	],
+	tag_on_every_item: None,
+	lists_installed_addons: true,
 	default_icon: include_bytes!("../../public/img/left4dead2/default_icon.png"),
 };
 
@@ -193,10 +202,75 @@ pub static GARRYS_MOD: Game = Game {
 			limit: Some(2),
 		},
 	],
+	tag_on_every_item: Some("Addon"),
+	lists_installed_addons: true,
 	default_icon: include_bytes!("../../public/img/garrysmod/default_icon.png"),
 };
 
-pub static GAMES: [&Game; 2] = [&LEFT_4_DEAD_2, &GARRYS_MOD];
+pub static SOURCE_FILMMAKER: Game = Game {
+	id: "sourcefilmmaker",
+	name: "Source Filmmaker",
+	format: Format::Zip,
+	app_id: AppId(1840),
+	upload_system: UploadSystem::RemoteStorage { authoring_tools_app_id: 1840 },
+	addons_folder: "game",
+	tags: &[
+		TagGroup::unlimited(
+			"type",
+			&[
+				"Model",
+				"Sound",
+				"Map",
+				"Particle",
+				"Script",
+				"Material",
+				"Texture",
+				"Session",
+				"Shot",
+				"Animation",
+			],
+		),
+		TagGroup::unlimited(
+			"universe",
+			&[
+				"Half-Life",
+				"Team Fortress",
+				"Portal",
+				"Left 4 Dead",
+				"Dota",
+				"Counter-Strike",
+				"Day Of Defeat",
+				"Ricochet",
+				"Alien Swarm",
+				"Blade Symphony",
+				"Dino D-Day",
+				"Original IP",
+				"The Stanley Parable",
+			],
+		),
+		TagGroup::unlimited(
+			"models",
+			&[
+				"Character",
+				"Weapon",
+				"Clothing",
+				"Creature",
+				"Vehicle",
+				"Architecture",
+				"Industrial",
+				"Hand-held",
+				"Indoor",
+				"Outdoor",
+			],
+		),
+		TagGroup::unlimited("sounds", &["Dialog", "Music", "Effects"]),
+	],
+	tag_on_every_item: Some("SFM"),
+	lists_installed_addons: false,
+	default_icon: include_bytes!("../../public/img/sourcefilmmaker/default_icon.png"),
+};
+
+pub static GAMES: [&Game; 3] = [&LEFT_4_DEAD_2, &GARRYS_MOD, &SOURCE_FILMMAKER];
 
 lazy_static! {
 	static ref ARGUMENTS: (Option<&'static Game>, Vec<String>) =
@@ -283,6 +357,21 @@ mod tests {
 	}
 
 	#[test]
+	fn source_filmmaker_takes_any_of_its_tags() {
+		let every_tag: Vec<&str> = SOURCE_FILMMAKER.tags.iter().flat_map(|group| group.tags).copied().collect();
+		assert_eq!(every_tag.len(), 36);
+		assert!(SOURCE_FILMMAKER.check_tags(&texts(&every_tag)).is_ok());
+		assert_eq!(error(&SOURCE_FILMMAKER, &["SFM"]), "ERR_UNKNOWN_TAG:SFM");
+	}
+
+	#[test]
+	fn the_tag_every_item_of_a_game_carries_is_added() {
+		assert_eq!(LEFT_4_DEAD_2.upload_tags(&texts(&["Scripts"])), ["Scripts"]);
+		assert_eq!(GARRYS_MOD.upload_tags(&texts(&["tool"])), ["Addon", "tool"]);
+		assert_eq!(SOURCE_FILMMAKER.upload_tags(&texts(&["Model", "Original IP"])), ["SFM", "Model", "Original IP"]);
+	}
+
+	#[test]
 	fn tags_from_steam_are_sorted_into_their_groups() {
 		let tags = texts(&["Addon", "Build", "Tool", "fun"]);
 		assert_eq!(GARRYS_MOD.tags_in_group("type", &tags), ["tool"]);
@@ -320,12 +409,13 @@ mod tests {
 	fn the_window_knows_the_steam_number_of_the_game() {
 		assert_eq!(json!(&LEFT_4_DEAD_2)["app_id"], 550);
 		assert_eq!(json!(&GARRYS_MOD)["app_id"], 4000);
+		assert_eq!(json!(&SOURCE_FILMMAKER)["app_id"], 1840);
 	}
 
 	#[test]
 	fn every_game_has_its_own_small_default_icon() {
-		assert_ne!(LEFT_4_DEAD_2.default_icon, GARRYS_MOD.default_icon);
 		for game in GAMES {
+			assert!(GAMES.iter().all(|other| other.id == game.id || other.default_icon != game.default_icon), "{}", game.id);
 			assert!(game.default_icon.len() < 1_000_000, "{}", game.id);
 		}
 	}

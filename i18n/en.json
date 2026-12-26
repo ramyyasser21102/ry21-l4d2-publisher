@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "survivor",
-		"garrysmod": "modder"
+		"garrysmod": "modder",
+		"sourcefilmmaker": "filmmaker"
 	},
 	"game": "Game",
 	"choose_game_busy": "Wait for the running tasks to finish before you change the game",
@@ -195,14 +196,16 @@
 	"ERR_VPK_INVALID_HEADER": "Invalid addon file",
 	"ERR_VPK_ENTRY_NOT_FOUND": "Entry not found",
 	"ERR_VPK_MULTI_PART": "VPKs split into several files are not supported",
-	"ERR_VPK_UNSUPPORTED_NAME": "The VPK format cannot hold this file name: {data}",
-	"ERR_VPK_TOO_LARGE": "The addon is over the VPK format's 4 GB limit",
+	"ERR_VPK_UNSUPPORTED_NAME": "The {format} format cannot hold this file name: {data}",
+	"ERR_VPK_TOO_LARGE": "The addon is over the {format} format's 4 GB limit",
 	"ERR_CANCELLED": "Cancelled",
 	"ERR_INVALID_CONTENT_PATH": "Choose an addon folder or a {format} file",
 	"ERR_FILES_NOT_ALLOWED": "{game} does not allow these files in an addon: {data}",
 	"ERR_DUPLICATE_ENTRIES": "Two files have the same lower-case path: {data}",
 	"ERR_NO_ENTRIES": "There are no files to publish here",
 	"ERR_NO_ADDON_INFO": "addoninfo.txt is missing. It must be at the top level of the addon",
+	"ERR_NO_CONTENT_FOLDER": "The addon needs at least one of these folders at its top level: {data}",
+	"ERR_ZIP_COMPRESSED": "This {format} file is compressed, and {game} items are not. Choose the addon folder instead",
 	"ERR_MISSING_FIELD": "Required field is empty: {data}",
 	"ERR_FIELD_TOO_LONG": "Text is too long for Steam: {data}",
 	"ERR_UNKNOWN_TAG": "Not a {game} Workshop tag: {data}",
@@ -257,7 +260,10 @@
 		"content": "Content",
 		"modes": "Game modes",
 		"weapons": "Weapons",
-		"items": "Items"
+		"items": "Items",
+		"universe": "Universe",
+		"models": "Models",
+		"sounds": "Sounds"
 	},
 
 	"publish_exclamation": "Publish!",

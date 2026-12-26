@@ -40,7 +40,8 @@
 	},
 	"titles": {
 		"left4dead2": "ocalały",
-		"garrysmod": "moderze"
+		"garrysmod": "moderze",
+		"sourcefilmmaker": "filmowcze"
 	},
 	"game": "Gra",
 	"choose_game_busy": "Zanim zmienisz grę, poczekaj na zakończenie trwających zadań",
@@ -257,7 +258,10 @@
 		"content": "Zawartość",
 		"modes": "Tryby gry",
 		"weapons": "Broń",
-		"items": "Przedmioty"
+		"items": "Przedmioty",
+		"universe": "Uniwersum",
+		"models": "Modele",
+		"sounds": "Dźwięki"
 	},
 	"browse_folder": "Wybierz folder dodatku",
 	"browse_vpk": "Wybierz plik {format}",

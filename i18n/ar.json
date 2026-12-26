@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "ناجي",
-		"garrysmod": "مودر"
+		"garrysmod": "مودر",
+		"sourcefilmmaker": "صانع أفلام"
 	},
 	"game": "اللعبة",
 	"choose_game_busy": "انتظر حتى تنتهي المهام الجارية قبل تغيير اللعبة",
@@ -195,14 +196,16 @@
 	"ERR_VPK_INVALID_HEADER": "ملف الإضافة غير صالح",
 	"ERR_VPK_ENTRY_NOT_FOUND": "الملف المطلوب غير موجود داخل الحزمة",
 	"ERR_VPK_MULTI_PART": "ملفات VPK المقسّمة إلى عدة أجزاء غير مدعومة",
-	"ERR_VPK_UNSUPPORTED_NAME": "صيغة VPK لا تدعم اسم الملف هذا: \u2068{data}\u2069",
-	"ERR_VPK_TOO_LARGE": "حجم الإضافة يتجاوز حد صيغة VPK البالغ \u20684 GB\u2069",
+	"ERR_VPK_UNSUPPORTED_NAME": "صيغة \u2068{format}\u2069 لا تدعم اسم الملف هذا: \u2068{data}\u2069",
+	"ERR_VPK_TOO_LARGE": "حجم الإضافة يتجاوز حد صيغة \u2068{format}\u2069 البالغ \u20684 GB\u2069",
 	"ERR_CANCELLED": "أُلغي",
 	"ERR_INVALID_CONTENT_PATH": "اختر مجلد إضافة أو ملف \u2068{format}\u2069",
 	"ERR_FILES_NOT_ALLOWED": "لا تسمح \u2068{game}\u2069 بهذه الملفات داخل الإضافة: \u2068{data}\u2069",
 	"ERR_DUPLICATE_ENTRIES": "يوجد ملفان لهما المسار نفسه بالأحرف الصغيرة: \u2068{data}\u2069",
 	"ERR_NO_ENTRIES": "لا توجد ملفات للنشر هنا",
 	"ERR_NO_ADDON_INFO": "الملف \u2068addoninfo.txt\u2069 مفقود. يجب أن يكون في المستوى الأعلى من الإضافة",
+	"ERR_NO_CONTENT_FOLDER": "يجب أن تحتوي الإضافة في مستواها الأعلى على واحد على الأقل من هذه المجلدات: \u2068{data}\u2069",
+	"ERR_ZIP_COMPRESSED": "ملف \u2068{format}\u2069 هذا مضغوط، وعناصر \u2068{game}\u2069 لا تكون مضغوطة. اختر مجلد الإضافة بدلًا منه",
 	"ERR_MISSING_FIELD": "حقل مطلوب فارغ: \u2068{data}\u2069",
 	"ERR_FIELD_TOO_LONG": "النص أطول مما يسمح به Steam: \u2068{data}\u2069",
 	"ERR_UNKNOWN_TAG": "ليس من وسوم ورشة \u2068{game}\u2069: \u2068{data}\u2069",
@@ -258,7 +261,10 @@
 		"content": "المحتوى",
 		"modes": "أطوار اللعب",
 		"weapons": "الأسلحة",
-		"items": "الأدوات"
+		"items": "الأدوات",
+		"universe": "العالم",
+		"models": "النماذج",
+		"sounds": "الأصوات"
 	},
 
 	"publish_exclamation": "انشر!",

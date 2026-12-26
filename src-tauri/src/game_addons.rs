@@ -53,10 +53,13 @@ pub fn addon_files(game: &Game, folder: &Path) -> impl Iterator<Item = PathBuf> 
 }
 
 fn installed_files(game: &Game, game_dir: &Path) -> Vec<PathBuf> {
+	if !game.lists_installed_addons {
+		return Vec::new();
+	}
 	let addons = game.addons_dir(game_dir);
 	let workshop: Vec<PathBuf> = match game.format {
 		Format::Vpk => vec![addons.join("workshop")],
-		Format::Gma => game.workshop_dir(game_dir).iter().flat_map(|folder| paths_in(folder)).collect(),
+		Format::Gma | Format::Zip => game.workshop_dir(game_dir).iter().flat_map(|folder| paths_in(folder)).collect(),
 	};
 	workshop.iter().chain([&addons]).flat_map(|folder| addon_files(game, folder)).collect()
 }
@@ -310,7 +313,7 @@ mod tests {
 	use super::*;
 	use crate::{
 		addon_file::tests::TestFolder,
-		game::{GARRYS_MOD, LEFT_4_DEAD_2},
+		game::{GARRYS_MOD, LEFT_4_DEAD_2, SOURCE_FILMMAKER},
 	};
 	use std::time::Duration;
 
@@ -374,6 +377,16 @@ mod tests {
 			],
 		);
 		assert_eq!(found, [("123456.vpk".to_owned(), Some(123456)), ("mine.vpk".to_owned(), None)]);
+	}
+
+	#[test]
+	fn source_filmmaker_has_no_list_of_installed_addons() {
+		let found = installed(
+			&SOURCE_FILMMAKER,
+			"SourceFilmmaker",
+			&["steamapps/common/SourceFilmmaker/game/mine.zip", "steamapps/workshop/content/1840/5/6_legacy.bin"],
+		);
+		assert_eq!(found, []);
 	}
 
 	#[test]

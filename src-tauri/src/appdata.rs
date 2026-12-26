@@ -233,7 +233,7 @@ pub struct AppData {
 	pub version: &'static str,
 	#[serde(serialize_with = "serde_game")]
 	game: (),
-	games: [&'static Game; 2],
+	games: [&'static Game; GAMES.len()],
 
 	#[serde(serialize_with = "serde_temp_dir")]
 	temp_dir: PathBuf,

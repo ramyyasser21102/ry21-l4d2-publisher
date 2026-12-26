@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "вцілілий",
-		"garrysmod": "модмейкере"
+		"garrysmod": "модмейкере",
+		"sourcefilmmaker": "режисере"
 	},
 	"game": "Гра",
 	"choose_game_busy": "Дочекайтеся завершення поточних завдань, перш ніж змінювати гру",
@@ -263,7 +264,10 @@
 		"content": "Вміст",
 		"modes": "Режими гри",
 		"weapons": "Зброя",
-		"items": "Предмети"
+		"items": "Предмети",
+		"universe": "Всесвіт",
+		"models": "Моделі",
+		"sounds": "Звуки"
 	},
 	"browse_folder": "Вибрати папку аддона",
 	"browse_vpk": "Вибрати файл {format}",

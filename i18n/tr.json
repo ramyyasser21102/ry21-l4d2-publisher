@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "hayatta kalan",
-		"garrysmod": "modcu"
+		"garrysmod": "modcu",
+		"sourcefilmmaker": "yönetmen"
 	},
 	"game": "Oyun",
 	"choose_game_busy": "Oyunu değiştirmeden önce çalışan görevlerin bitmesini bekleyin",
@@ -264,7 +265,10 @@
 		"content": "İçerik",
 		"modes": "Oyun modları",
 		"weapons": "Silahlar",
-		"items": "Eşyalar"
+		"items": "Eşyalar",
+		"universe": "Evren",
+		"models": "Modeller",
+		"sounds": "Sesler"
 	},
 	"browse_folder": "Eklenti klasörü seç",
 	"browse_vpk": "{format} dosyası seç",

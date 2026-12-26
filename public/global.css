@@ -93,6 +93,39 @@
 	--row-alt: rgb(18 24 32 / 35%);
 }
 
+:root[data-game='sourcefilmmaker'] {
+	--bg: #161617;
+	--bg-sidebar: #1E1E20;
+	--surface: #2A2A2D;
+	--surface-hover: #363639;
+	--border: #434348;
+	--border-strong: #7F7F87;
+
+	--text: #E4E4E6;
+	--text-secondary: #ABABB2;
+	--text-muted: #9A9AA2;
+	--text-disabled: #6B6B72;
+	--text-on-light: #161617;
+
+	--accent: #F08A35;
+	--accent-hover: #FFA45C;
+	--accent-active: #D67524;
+	--accent-foreground: #161617;
+
+	--status-success: #6FAE6B;
+	--status-success-text: #93C98F;
+	--status-warning: #E3C14F;
+	--status-warning-text: #EDD27C;
+	--status-danger: #D44F4F;
+	--status-danger-hover: #E06666;
+	--status-danger-text: #F08C8C;
+	--status-info: #7FB2D6;
+	--error-foreground: var(--text-on-light);
+
+	--backdrop: rgb(11 11 12 / 72%);
+	--row-alt: rgb(22 22 23 / 35%);
+}
+
 :root.color-blind {
 	--neutral: #F0E442;
 	--status-success: #56B4E9;

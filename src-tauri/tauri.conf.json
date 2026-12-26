@@ -52,8 +52,8 @@
 		"licenseFile": "msi/License.rtf",
 		"copyright": "2021 William Venner, 2026 ry21",
 		"category": "DeveloperTool",
-		"shortDescription": "Steam Workshop publisher for Left 4 Dead 2 and Garry's Mod",
-		"longDescription": "Steam Workshop publisher for Left 4 Dead 2 and Garry's Mod",
+		"shortDescription": "Steam Workshop publisher for Left 4 Dead 2, Garry's Mod and Source Filmmaker",
+		"longDescription": "Steam Workshop publisher for Left 4 Dead 2, Garry's Mod and Source Filmmaker",
 		"linux": {
 			"deb": {
 				"depends": []
