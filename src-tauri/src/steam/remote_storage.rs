@@ -95,6 +95,7 @@ impl From<PublishedFileVisibility> for Visibility {
 
 pub struct NewItem<'a> {
 	pub content: &'a Path,
+	pub content_name: Option<&'a str>,
 	pub preview: &'a Path,
 	pub title: &'a str,
 	pub description: &'a str,
@@ -105,6 +106,7 @@ pub struct NewItem<'a> {
 #[derive(Default)]
 pub struct ItemChanges<'a> {
 	pub content: Option<&'a Path>,
+	pub content_name: Option<&'a str>,
 	pub preview: Option<&'a Path>,
 	pub title: Option<&'a str>,
 	pub description: Option<&'a str>,
@@ -237,8 +239,8 @@ impl SteamSession {
 		let mut tags = SteamTags::new(item.tags)?;
 
 		self.ensure_quota(&[item.content, item.preview])?;
-		let vpk = self.write_cloud_file(item.content, on_step)?;
-		let preview = self.write_cloud_file(item.preview, on_step)?;
+		let vpk = self.write_cloud_file(item.content, item.content_name, on_step)?;
+		let preview = self.write_cloud_file(item.preview, None, on_step)?;
 		proceed(on_step(UploadStep::Committing))?;
 
 		let call = unsafe {
@@ -272,8 +274,11 @@ impl SteamSession {
 
 		let files: Vec<&Path> = [changes.content, changes.preview].into_iter().flatten().collect();
 		self.ensure_quota(&files)?;
-		let vpk = changes.content.map(|path| self.write_cloud_file(path, on_step)).transpose()?;
-		let preview = changes.preview.map(|path| self.write_cloud_file(path, on_step)).transpose()?;
+		let vpk = changes
+			.content
+			.map(|path| self.write_cloud_file(path, changes.content_name, on_step))
+			.transpose()?;
+		let preview = changes.preview.map(|path| self.write_cloud_file(path, None, on_step)).transpose()?;
 		proceed(on_step(UploadStep::Committing))?;
 
 		let storage = self.storage;
@@ -345,10 +350,15 @@ impl SteamSession {
 		Ok(())
 	}
 
-	fn write_cloud_file(&self, source: &Path, on_step: &dyn Fn(UploadStep) -> bool) -> Result<CloudFile<'_>, UploadError> {
+	fn write_cloud_file(
+		&self,
+		source: &Path,
+		name: Option<&str>,
+		on_step: &dyn Fn(UploadStep) -> bool,
+	) -> Result<CloudFile<'_>, UploadError> {
 		let mut file = File::open(source)?;
 		let total = file.metadata()?.len().max(1) as f64;
-		let name = CString::new(cloud_file_name(source))?;
+		let name = CString::new(name.map_or_else(|| cloud_file_name(source), str::to_owned))?;
 
 		let stream = unsafe { sys::SteamAPI_ISteamRemoteStorage_FileWriteStreamOpen(self.storage, name.as_ptr()) };
 		if stream == sys::k_UGCFileStreamHandleInvalid {

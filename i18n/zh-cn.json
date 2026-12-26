@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "幸存者",
-		"garrysmod": "模组作者"
+		"garrysmod": "模组作者",
+		"sourcefilmmaker": "影片创作者"
 	},
 	"game": "游戏",
 	"choose_game_busy": "请等待正在运行的任务完成后再切换游戏",
@@ -263,7 +264,10 @@
 		"content": "内容",
 		"modes": "游戏模式",
 		"weapons": "武器",
-		"items": "物品"
+		"items": "物品",
+		"universe": "宇宙",
+		"models": "模型",
+		"sounds": "声音"
 	},
 	"browse_folder": "选择模组文件夹",
 	"browse_vpk": "选择 {format} 文件",

@@ -1,7 +1,7 @@
 [package]
 name = "workshop-publisher"
 version = "2.2.0"
-description = "Steam Workshop publisher for Left 4 Dead 2 and Garry's Mod, based on gmpublisher"
+description = "Steam Workshop publisher for Left 4 Dead 2, Garry's Mod and Source Filmmaker, based on gmpublisher"
 authors = ["William Venner <william@venner.io>"]
 license = "GPL-3.0"
 edition = "2021"

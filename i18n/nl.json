@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "overlevende",
-		"garrysmod": "modmaker"
+		"garrysmod": "modmaker",
+		"sourcefilmmaker": "filmmaker"
 	},
 	"game": "Spel",
 	"choose_game_busy": "Wacht tot de lopende taken klaar zijn voordat je van spel wisselt",
@@ -261,7 +262,10 @@
 		"content": "Inhoud",
 		"modes": "Spelmodi",
 		"weapons": "Wapens",
-		"items": "Voorwerpen"
+		"items": "Voorwerpen",
+		"universe": "Universum",
+		"models": "Modellen",
+		"sounds": "Geluiden"
 	},
 	"browse_folder": "Kies een addonmap",
 	"browse_vpk": "Kies een {format}-bestand",

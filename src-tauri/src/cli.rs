@@ -24,7 +24,7 @@ fn path_argument(name: &'static str) -> Arg {
 fn item_arguments(command: Command) -> Command {
 	command
 		.args([
-			path_argument("path").help("Addon folder, or a finished .vpk or .gma file"),
+			path_argument("path").help("Addon folder, or a finished .vpk, .gma or .zip file"),
 			Arg::new("title").long("title").value_name("TEXT"),
 			Arg::new("description").long("description").value_name("TEXT"),
 			path_argument("description-file").help("Text file that holds the description"),
@@ -32,7 +32,7 @@ fn item_arguments(command: Command) -> Command {
 				.long("tags")
 				.value_name("TAGS")
 				.value_delimiter(',')
-				.help("Workshop tags separated by commas, such as \"Scripts,Weapons\" for Left 4 Dead 2 or \"tool,fun\" for Garry's Mod"),
+				.help("Workshop tags separated by commas, such as \"Scripts,Weapons\" for Left 4 Dead 2, \"tool,fun\" for Garry's Mod or \"Model,Character\" for Source Filmmaker"),
 			path_argument("preview").help("Preview image: JPG, PNG or GIF, up to 1 MB"),
 			Arg::new("visibility")
 				.long("visibility")
@@ -67,7 +67,7 @@ fn command() -> Command {
 				.help("Game the addon is for"),
 		)
 		.args([
-			path_argument("extract").short('e').value_name("FILE").help("Extracts a .vpk or .gma file"),
+			path_argument("extract").short('e').value_name("FILE").help("Extracts a .vpk, .gma or uncompressed .zip file"),
 			path_argument("out")
 				.short('o')
 				.help("Folder to extract to. Defaults to the game's Extracted folder")
@@ -232,6 +232,7 @@ mod tests {
 		assert!(is_rejected("update|--id|1|--path|addon|--game|tf2"));
 		assert!(is_rejected("update|--id|1|--path|addon|--game|garrysmod|--game|left4dead2"));
 		assert!(!is_rejected("update|--id|1|--path|addon|--game|garrysmod"));
+		assert!(!is_rejected("update|--id|1|--path|addon|--game|sourcefilmmaker"));
 	}
 
 	#[test]

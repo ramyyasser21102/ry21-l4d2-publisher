@@ -39,7 +39,8 @@
 	},
 	"titles": {
 		"left4dead2": "생존자",
-		"garrysmod": "모더"
+		"garrysmod": "모더",
+		"sourcefilmmaker": "영화 제작자"
 	},
 	"game": "게임",
 	"choose_game_busy": "게임을 바꾸기 전에 실행 중인 작업이 끝날 때까지 기다려 주세요",
@@ -263,7 +264,10 @@
 		"content": "콘텐츠",
 		"modes": "게임 모드",
 		"weapons": "무기",
-		"items": "아이템"
+		"items": "아이템",
+		"universe": "세계관",
+		"models": "모델",
+		"sounds": "사운드"
 	},
 	"browse_folder": "애드온 폴더 선택",
 	"browse_vpk": "{format} 파일 선택",

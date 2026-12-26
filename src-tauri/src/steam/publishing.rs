@@ -21,6 +21,7 @@ use crate::{
 	addon_file::{
 		files_to_pack, gma,
 		vpk::{self, ADDON_INFO},
+		zip,
 		AddonEntry, AddonError, AddonFile, Format,
 	},
 	game,
@@ -29,7 +30,6 @@ use crate::{
 };
 
 pub const UPLOAD_PROCESS_ARGUMENT: &str = "upload-process";
-const ADDON_TAG: &str = "Addon";
 
 type Report<'a> = &'a dyn Fn(UploadEvent) -> bool;
 
@@ -189,7 +189,7 @@ fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<AddonEntry>, Publis
 	let format = game().format;
 	let mut files = if path.is_dir() {
 		let sources = match format {
-			Format::Vpk => files_to_pack(path, ignore)?,
+			Format::Vpk | Format::Zip => files_to_pack(path, ignore)?,
 			Format::Gma => gma::files_to_pack(path, ignore)?,
 		};
 		sources
@@ -216,20 +216,32 @@ fn addon_files(path: &Path, ignore: &[String]) -> Result<Vec<AddonEntry>, Publis
 	match format {
 		Format::Vpk if !files.iter().any(|file| file.path.eq_ignore_ascii_case(ADDON_INFO)) => return Err(PublishError::MissingAddonInfo),
 		Format::Vpk => {}
+		Format::Zip => {
+			zip::content_folder(files.iter().map(|file| file.path.as_str()))?;
+		}
 		Format::Gma => gma::check_allowed(files.iter().map(|file| file.path.to_lowercase()))?,
 	}
 	files.sort_unstable_by(|a, b| a.path.cmp(&b.path));
 	Ok(files)
 }
 
-fn package_vpk(path: &Path, ignore: &[String], workspace: &Workspace, report: Report) -> Result<PathBuf, PublishError> {
+fn cloud_name(files: &[AddonEntry]) -> Result<Option<String>, PublishError> {
+	Ok(match game().format {
+		Format::Zip => Some(zip::cloud_name(zip::content_folder(files.iter().map(|file| file.path.as_str()))?)),
+		Format::Vpk | Format::Gma => None,
+	})
+}
+
+fn package_file(path: &Path, ignore: &[String], workspace: &Workspace, report: Report) -> Result<PathBuf, PublishError> {
 	if path.is_file() {
 		return Ok(path.to_owned());
 	}
 
 	let name = fs::canonicalize(path)?.file_name().unwrap_or("addon".as_ref()).to_string_lossy().into_owned();
-	let package = workspace.0.join(format!("{name}.vpk"));
-	vpk::pack(path, &package, ignore, &|progress| report(UploadEvent::Progress(progress)))?;
+	let format = game().format;
+	let package = workspace.0.join(format!("{name}.{}", format.extension()));
+	let pack = if matches!(format, Format::Zip) { zip::pack } else { vpk::pack };
+	pack(path, &package, ignore, &|progress| report(UploadEvent::Progress(progress)))?;
 	Ok(package)
 }
 
@@ -290,6 +302,7 @@ fn report_step(step: UploadStep, report: Report) -> bool {
 fn upload_to_remote_storage(
 	request: &UploadRequest,
 	authoring_tools_app_id: u32,
+	content_name: Option<&str>,
 	preview: Option<&Path>,
 	workspace: &Workspace,
 	report: Report,
@@ -297,10 +310,10 @@ fn upload_to_remote_storage(
 	if request.path.is_some() {
 		report_status("PUBLISH_PACKING", report)?;
 	}
-	let vpk = request
+	let package = request
 		.path
 		.as_deref()
-		.map(|path| package_vpk(path, &request.ignore, workspace, report))
+		.map(|path| package_file(path, &request.ignore, workspace, report))
 		.transpose()?;
 
 	report_status("PUBLISH_STARTING", report)?;
@@ -314,29 +327,32 @@ fn upload_to_remote_storage(
 		report_status("PUBLISH_UPLOADING_CONTENT", report)?;
 	}
 	let on_step = |step| report_step(step, report);
+	let tags = request.tags.as_ref().map(|tags| game().upload_tags(tags));
 	let published = match request.id {
 		Some(id) if !request.changes_item() => Ok(Published::unchanged(id)),
 		Some(id) => session.update(
 			id,
 			&ItemChanges {
-				content: vpk.as_deref(),
+				content: package.as_deref(),
+				content_name,
 				preview,
 				title: request.title.as_deref(),
 				description: request.description.as_deref(),
 				visibility: request.visibility,
-				tags: request.tags.as_deref(),
+				tags: tags.as_deref(),
 				change_note: request.changes.as_deref(),
 			},
 			&on_step,
 		),
 		None => session.publish(
 			&NewItem {
-				content: vpk.as_deref().ok_or(PublishError::MissingField("path"))?,
+				content: package.as_deref().ok_or(PublishError::MissingField("path"))?,
+				content_name,
 				preview: preview.ok_or(PublishError::MissingField("preview"))?,
 				title: request.title.as_deref().unwrap_or_default(),
 				description: request.description.as_deref().unwrap_or_default(),
 				visibility: request.visibility.unwrap_or(Visibility::Private),
-				tags: request.tags.as_deref().unwrap_or_default(),
+				tags: tags.as_deref().unwrap_or_default(),
 			},
 			&on_step,
 		),
@@ -365,12 +381,13 @@ fn upload_to_ugc(
 		.as_deref()
 		.map(|path| gma_folder(path, request, details.as_ref(), workspace, report))
 		.transpose()?;
-	let tags = request.tags.as_ref().map(|tags| [&[ADDON_TAG.to_owned()], tags.as_slice()].concat());
+	let tags = request.tags.as_ref().map(|tags| game().upload_tags(tags));
 
 	report_status("PUBLISH_UPLOADING_CONTENT", report)?;
 	let is_new = request.id.is_none();
 	let changes = ItemChanges {
 		content: content.as_deref(),
+		content_name: None,
 		preview,
 		title: request.title.as_deref(),
 		description: request.description.as_deref(),
@@ -395,9 +412,10 @@ pub fn upload(request: &UploadRequest, report: Report) -> Result<Published, Publ
 	if let Some(images) = &request.images {
 		images.validate()?;
 	}
-	if let Some(path) = &request.path {
-		addon_files(path, &request.ignore)?;
-	}
+	let content_name = match &request.path {
+		Some(path) => cloud_name(&addon_files(path, &request.ignore)?)?,
+		None => None,
+	};
 	let workspace = Workspace::create()?;
 
 	if request.preview.is_some() {
@@ -407,7 +425,7 @@ pub fn upload(request: &UploadRequest, report: Report) -> Result<Published, Publ
 
 	let (session, mut published) = match game().upload_system {
 		UploadSystem::RemoteStorage { authoring_tools_app_id } => {
-			upload_to_remote_storage(request, authoring_tools_app_id, preview.as_deref(), &workspace, report)?
+			upload_to_remote_storage(request, authoring_tools_app_id, content_name.as_deref(), preview.as_deref(), &workspace, report)?
 		}
 		UploadSystem::Ugc => upload_to_ugc(request, preview.as_deref(), &workspace, report)?,
 	};

@@ -2,6 +2,6 @@ The icons in the app are Material Icons by Google, from the npm package
 @material-design-icons/svg, used under the Apache License 2.0:
 https://www.apache.org/licenses/LICENSE-2.0
 
-The game icons, public/img/left4dead2/icon.jpg and public/img/garrysmod/icon.jpg,
-are the icons Steam shows for these games. They belong to their owners and only
+The game icons, public/img/left4dead2/icon.jpg, public/img/garrysmod/icon.jpg
+and public/img/sourcefilmmaker/icon.jpg, are the icons Steam shows for these games. They belong to their owners and only
 show which game is chosen. They are not under the license above.

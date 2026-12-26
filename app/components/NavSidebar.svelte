@@ -9,6 +9,7 @@
 		{
 			name: 'installed_addons',
 			component: InstalledAddons,
+			needsInstalledAddons: true,
 		},
 		{
 			name: 'downloader',
@@ -19,6 +20,7 @@
 		{
 			name: 'size_analyzer',
 			component: AddonSizeAnalyzer,
+			needsInstalledAddons: true,
 		},
 	];
 
@@ -73,7 +75,9 @@
 		{/each}
 	</select>
 	{#each $pages as choice, i}
-		<SidebarItem {activeItem} id={i} click={selectPage} jobs={choice.jobs}>{$_(choice.name)}</SidebarItem>
+		{#if AppData.game.lists_installed_addons || !choice.needsInstalledAddons}
+			<SidebarItem {activeItem} id={i} click={selectPage} jobs={choice.jobs}>{$_(choice.name)}</SidebarItem>
+		{/if}
 	{/each}
 
 	<div id="credits" slot="footer">

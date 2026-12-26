@@ -25,6 +25,7 @@ pub mod gma;
 pub mod ignore;
 pub mod preview;
 pub mod vpk;
+pub mod zip;
 
 #[cfg(test)]
 pub(crate) mod tests;
@@ -40,6 +41,8 @@ pub enum AddonError {
 	DuplicateName(String),
 	NotAllowed(Vec<String>),
 	InvalidAddonJson(String),
+	NoContentFolder(String),
+	Compressed,
 	TooLarge,
 	Cancelled,
 }
@@ -56,6 +59,8 @@ impl Display for AddonError {
 			DuplicateName(path) => write!(f, "ERR_DUPLICATE_ENTRIES:{path}"),
 			NotAllowed(paths) => write!(f, "ERR_FILES_NOT_ALLOWED:{}", paths.join(", ")),
 			InvalidAddonJson(reason) => write!(f, "ERR_ADDON_JSON:{reason}"),
+			NoContentFolder(folders) => write!(f, "ERR_NO_CONTENT_FOLDER:{folders}"),
+			Compressed => write!(f, "ERR_ZIP_COMPRESSED"),
 			TooLarge => write!(f, "ERR_VPK_TOO_LARGE"),
 			Cancelled => write!(f, "ERR_CANCELLED"),
 		}
@@ -92,6 +97,7 @@ const COMPRESSED_GMA_ENDING: &str = "_legacy.bin";
 pub enum Format {
 	Vpk,
 	Gma,
+	Zip,
 }
 impl Format {
 	pub fn is_addon_file(self, path: &Path) -> bool {
@@ -103,6 +109,7 @@ impl Format {
 		match self {
 			Self::Vpk => "vpk",
 			Self::Gma => "gma",
+			Self::Zip => "zip",
 		}
 	}
 
@@ -111,6 +118,9 @@ impl Format {
 		file.read_exact(&mut signature).map_err(|_| AddonError::InvalidHeader)?;
 		if &signature == gma::SIGNATURE {
 			return Ok(Self::Gma);
+		}
+		if &signature == zip::SIGNATURE {
+			return Ok(Self::Zip);
 		}
 		file.rewind()?;
 		vpk::read_header(file)?;
@@ -216,6 +226,7 @@ impl AddonFile {
 			let mut metadata = match self.format {
 				Format::Vpk => self.read_addon_info()?,
 				Format::Gma => self.read_gma_metadata()?,
+				Format::Zip => AddonMetadata { title: String::new(), addon_type: None },
 			};
 			if metadata.title.trim().is_empty() {
 				metadata.title = self.id.map_or_else(|| file_stem(&self.path), |id| id.0.to_string());
@@ -233,6 +244,7 @@ impl AddonFile {
 			self.entries = Some(match self.format {
 				Format::Vpk => self.read_tree()?,
 				Format::Gma => self.read_gma_entries()?,
+				Format::Zip => self.read_zip_entries()?,
 			});
 			self.metadata()?;
 		}
